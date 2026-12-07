@@ -1,0 +1,487 @@
+{
+ "aplikasi": "CatatTitipan",
+ "versi": 1,
+ "data": {
+  "mitra": [
+   {
+    "id": 1,
+    "NoUrut": 1,
+    "NamaMitra": "Bu Sari",
+    "NomorWA": "081234567801",
+    "Alamat": "Jl. Melati No. 12",
+    "StatusTitip": true,
+    "Titipan": [
+     {
+      "nama": "Keripik Singkong",
+      "qty": 20,
+      "batch": "03-12-26",
+      "hargaTitip": 8000
+     },
+     {
+      "nama": "Kacang Bawang",
+      "qty": 10,
+      "batch": "03-12-26",
+      "hargaTitip": 6000
+     }
+    ],
+    "Saldo": 0,
+    "defaultTitipan": "Keripik Singkong",
+    "defaultQtyTitipan": 20
+   },
+   {
+    "id": 2,
+    "NoUrut": 2,
+    "NamaMitra": "Pak Joko",
+    "NomorWA": "081234567802",
+    "Alamat": "Jl. Kenanga No. 5",
+    "StatusTitip": false,
+    "Titipan": [],
+    "Saldo": -24000,
+    "defaultTitipan": "Keripik Singkong",
+    "defaultQtyTitipan": 10
+   },
+   {
+    "id": 3,
+    "NoUrut": 3,
+    "NamaMitra": "Warung Bu Tini",
+    "NomorWA": "081234567803",
+    "Alamat": "Pasar Baru Blok C3",
+    "StatusTitip": true,
+    "Titipan": [
+     {
+      "nama": "Sambal Bawang",
+      "qty": 12,
+      "batch": "01-12-26",
+      "hargaTitip": 12000
+     }
+    ],
+    "Saldo": 15000,
+    "defaultTitipan": "Sambal Bawang",
+    "defaultQtyTitipan": 12
+   },
+   {
+    "id": 4,
+    "NoUrut": 4,
+    "NamaMitra": "Toko Makmur",
+    "NomorWA": "081234567804",
+    "Alamat": "Jl. Raya Timur 88",
+    "StatusTitip": false,
+    "Titipan": [],
+    "Saldo": 0,
+    "defaultTitipan": "Emping Melinjo",
+    "defaultQtyTitipan": 5
+   },
+   {
+    "id": 5,
+    "NoUrut": 5,
+    "NamaMitra": "Bu Rina",
+    "NomorWA": "081234567805",
+    "Alamat": "Perum Griya Asri A7",
+    "StatusTitip": true,
+    "Titipan": [
+     {
+      "nama": "Emping Melinjo",
+      "qty": 6,
+      "batch": "02-12-26",
+      "hargaTitip": 15000
+     }
+    ],
+    "Saldo": 0,
+    "defaultTitipan": "Emping Melinjo",
+    "defaultQtyTitipan": 6
+   },
+   {
+    "id": 6,
+    "jenis": "pelanggan",
+    "NoUrut": 0,
+    "NamaMitra": "Pak Hendra",
+    "StatusTitip": false,
+    "Titipan": [],
+    "Saldo": 0
+   }
+  ],
+  "produk": [
+   {
+    "kode": "KERIP01",
+    "nama": "Keripik Singkong",
+    "hargaTitip": 8000,
+    "hargaJual": 10000,
+    "satuan": "bungkus",
+    "batch": "03-12-26",
+    "hargaKulak": 5500,
+    "bahan": "Singkong",
+    "daftarBatch": [
+     {
+      "batch": "03-12-26",
+      "hargaKulak": 5500,
+      "hargaTitip": 8000,
+      "hargaJual": 10000,
+      "satuan": "bungkus"
+     }
+    ]
+   },
+   {
+    "kode": "KACAN01",
+    "nama": "Kacang Bawang",
+    "hargaTitip": 6000,
+    "hargaJual": 8000,
+    "satuan": "bungkus",
+    "batch": "03-12-26",
+    "hargaKulak": 4000,
+    "bahan": "Kacang Tanah",
+    "daftarBatch": [
+     {
+      "batch": "03-12-26",
+      "hargaKulak": 4000,
+      "hargaTitip": 6000,
+      "hargaJual": 8000,
+      "satuan": "bungkus"
+     }
+    ]
+   },
+   {
+    "kode": "SAMBA01",
+    "nama": "Sambal Bawang",
+    "hargaTitip": 12000,
+    "hargaJual": 15000,
+    "satuan": "botol",
+    "batch": "01-12-26",
+    "hargaKulak": 8500,
+    "bahan": "Cabai",
+    "daftarBatch": [
+     {
+      "batch": "01-12-26",
+      "hargaKulak": 8500,
+      "hargaTitip": 12000,
+      "hargaJual": 15000,
+      "satuan": "botol"
+     }
+    ]
+   },
+   {
+    "kode": "EMPIN01",
+    "nama": "Emping Melinjo",
+    "hargaTitip": 15000,
+    "hargaJual": 18000,
+    "satuan": "kotak",
+    "batch": "02-12-26",
+    "hargaKulak": 11000,
+    "bahan": "Melinjo",
+    "daftarBatch": [
+     {
+      "batch": "02-12-26",
+      "hargaKulak": 11000,
+      "hargaTitip": 15000,
+      "hargaJual": 18000,
+      "satuan": "kotak"
+     }
+    ]
+   }
+  ],
+  "penjualan": [
+   {
+    "id": 1,
+    "noTransaksi": 1796289000000,
+    "waktu": "2026-12-03T09:10:00.000Z",
+    "mitraId": 2,
+    "namaMitra": "Pak Joko",
+    "saldoSebelum": 0,
+    "saldoSesudah": -24000,
+    "produk": "Keripik Singkong",
+    "batch": "03-12-26",
+    "laku": 8,
+    "hargaTitip": 8000,
+    "subtotal": 64000
+   },
+   {
+    "id": 2,
+    "noTransaksi": 1796289000000,
+    "waktu": "2026-12-03T09:10:00.000Z",
+    "mitraId": 2,
+    "namaMitra": "Pak Joko",
+    "saldoSebelum": 0,
+    "saldoSesudah": -24000,
+    "produk": "Kacang Bawang",
+    "batch": "03-12-26",
+    "laku": 5,
+    "hargaTitip": 6000,
+    "subtotal": 30000
+   },
+   {
+    "id": 3,
+    "noTransaksi": 1796373000000,
+    "waktu": "2026-12-04T08:30:00.000Z",
+    "mitraId": 3,
+    "namaMitra": "Warung Bu Tini",
+    "saldoSebelum": 0,
+    "saldoSesudah": 15000,
+    "produk": "Sambal Bawang",
+    "batch": "01-12-26",
+    "laku": 6,
+    "hargaTitip": 12000,
+    "subtotal": 72000
+   },
+   {
+    "id": 4,
+    "noTransaksi": 1796439900000,
+    "waktu": "2026-12-05T03:05:00.000Z",
+    "mitraId": 4,
+    "namaMitra": "Toko Makmur",
+    "saldoSebelum": 0,
+    "saldoSesudah": 0,
+    "produk": "Emping Melinjo",
+    "batch": "02-12-26",
+    "laku": 5,
+    "hargaTitip": 15000,
+    "subtotal": 75000
+   },
+   {
+    "id": 5,
+    "noTransaksi": 1796523600000,
+    "waktu": "2026-12-06T02:20:00.000Z",
+    "mitraId": null,
+    "namaMitra": "Umum",
+    "saldoSebelum": 0,
+    "saldoSesudah": 0,
+    "sumber": "jual",
+    "produk": "Keripik Singkong",
+    "batch": "03-12-26",
+    "laku": 2,
+    "hargaTitip": 10000,
+    "subtotal": 20000
+   },
+   {
+    "id": 6,
+    "noTransaksi": 1796523600000,
+    "waktu": "2026-12-06T02:20:00.000Z",
+    "mitraId": null,
+    "namaMitra": "Umum",
+    "saldoSebelum": 0,
+    "saldoSesudah": 0,
+    "sumber": "jual",
+    "produk": "Sambal Bawang",
+    "batch": "01-12-26",
+    "laku": 1,
+    "hargaTitip": 15000,
+    "subtotal": 15000
+   },
+   {
+    "id": 7,
+    "noTransaksi": 1796539500000,
+    "waktu": "2026-12-06T06:45:00.000Z",
+    "mitraId": 6,
+    "namaMitra": "Pak Hendra",
+    "saldoSebelum": 0,
+    "saldoSesudah": 0,
+    "sumber": "jual",
+    "produk": "Kacang Bawang",
+    "batch": "03-12-26",
+    "laku": 3,
+    "hargaTitip": 8000,
+    "subtotal": 24000
+   }
+  ],
+  "kas": [
+   {
+    "id": 1,
+    "noTransaksi": 1796289000000,
+    "waktu": "2026-12-03T09:10:00.000Z",
+    "mitraId": 2,
+    "namaMitra": "Pak Joko",
+    "saldoSebelum": 0,
+    "saldoSesudah": -24000,
+    "jenis": "masuk",
+    "jumlah": 70000
+   },
+   {
+    "id": 2,
+    "noTransaksi": 1796373000000,
+    "waktu": "2026-12-04T08:30:00.000Z",
+    "mitraId": 3,
+    "namaMitra": "Warung Bu Tini",
+    "saldoSebelum": 0,
+    "saldoSesudah": 15000,
+    "jenis": "masuk",
+    "jumlah": 87000
+   },
+   {
+    "id": 3,
+    "noTransaksi": 1796439900000,
+    "waktu": "2026-12-05T03:05:00.000Z",
+    "mitraId": 4,
+    "namaMitra": "Toko Makmur",
+    "saldoSebelum": 0,
+    "saldoSesudah": 0,
+    "jenis": "masuk",
+    "jumlah": 75000
+   },
+   {
+    "id": 4,
+    "noTransaksi": 1796523600000,
+    "waktu": "2026-12-06T02:20:00.000Z",
+    "mitraId": null,
+    "namaMitra": "Umum",
+    "saldoSebelum": 0,
+    "saldoSesudah": 0,
+    "sumber": "jual",
+    "jenis": "masuk",
+    "jumlah": 35000
+   },
+   {
+    "id": 5,
+    "noTransaksi": 1796539500000,
+    "waktu": "2026-12-06T06:45:00.000Z",
+    "mitraId": 6,
+    "namaMitra": "Pak Hendra",
+    "saldoSebelum": 0,
+    "saldoSesudah": 0,
+    "sumber": "jual",
+    "jenis": "masuk",
+    "jumlah": 24000
+   }
+  ],
+  "pengeluaran": [
+   {
+    "id": 1,
+    "tgl": "26-11-26",
+    "kat": "B",
+    "ket": "B Singkong 26-11-26",
+    "f": {
+     "produk": "Singkong",
+     "batch": "26-11-26",
+     "qty": "40",
+     "satuan": "kg"
+    },
+    "jumlah": 320000
+   },
+   {
+    "id": 2,
+    "tgl": "01-12-26",
+    "kat": "B",
+    "ket": "B Cabai 01-12-26",
+    "f": {
+     "produk": "Cabai",
+     "batch": "01-12-26",
+     "qty": "10",
+     "satuan": "kg"
+    },
+    "jumlah": 450000
+   },
+   {
+    "id": 3,
+    "tgl": "02-12-26",
+    "kat": "B",
+    "ket": "B Melinjo 02-12-26",
+    "f": {
+     "produk": "Melinjo",
+     "batch": "02-12-26",
+     "qty": "15",
+     "satuan": "kg"
+    },
+    "jumlah": 600000
+   },
+   {
+    "id": 4,
+    "tgl": "03-12-26",
+    "kat": "B",
+    "ket": "B Singkong 03-12-26",
+    "f": {
+     "produk": "Singkong",
+     "batch": "03-12-26",
+     "qty": "50",
+     "satuan": "kg"
+    },
+    "jumlah": 400000
+   },
+   {
+    "id": 5,
+    "tgl": "03-12-26",
+    "kat": "B",
+    "ket": "B Kacang Tanah 03-12-26",
+    "f": {
+     "produk": "Kacang Tanah",
+     "batch": "03-12-26",
+     "qty": "20",
+     "satuan": "kg"
+    },
+    "jumlah": 560000
+   },
+   {
+    "id": 6,
+    "tgl": "01-12-26",
+    "kat": "C",
+    "ket": "C Gas LPG 3 kg",
+    "f": {
+     "biaya": "Gas LPG 3 kg",
+     "qty": "2",
+     "satuan": "tabung",
+     "lini": "Umum"
+    },
+    "jumlah": 44000
+   },
+   {
+    "id": 7,
+    "tgl": "03-12-26",
+    "kat": "C",
+    "ket": "C Plastik kemasan",
+    "f": {
+     "biaya": "Plastik kemasan",
+     "qty": "500",
+     "satuan": "lembar",
+     "lini": "Umum"
+    },
+    "jumlah": 75000
+   },
+   {
+    "id": 8,
+    "tgl": "04-12-26",
+    "kat": "C",
+    "ket": "C Minyak goreng",
+    "f": {
+     "biaya": "Minyak goreng",
+     "qty": "10",
+     "satuan": "liter",
+     "lini": "Singkong"
+    },
+    "jumlah": 160000
+   },
+   {
+    "id": 9,
+    "tgl": "05-12-26",
+    "kat": "C",
+    "ket": "C Transport antar",
+    "f": {
+     "biaya": "Transport antar",
+     "qty": "",
+     "satuan": "",
+     "lini": "Umum"
+    },
+    "jumlah": 50000
+   },
+   {
+    "id": 10,
+    "tgl": "25-11-26",
+    "kat": "A",
+    "ket": "A Wajan besar",
+    "f": {
+     "alat": "Wajan besar",
+     "lini": "Umum",
+     "masa": "24"
+    },
+    "jumlah": 350000
+   },
+   {
+    "id": 11,
+    "tgl": "25-11-26",
+    "kat": "A",
+    "ket": "A Mesin sealer",
+    "f": {
+     "alat": "Mesin sealer",
+     "lini": "Umum",
+     "masa": "36"
+    },
+    "jumlah": 600000
+   }
+  ]
+ }
+}
