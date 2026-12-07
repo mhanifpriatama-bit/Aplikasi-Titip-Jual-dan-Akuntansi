@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DaftarMitra - Titipan</title>
+    <meta name="description" content="Aplikasi pencatatan titipan mitra, kasir penjualan, produksi batch, pengeluaran, dan backup JSON offline berbasis IndexedDB.">
+    <meta property="og:title" content="DaftarMitra - Titipan">
+    <meta property="og:description" content="Aplikasi pencatatan titipan mitra, kasir penjualan, produksi batch, pengeluaran, dan backup JSON offline berbasis IndexedDB.">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/pengeluaran.css">
+</head>
+<body>
+
+    <table id="halPenjualan">
+        <thead>
+            <tr>
+                <th>
+                    <button class="sort-btn" data-sort="no" id="btnNo">No</button>
+                    <button class="sort-btn" data-sort="nama" id="btnNama">Nama</button>
+                    <button class="sort-btn" id="btnRiwayat" title="Riwayat" aria-label="Riwayat"><svg viewBox="0 0 24 24" width="1.4em" height="1.4em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v5l3 2M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg></button>
+                </th>
+                <th>Keterangan</th>
+            </tr>
+        </thead>
+        <tbody id="tbody">
+            <!-- diisi dari IndexedDB / fallback -->
+        </tbody>
+    </table>
+
+    <div id="halRiwayat" hidden></div>
+
+    <div id="halProduksi" hidden></div>
+
+    <div id="halJual" hidden></div>
+
+    <div id="halPengeluaran" hidden>
+        <div id="pgForm"></div>
+        <table>
+            <colgroup><col class="d"><col class="k"><col class="j"></colgroup>
+            <thead><tr><th>Tgl</th><th>Keterangan</th><th class="j">Jumlah</th></tr></thead>
+            <tbody id="pgTb"></tbody>
+        </table>
+    </div>
+
+    <div id="halBackup" class="halaman-backup" hidden>
+        <button class="btn-simpan" id="btnBackup">Backup data</button>
+        <div>Simpan file backup di luar HP, misalnya Google Drive.</div>
+        <button class="btn-batal" id="btnPulihkan">Pulihkan dari file</button>
+        <input type="file" id="fileBackup" accept=".json,application/json" hidden>
+    </div>
+
+    <div id="halJurnal" hidden>
+        <div class="kartu">Entry jurnal belum diaktifkan.</div>
+    </div>
+
+    <nav class="footer-nav">
+        <button class="aktif" data-hal="halPenjualan" title="Penjualan" aria-label="Penjualan"><svg viewBox="0 0 24 24" width="1.4em" height="1.4em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/></svg></button>
+        <button data-hal="halJual" title="Jual" aria-label="Jual"><svg viewBox="0 0 24 24" width="1.4em" height="1.4em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg></button>
+        <button data-hal="halProduksi" title="Produksi" aria-label="Produksi"><svg viewBox="0 0 24 24" width="1.4em" height="1.4em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21V10l6 4v-4l6 4V4h6v17zM7 18h2M13 18h2"/></svg></button>
+        <button data-hal="halPengeluaran" title="Pengeluaran" aria-label="Pengeluaran"><svg viewBox="0 0 24 24" width="1.4em" height="1.4em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h15a3 3 0 0 1 3 3v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 7l11-3v3M16 14h2"/></svg></button>
+        <button data-hal="halBackup" title="Backup" aria-label="Backup"><svg viewBox="0 0 24 24" width="1.4em" height="1.4em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg></button>
+        <button data-hal="halJurnal" title="Entry Jurnal" aria-label="Entry Jurnal"><svg viewBox="0 0 24 24" width="1.4em" height="1.4em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h13a2 2 0 0 1 2 2v14H6a2 2 0 0 1-2-2zM8 8h7M8 12h7M8 16h4M19 18h1a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1h-1"/></svg></button>
+    </nav>
+
+    <div class="notif" id="notif"></div>
+
+    <div class="konfirm-overlay" id="konfirmOverlay" hidden>
+        <div class="konfirm-box" role="dialog" aria-modal="true" aria-labelledby="konfirmPesan">
+            <div class="konfirm-pesan" id="konfirmPesan"></div>
+            <div class="form-actions">
+                <button type="button" class="btn-batal" id="konfirmBatal">Batal</button>
+                <button type="button" class="btn-simpan" id="konfirmYa">Ya</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/state.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/db.js"></script>
+    <script src="js/titipan.js"></script>
+    <script src="js/riwayat.js"></script>
+    <script src="js/produksi.js"></script>
+    <script src="js/jual.js"></script>
+    <script src="js/pengeluaran.js"></script>
+    <script src="js/backup.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

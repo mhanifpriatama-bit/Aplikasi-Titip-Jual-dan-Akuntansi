@@ -1,0 +1,196 @@
+(function () {
+    const st = App.state;
+    const u = App.utils;
+    const dbApi = App.db;
+
+    async function nomorNota() {
+        const hasil = await Promise.all([dbApi.ambilSemua('penjualan'), dbApi.ambilSemua('kas')]);
+        const hari = u.tanggalDMY(Date.now());
+        const unik = new Set(hasil[0].concat(hasil[1])
+            .filter(function (x) { return u.tanggalDMY(x.waktu) === hari; })
+            .map(function (x) { return x.noTransaksi; }));
+        return hari.replace(/-/g, '') + '-' + String(unik.size + 1).padStart(3, '0');
+    }
+
+    // Nota yang belum disimpan tetap ada saat pindah halaman
+    async function renderJual(baru, teksWA, nomorWA) {
+        const el = document.getElementById('halJual');
+        let nomor = '';
+        try { nomor = await nomorNota(); } catch (err) { console.error(err); }
+        if (!baru && el.firstChild) {
+            el.querySelector('.no-nota').textContent = nomor;
+            el.segarkan();
+            await App.riwayat.tampilRiwayat(el.querySelector('.riwayat-jual'), 'jual');
+            return;
+        }
+        const semua = st.dataMitra.concat(st.dataPelanggan);
+        el.innerHTML = '<div class="nota nota-jual"><div class="kepala-nota">Wirahasta Hasil Bumi</div>' +
+            (teksWA ? '<a class="kirim-wa" target="_blank" rel="noopener" href="https://wa.me/' + nomorWA +
+                '?text=' + encodeURIComponent(teksWA) + '">Kirim WA nota tadi</a>' : '') +
+            '<div class="baris-data"><span>No</span><span class="no-nota">' + nomor + '</span></div>' +
+            '<div class="baris-data"><span>Tgl</span><span>' + u.tanggalDMY(Date.now()) + '</span></div>' +
+            '<div class="isian"><svg viewBox="0 0 24 24" width="8vw" height="8vw" style="flex:0 0 8vw" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 4-6 8-6s8 2 8 6"/></svg>' +
+            '<input class="pembeli" list="daftarPembeli" placeholder="Umum" aria-label="Pembeli" autocomplete="off">' +
+            '<label class="reseller"><input type="checkbox" class="cek-reseller"> Reseller</label></div>' +
+            '<datalist id="daftarPembeli">' + semua.map(function (m) { return '<option value="' + u.escapeHtml(m.NamaMitra) + '">'; }).join('') + '</datalist>' +
+            '<table class="tabel-jual"><thead><tr><th class="k-qty">Qty</th><th>Produk</th><th class="k-jumlah">Jumlah</th></tr></thead></table>' +
+            '<div class="baris-data tebal"><span>TOTAL</span><span class="total"></span></div>' +
+            '<div class="info-lama"></div>' +
+            '<label class="baris-utang"><input type="checkbox" class="cek-utang"> <span></span></label>' +
+            '<div class="isian"><span>Bayar</span><input class="bayar" inputmode="numeric"></div>' +
+            '<div class="baris-data tebal"><span class="label-kembali"></span><span class="kembali"></span></div>' +
+            '<label class="isian simpan-deposit"><input type="checkbox" class="cek-deposit"> Simpan sebagai deposit</label>' +
+            '<div class="tombol-nota"><button class="aksi btn-batal">Batal</button><button class="aksi btn-simpan">Simpan</button></div></div>' +
+            '<div class="riwayat-jual"></div>';
+        App.riwayat.tampilRiwayat(el.querySelector('.riwayat-jual'), 'jual').catch(function (err) { console.error(err); });
+
+        const q = function (k) { return el.querySelector(k); };
+        const daftar = q('.tabel-jual');
+        let bayarManual = false;
+
+        function pembeli() {
+            const nama = q('.pembeli').value.trim();
+            const data = st.dataMitra.concat(st.dataPelanggan).find(function (m) { return m.NamaMitra.toLowerCase() === nama.toLowerCase(); });
+            return { nama: nama, data: data, umum: !nama || nama.toLowerCase() === 'umum' };
+        }
+        function hargaBawaan() {
+            return q('.cek-reseller').checked ? 'hargaTitip' : 'hargaJual';
+        }
+        function isiHarga(item) {
+            const p = u.cariProduk(item.querySelector('.produk').value);
+            item.dataset.harga = p ? p[hargaBawaan()] : 0;
+        }
+        function hitung() {
+            let total = 0;
+            daftar.querySelectorAll('.item-jual').forEach(function (it) {
+                const sub = Number(it.querySelector('.jumlah-box').dataset.nilai) * Number(it.dataset.harga);
+                const isi = it.querySelector('.produk').value !== '';
+                it.querySelector('.subtotal').textContent = isi ? u.format(sub) : '';
+                if (isi) total += sub;
+            });
+            const b = pembeli();
+            const saldo = (!b.umum && b.data && b.data.Saldo) || 0;
+            const cek = q('.cek-utang');
+            q('.info-lama').textContent = saldo > 0 ? 'Deposit lama: ' + u.format(saldo) : '';
+            cek.parentNode.hidden = saldo >= 0;
+            cek.nextElementSibling.textContent = 'Bayar utang lama ' + u.format(Math.max(0, -saldo));
+            const utangLama = saldo < 0 && cek.checked ? -saldo : 0;
+            const tagihan = saldo > 0 ? Math.max(0, total - saldo) : total + utangLama;
+            if (!bayarManual) q('.bayar').value = u.format(tagihan);
+            const selisih = u.angkaDari(q('.bayar')) - tagihan;
+            q('.total').textContent = u.format(total);
+            q('.label-kembali').textContent = selisih < 0 ? 'Kurang' : 'Kembali';
+            q('.kembali').textContent = u.format(selisih > 0 && q('.cek-deposit').checked && !b.umum ? 0 : Math.abs(selisih));
+            q('.simpan-deposit').hidden = b.umum || selisih <= 0;
+            return { total: total, saldo: saldo, tagihan: tagihan, selisih: selisih, utangLama: utangLama };
+        }
+
+        function tambahItem() {
+            const item = document.createElement('tbody');
+            item.className = 'item-jual kosong';
+            item.innerHTML = '<tr><td class="k-qty"><div class="jumlah-box" data-nilai="1"><span class="nilai">1</span></div></td>' +
+                '<td><select class="produk" aria-label="Produk"><option value=""></option>' + st.DAFTAR_PRODUK.map(function (n) {
+                    return '<option value="' + u.escapeHtml(n) + '">' + u.escapeHtml(n) + '</option>'; }).join('') +
+                '</select></td><td class="k-jumlah subtotal"></td></tr>';
+            daftar.appendChild(item);
+            const produk = item.querySelector('.produk');
+            function gantiProduk() {
+                // pilihan kosong = hapus baris (kecuali baris terakhir)
+                if (!produk.value && item !== daftar.lastElementChild) { item.remove(); hitung(); return; }
+                item.classList.toggle('kosong', !produk.value);
+                isiHarga(item);
+                if (produk.value && item === daftar.lastElementChild) tambahItem();
+                hitung();
+            }
+            produk.addEventListener('change', gantiProduk);
+            u.setupSwipeQty(item.querySelector('.jumlah-box'));
+            item.querySelector('.jumlah-box').addEventListener('ubah', hitung);
+            hitung();
+        }
+
+        el.segarkan = hitung;
+        q('.btn-batal').addEventListener('click', function () { renderJual(true); });
+        q('.pembeli').addEventListener('input', function () {
+            q('.cek-utang').checked = false;
+            q('.cek-deposit').checked = false;
+            daftar.querySelectorAll('.item-jual').forEach(function (it) {
+                isiHarga(it);
+            });
+            hitung();
+        });
+        q('.bayar').addEventListener('input', function (e) {
+            bayarManual = e.target.value !== '';
+            if (bayarManual) e.target.value = u.format(u.angkaDari(e.target));
+            hitung();
+        });
+        q('.bayar').addEventListener('focus', function (e) { setTimeout(function () { e.target.select(); }, 0); });
+        q('.cek-reseller').addEventListener('change', function () {
+            daftar.querySelectorAll('.item-jual').forEach(isiHarga);
+            hitung();
+        });
+        q('.cek-utang').addEventListener('change', hitung);
+        q('.cek-deposit').addEventListener('change', hitung);
+
+        q('.btn-simpan').addEventListener('click', async function (e) {
+            const tombol = e.target;
+            const h = hitung();
+            const b = pembeli();
+            const items = Array.from(daftar.querySelectorAll('.item-jual:not(.kosong)')).map(function (it) {
+                const p = u.cariProduk(it.querySelector('.produk').value);
+                const qty = Number(it.querySelector('.jumlah-box').dataset.nilai);
+                const harga = Number(it.dataset.harga);
+                // hargaTitip = harga satuan, nama field yang dipakai Riwayat
+                return { produk: p.nama, batch: p.batch, laku: qty, hargaTitip: harga, subtotal: qty * harga };
+            });
+            if (!items.length && !h.utangLama) { u.showNotif('Tambahkan produk dulu'); return; }
+            if (b.umum && h.selisih < 0) { u.showNotif('Umum harus bayar lunas'); return; }
+            const deposit = !b.umum && h.selisih > 0 && q('.cek-deposit').checked;
+            const diterima = deposit || h.selisih < 0 ? u.angkaDari(q('.bayar')) : h.tagihan;
+            const sesudah = b.umum ? 0 : h.saldo + diterima - h.total;
+            tombol.disabled = true;
+            let mitra = null, info;
+            try {
+                if (!b.umum) {
+                    let data = b.data;
+                    if (!data) {
+                        data = { jenis: 'pelanggan', NamaMitra: b.nama, NoUrut: 0, StatusTitip: false, Titipan: [], Saldo: 0 };
+                        data.id = await dbApi.dbPut(data);
+                        st.dataPelanggan.push(data);
+                    }
+                    mitra = Object.assign({}, data, { Saldo: sesudah });
+                }
+                info = {
+                    noTransaksi: Date.now(), waktu: new Date().toISOString(), sumber: 'jual',
+                    mitraId: mitra ? mitra.id : null, namaMitra: mitra ? mitra.NamaMitra : 'Umum',
+                    saldoSebelum: h.saldo, saldoSesudah: sesudah
+                };
+                const kas = diterima > 0 ? [Object.assign({ jenis: 'masuk', jumlah: diterima }, info)] : [];
+                await dbApi.simpanTransaksi(mitra, items.map(function (x) { return Object.assign({}, info, x); }), kas);
+            } catch (err) {
+                console.error(err);
+                tombol.disabled = false;
+                u.showNotif('Gagal menyimpan');
+                return;
+            }
+            if (mitra) Object.assign(u.getMitraById(mitra.id), mitra);
+            App.titipan.renderTable();
+            const nomor = ((mitra && mitra.NomorWA) || '').replace(/\D/g, '').replace(/^0/, '62');
+            const teks = ['*Wirahasta Hasil Bumi*', 'No: ' + q('.no-nota').textContent, 'Tgl: ' + u.tanggalDMY(info.waktu),
+                'Pembeli: ' + info.namaMitra, '--------------------']
+                .concat(items.map(function (x) { return x.produk + '\n' + x.laku + ' × ' + u.format(x.hargaTitip) + ' = ' + u.format(x.subtotal); }),
+                    ['--------------------', 'Total: ' + u.format(h.total)],
+                    h.saldo ? [(h.saldo < 0 ? '*Utang lama: ' + u.format(-h.saldo) + '*' : 'Deposit lama: ' + u.format(h.saldo))] : [],
+                    ['Terima: ' + u.format(diterima),
+                     sesudah < 0 ? '*Sisa utang: ' + u.format(-sesudah) + '*' : sesudah > 0 ? 'Sisa deposit: ' + u.format(sesudah) : 'LUNAS'])
+                .join('\n');
+            u.showNotif('Nota disimpan');
+            // nomor kosong: WhatsApp meminta memilih kontak
+            await renderJual(true, teks, nomor);
+        });
+        tambahItem();
+    }
+
+    App.jual = {
+        renderJual: renderJual
+    };
+})();

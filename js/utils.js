@@ -1,0 +1,133 @@
+(function () {
+    const notifEl = document.getElementById('notif');
+    const konfirmOverlay = document.getElementById('konfirmOverlay');
+    const konfirmPesan = document.getElementById('konfirmPesan');
+    const konfirmYa = document.getElementById('konfirmYa');
+    const konfirmBatal = document.getElementById('konfirmBatal');
+
+    function showNotif(msg) {
+        notifEl.textContent = msg;
+        notifEl.classList.add('show');
+        clearTimeout(notifEl._t);
+        notifEl._t = setTimeout(function () { notifEl.classList.remove('show'); }, 2000);
+    }
+
+    function konfirmasi(pesan) {
+        return new Promise(function (resolve) {
+            if (!konfirmOverlay) { resolve(false); return; }
+            konfirmPesan.textContent = pesan;
+            konfirmOverlay.hidden = false;
+            function tutup(hasil) {
+                konfirmOverlay.hidden = true;
+                konfirmYa.removeEventListener('click', onYa);
+                konfirmBatal.removeEventListener('click', onBatal);
+                konfirmOverlay.removeEventListener('click', onLuar);
+                resolve(hasil);
+            }
+            function onYa() { tutup(true); }
+            function onBatal() { tutup(false); }
+            function onLuar(e) { if (e.target === konfirmOverlay) tutup(false); }
+            konfirmYa.addEventListener('click', onYa);
+            konfirmBatal.addEventListener('click', onBatal);
+            konfirmOverlay.addEventListener('click', onLuar);
+        });
+    }
+
+    function escapeHtml(s) {
+        return String(s).replace(/[&<>"']/g, function (c) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+    }
+
+    function tanggalDMY(waktu) {
+        const d = new Date(waktu);
+        return [d.getDate(), d.getMonth() + 1, d.getFullYear() % 100]
+            .map(function (n) { return String(n).padStart(2, '0'); }).join('-');
+    }
+
+    function hariIni() {
+        const d = new Date();
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+
+    function format(n) { return n.toLocaleString('id-ID'); }
+    function angkaDari(el) { return Number(el.value.replace(/\D/g, '')); }
+
+    function cariProduk(nama) {
+        return App.state.dataProduk.find(function (p) { return p.nama === nama; });
+    }
+
+    function getMitraById(id) {
+        return App.state.dataMitra.concat(App.state.dataPelanggan).find(function (m) { return m.id === id; });
+    }
+
+    function setupSwipeQty(box) {
+        const nilaiEl = box.querySelector('.nilai');
+        let startX = 0;
+        let active = false;
+        const min = Number(box.dataset.min || 1);
+        const max = Number(box.dataset.max || Infinity);
+        let nilai = parseInt(box.dataset.nilai, 10) || min;
+
+        function setNilai(v) {
+            nilai = Math.min(max, Math.max(min, v));
+            box.dataset.nilai = nilai;
+            nilaiEl.textContent = nilai;
+            box.dispatchEvent(new Event('ubah'));
+        }
+
+        function mulai(x) {
+            startX = x;
+            active = true;
+            box.classList.remove('swipe-naik', 'swipe-turun', 'show-kiri', 'show-kanan');
+        }
+
+        function gerak(x, e) {
+            if (!active) return;
+            const dx = x - startX;
+            if (e && e.cancelable) e.preventDefault();
+            if (dx > 15) {
+                box.classList.add('swipe-naik', 'show-kanan');
+                box.classList.remove('swipe-turun', 'show-kiri');
+            } else if (dx < -15) {
+                box.classList.add('swipe-turun', 'show-kiri');
+                box.classList.remove('swipe-naik', 'show-kanan');
+            } else {
+                box.classList.remove('swipe-naik', 'swipe-turun', 'show-kiri', 'show-kanan');
+            }
+        }
+
+        function selesai(x) {
+            if (!active) return;
+            const dx = x - startX;
+            const STEP = 40;
+            const delta = Math.round(dx / STEP);
+            if (delta !== 0) setNilai(nilai + delta);
+            active = false;
+            box.classList.remove('swipe-naik', 'swipe-turun', 'show-kiri', 'show-kanan');
+        }
+
+        box.addEventListener('touchstart', function (e) { mulai(e.touches[0].clientX); }, { passive: true });
+        box.addEventListener('touchmove', function (e) { gerak(e.touches[0].clientX, e); }, { passive: false });
+        box.addEventListener('touchend', function (e) { selesai(e.changedTouches[0].clientX); });
+        box.addEventListener('touchcancel', function () { active = false; box.classList.remove('swipe-naik', 'swipe-turun', 'show-kiri', 'show-kanan'); });
+
+        box.addEventListener('mousedown', function (e) { if (e.button !== 0) return; mulai(e.clientX); e.preventDefault(); });
+        box.addEventListener('mousemove', function (e) { gerak(e.clientX, e); });
+        box.addEventListener('mouseup', function (e) { selesai(e.clientX); });
+        box.addEventListener('mouseleave', function () { if (active) { active = false; box.classList.remove('swipe-naik', 'swipe-turun', 'show-kiri', 'show-kanan'); } });
+    }
+
+    App.utils = {
+        showNotif: showNotif,
+        konfirmasi: konfirmasi,
+        escapeHtml: escapeHtml,
+        tanggalDMY: tanggalDMY,
+        hariIni: hariIni,
+        format: format,
+        angkaDari: angkaDari,
+        cariProduk: cariProduk,
+        getMitraById: getMitraById,
+        setupSwipeQty: setupSwipeQty
+    };
+})();

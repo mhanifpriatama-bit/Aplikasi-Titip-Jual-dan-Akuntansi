@@ -1,0 +1,202 @@
+(function () {
+    const st = App.state;
+    const u = App.utils;
+    const dbApi = App.db;
+
+    // 5 huruf pertama nama + 2 digit urutan pada inisial yang sama
+    function buatKode(nama) {
+        const inisial = nama.replace(/[^a-z]/gi, '').slice(0, 5).toUpperCase();
+        const akhir = st.dataProduk.reduce(function (n, p) {
+            return p.kode.slice(0, -2) === inisial ? Math.max(n, Number(p.kode.slice(-2))) : n;
+        }, 0);
+        return inisial + String(akhir + 1).padStart(2, '0');
+    }
+
+    // Harga tiap batch disimpan, sehingga harga batch lama tidak hilang
+    function denganRiwayatBatch(p) {
+        const lain = (p.daftarBatch || []).filter(function (b) { return b.batch !== p.batch; });
+        p.daftarBatch = lain.concat({
+            batch: p.batch, hargaKulak: p.hargaKulak,
+            hargaTitip: p.hargaTitip, hargaJual: p.hargaJual, satuan: p.satuan
+        });
+        return p;
+    }
+
+    /* Bahan & batch dipilih dari data Pengeluaran (kategori B), terbaru dulu */
+    // batch lama (dd-mm) dianggap tahun ini; batch ISO diubah ke dd-mm-yy
+    function formatBatch(b) {
+        if (/^\d{2}-\d{2}-\d{2}$/.test(b)) return b;
+        if (/^\d{2}-\d{2}$/.test(b)) return b + '-' + String(new Date().getFullYear()).slice(-2);
+        return u.tanggalDMY(b);
+    }
+
+    function ambilBahan() {
+        return new Promise(function (resolve) {
+            if (!App.pengeluaran || !App.pengeluaran.all) { resolve({}); return; }
+            App.pengeluaran.all(function (list) {
+                const peta = {};
+                list.slice().sort(function (a, b) { return b.id - a.id; }).forEach(function (it) {
+                    if (it.kat !== 'B' || !it.f || !it.f.produk || !it.f.batch) return;
+                    const k = it.f.produk.toLowerCase();
+                    if (!peta[k]) peta[k] = { nama: it.f.produk, batch: [] };
+                    const bt = formatBatch(it.f.batch);
+                    if (peta[k].batch.indexOf(bt) < 0) peta[k].batch.push(bt);
+                });
+                resolve(peta);
+            });
+        });
+    }
+
+    // batch terbaru di Pengeluaran yang belum dipakai produk, atau null
+    function batchBaru(p, peta) {
+        const b = p.bahan && peta[p.bahan.toLowerCase()];
+        return b && b.batch[0] && b.batch[0] !== formatBatch(p.batch) ? b.batch[0] : null;
+    }
+
+    async function cekBatchBaru() {
+        const peta = await ambilBahan();
+        const ada = st.dataProduk.some(function (p) { return batchBaru(p, peta); });
+        document.querySelector('.footer-nav [data-hal="halProduksi"]').classList.toggle('ada-baru', ada);
+    }
+
+    async function renderProduksi() {
+        const el = document.getElementById('halProduksi');
+        const peta = await ambilBahan();
+        el.innerHTML = '<table class="tabel-produk"><thead><tr><th>Produk</th><th>Bahan</th><th>Batch</th></tr></thead><tbody></tbody></table>';
+        const badan = el.querySelector('tbody');
+        st.dataProduk.concat(null).forEach(function (p) {
+            const tr = document.createElement('tr');
+            const baru = p && batchBaru(p, peta);
+            tr.innerHTML = p
+                ? '<td>' + u.escapeHtml(p.nama) + '</td><td>' + u.escapeHtml(p.bahan || '—') + '</td><td>' +
+                    u.escapeHtml(formatBatch(p.batch)) + (baru ? '<span class="tanda-baru" role="button" aria-label="Ada batch baru">!</span>' : '') + '</td>'
+                : '<td>&nbsp;</td><td></td><td></td>';
+            tr.addEventListener('click', function () { bukaFormProduk(tr, p); });
+            if (baru) tr.querySelector('.tanda-baru').addEventListener('click', function (e) {
+                e.stopPropagation();
+                const sudah = tr.nextElementSibling && tr.nextElementSibling.classList.contains('form-row');
+                badan.querySelectorAll('.form-row').forEach(function (f) { f.remove(); });
+                if (sudah) return;
+                const d = document.createElement('tr');
+                d.className = 'form-row';
+                d.innerHTML = '<td colspan="3"><div class="form-wrapper"><div class="form-inner">' +
+                    '<div>Ada batch baru untuk <b>' + u.escapeHtml(p.nama) + '</b> (' + u.escapeHtml(p.bahan) + '): <b>' +
+                    u.escapeHtml(baru) + '</b>. Mulai batch baru?</div>' +
+                    '<div class="form-actions"><button class="btn-batal">Tidak</button><button class="btn-simpan">Ya</button></div>' +
+                    '</div></div></td>';
+                tr.after(d);
+                requestAnimationFrame(function () { d.classList.add('open'); });
+                d.querySelector('.btn-batal').addEventListener('click', function () { d.remove(); });
+                d.querySelector('.btn-simpan').addEventListener('click', function () {
+                    d.remove();
+                    bukaFormProduk(tr, p, baru);
+                });
+            });
+            badan.appendChild(tr);
+        });
+    }
+
+    // Produk sudah terpakai bila ada di titipan berjalan atau riwayat penjualan
+    async function produkTerpakai(nama) {
+        if (st.dataMitra.concat(st.dataPelanggan).some(function (m) {
+            return (m.Titipan || []).some(function (t) { return t.nama === nama; });
+        })) return true;
+        const jual = await dbApi.ambilSemua('penjualan');
+        return jual.some(function (r) { return r.produk === nama; });
+    }
+
+    function bukaFormProduk(tr, p, batchAwal) {
+        const sudah = tr.nextElementSibling && tr.nextElementSibling.classList.contains('form-row');
+        tr.parentNode.querySelectorAll('.form-row').forEach(function (f) { f.remove(); });
+        if (sudah) return;
+        Promise.all([ambilBahan(), p ? produkTerpakai(p.nama) : false]).then(function (hasil) {
+            const peta = hasil[0], terpakai = hasil[1];
+            tr.parentNode.querySelectorAll('.form-row').forEach(function (f) { f.remove(); });
+            if (p && p.bahan && !peta[p.bahan.toLowerCase()]) peta[p.bahan.toLowerCase()] = { nama: p.bahan, batch: [formatBatch(p.batch)] };
+            bangunFormProduk(tr, p, batchAwal, peta, terpakai);
+        });
+    }
+
+    function bangunFormProduk(tr, p, batchAwal, peta, terpakai) {
+        function isian(kelas, label, nilai, atribut) {
+            return '<label>' + label + '<input class="input-mitra ' + kelas + '" value="' +
+                u.escapeHtml(nilai == null ? '' : nilai) + '" ' + (atribut || '') + '></label>';
+        }
+        const angka = 'type="number" min="0" inputmode="numeric"';
+        const namaBahan = Object.keys(peta).map(function (k) { return peta[k].nama; }).sort();
+        const bahan0 = p && p.bahan || '';
+        const f = document.createElement('tr');
+        f.className = 'form-row';
+        f.innerHTML = '<td colspan="3"><div class="form-wrapper"><div class="form-inner">' +
+            (p ? '<div>Kode: ' + u.escapeHtml(p.kode) + '</div>' : '') +
+            isian('isi-produk', terpakai ? 'Produk (sudah terpakai, tidak bisa diganti)' : 'Produk', p && p.nama, terpakai ? 'readonly' : 'type="text"') +
+            '<label>Bahan (dari Pengeluaran)<select class="input-mitra isi-bahan"><option value="">—</option>' +
+            namaBahan.map(function (n) { return '<option value="' + u.escapeHtml(n) + '"' + (n === bahan0 ? ' selected' : '') + '>' + u.escapeHtml(n) + '</option>'; }).join('') +
+            '</select></label>' +
+            '<label>Batch<select class="input-mitra isi-batch"></select></label>' +
+            isian('isi-kulak', 'Harga kulak (opsional)', p && p.hargaKulak, angka) +
+            isian('isi-titip', 'Harga titip/diskon/reseller', p && p.hargaTitip, angka) +
+            isian('isi-jual', 'Harga jual', p && p.hargaJual, angka) +
+            isian('isi-satuan', 'Satuan', p && p.satuan, 'type="text"') +
+            '<div class="form-actions"><button class="btn-batal">Batal</button>' +
+            '<button class="btn-simpan">Simpan</button></div></div></div></td>';
+        tr.after(f);
+        requestAnimationFrame(function () { f.classList.add('open'); });
+
+        const selBahan = f.querySelector('.isi-bahan');
+        const selBatch = f.querySelector('.isi-batch');
+        function isiBatch(pilih) {
+            const b = peta[selBahan.value.toLowerCase()];
+            if (!b) {
+                const lama = p ? p.batch : u.hariIni();
+                selBatch.innerHTML = '<option value="' + u.escapeHtml(lama) + '">' + u.escapeHtml(formatBatch(lama)) + '</option>';
+                selBatch.disabled = true;
+                return;
+            }
+            selBatch.disabled = false;
+            selBatch.innerHTML = b.batch.map(function (x) { return '<option value="' + u.escapeHtml(x) + '">' + u.escapeHtml(x) + '</option>'; }).join('');
+            selBatch.value = b.batch.indexOf(formatBatch(pilih || '')) >= 0 ? formatBatch(pilih) : b.batch[0];
+        }
+        isiBatch(batchAwal || (p && p.batch));
+        selBahan.addEventListener('change', function () { isiBatch(); });
+
+        f.querySelector('.btn-batal').addEventListener('click', function () { f.remove(); });
+        f.querySelector('.btn-simpan').addEventListener('click', async function () {
+            const ambil = function (k) { return f.querySelector('.' + k).value.trim(); };
+            const nama = ambil('isi-produk');
+            const ganti = !p || nama !== p.nama;
+            if (ganti && !/[a-z]/i.test(nama)) { u.showNotif('Nama produk wajib diisi'); return; }
+            if (ganti && st.dataProduk.some(function (x) { return x !== p && x.nama.toLowerCase() === nama.toLowerCase(); })) {
+                u.showNotif('Produk sudah ada'); return;
+            }
+            if (ambil('isi-titip') === '' || ambil('isi-jual') === '') { u.showNotif('Harga titip dan jual wajib diisi'); return; }
+            if (!ambil('isi-satuan')) { u.showNotif('Satuan wajib diisi'); return; }
+            const batch = selBatch.value;
+            const baru = denganRiwayatBatch(Object.assign({}, p || { kode: buatKode(nama) }, {
+                nama: nama,
+                bahan: selBahan.value,
+                batch: batch,
+                hargaKulak: ambil('isi-kulak') === '' ? null : Number(ambil('isi-kulak')),
+                hargaTitip: Number(ambil('isi-titip')),
+                hargaJual: Number(ambil('isi-jual')),
+                satuan: ambil('isi-satuan')
+            }));
+            try {
+                await dbApi.simpanProduk(baru, p && p.nama);
+                if (p && p.nama !== nama) {
+                    // default titipan mitra ikut nama baru
+                    const terdampak = st.dataMitra.concat(st.dataPelanggan).filter(function (m) { return m.defaultTitipan === p.nama; });
+                    for (const m of terdampak) { m.defaultTitipan = nama; await dbApi.dbPut(m); }
+                }
+                renderProduksi();
+                cekBatchBaru();
+                u.showNotif('Produk disimpan');
+            } catch (err) { console.error(err); u.showNotif('Gagal menyimpan'); }
+        });
+    }
+
+    App.produksi = {
+        renderProduksi: renderProduksi,
+        cekBatchBaru: cekBatchBaru
+    };
+})();
