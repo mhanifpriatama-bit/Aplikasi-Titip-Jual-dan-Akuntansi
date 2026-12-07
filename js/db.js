@@ -25,8 +25,7 @@
                     database.createObjectStore('pengeluaran', { keyPath: 'id', autoIncrement: true });
                 }
                 if (!database.objectStoreNames.contains(cfg.STORE_PRODUK)) {
-                    const produk = database.createObjectStore(cfg.STORE_PRODUK, { keyPath: 'nama' });
-                    cfg.PRODUK_CONTOH.forEach(function (p) { produk.put(p); });
+                    database.createObjectStore(cfg.STORE_PRODUK, { keyPath: 'nama' });
                 }
                 if (!database.objectStoreNames.contains(cfg.STORE)) {
                     const store = database.createObjectStore(cfg.STORE, { keyPath: 'id', autoIncrement: true });
@@ -158,36 +157,6 @@
         st.DAFTAR_PRODUK = st.dataProduk.map(function (p) { return p.nama; });
     }
 
-    function dataContoh() {
-        return cfg.NAMA_CONTOH.map(function (nama, i) {
-            return {
-                id: i + 1,
-                NoUrut: i + 1,
-                NamaMitra: nama,
-                StatusTitip: false,
-                Titipan: [],
-                defaultTitipan: st.DAFTAR_PRODUK[0],
-                defaultQtyTitipan: 1
-            };
-        });
-    }
-
-    async function seedIfEmpty() {
-        const all = await dbGetAll();
-        if (all.length > 0) return;
-        const contoh = cfg.NAMA_CONTOH.map(function (nama, i) {
-            return {
-                NoUrut: i + 1,
-                NamaMitra: nama,
-                StatusTitip: false,
-                Titipan: [],
-                defaultTitipan: st.DAFTAR_PRODUK[0],
-                defaultQtyTitipan: 1
-            };
-        });
-        await dbPutMany(contoh);
-    }
-
     App.db = {
         bukaDB: bukaDB,
         muatProduk: muatProduk,
@@ -196,8 +165,6 @@
         dbPut: dbPut,
         dbPutMany: dbPutMany,
         ambilSemua: ambilSemua,
-        simpanProduk: simpanProduk,
-        dataContoh: dataContoh,
-        seedIfEmpty: seedIfEmpty
+        simpanProduk: simpanProduk
     };
 })();

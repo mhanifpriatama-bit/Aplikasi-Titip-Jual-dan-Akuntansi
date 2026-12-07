@@ -95,7 +95,7 @@
                 NoUrut: st.dataMitra.reduce(function (n, m) { return Math.max(n, m.NoUrut); }, 0) + 1,
                 StatusTitip: false,
                 Titipan: [],
-                defaultTitipan: st.DAFTAR_PRODUK[0],
+                defaultTitipan: st.DAFTAR_PRODUK[0] || '',
                 defaultQtyTitipan: 1
             }, {
                 NamaMitra: nama,
@@ -190,7 +190,7 @@
             initialTitipan = JSON.parse(JSON.stringify(mitra.Titipan));
         } else {
             initialTitipan = [{
-                nama: mitra.defaultTitipan || st.DAFTAR_PRODUK[0],
+                nama: mitra.defaultTitipan || st.DAFTAR_PRODUK[0] || '',
                 qty: mitra.defaultQtyTitipan || 1
             }];
         }
@@ -199,7 +199,7 @@
 
         formRow.querySelector('.btn-tambah').addEventListener('click', function () {
             tambahBarisTitipan(daftarEl, {
-                nama: st.DAFTAR_PRODUK[0],
+                nama: st.DAFTAR_PRODUK[0] || '',
                 qty: 1
             });
         });
@@ -294,7 +294,7 @@
         const item = document.createElement('div');
         item.className = 'titipan-item';
         item.dataset.batch = init.batch || '';
-        item.dataset.produk = init.nama;
+        item.dataset.produk = init.nama || '';
 
         const opsi = st.DAFTAR_PRODUK.map(function (p) {
             return '<option value="' + u.escapeHtml(p) + '"' + (p === init.nama ? ' selected' : '') + '>' + u.escapeHtml(p) + '</option>';

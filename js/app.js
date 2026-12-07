@@ -45,12 +45,6 @@
         }
 
         try {
-            await dbApi.seedIfEmpty();
-        } catch (err) {
-            console.error('Seed gagal:', err);
-        }
-
-        try {
             await titipan.reload();
         } catch (err) {
             console.error('Reload gagal:', err);
@@ -60,15 +54,5 @@
 
         titipan.setActiveSort(titipan.btnNo);
         App.produksi.cekBatchBaru();
-
-        if (titipan.tbody.children.length === 0) {
-            console.warn('Tbody kosong, render data contoh darurat');
-            st.dataMitra = dbApi.dataContoh();
-            if (st.useMemoryFallback) {
-                st.memoryStore = JSON.parse(JSON.stringify(st.dataMitra));
-                st.memoryIdCounter = st.dataMitra.length + 1;
-            }
-            titipan.renderTable();
-        }
     })();
 })();
