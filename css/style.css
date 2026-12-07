@@ -62,30 +62,8 @@ tr {
     transition: background-color 0.25s ease;
     user-select: none;
     -webkit-user-select: none;
+    -webkit-touch-callout: none;
 }
-
-.grip {
-    cursor: grab;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 24px;
-    height: 24px;
-    margin-right: 8px;
-    padding: 0 5px;
-    border-radius: 4px;
-    color: #555;
-    background-color: #eee;
-    font-size: 14px;
-    font-weight: bold;
-    line-height: 1;
-    vertical-align: middle;
-    touch-action: none;
-    -webkit-user-select: none;
-    user-select: none;
-}
-.grip:hover  { background-color: #ddd; color: #333; }
-.grip:active { cursor: grabbing; background-color: #ccc; }
 
 tr.dragging {
     opacity: 0.5;
@@ -312,11 +290,10 @@ body { padding-bottom: 60px; }
 .baris-riwayat { cursor: pointer; }
 tr.form-row > td:first-child { width: 100%; font-size: 14px; white-space: normal; letter-spacing: normal; }
 .tabel-riwayat tr.form-row > td:first-child { font-size: 14px; }
-#halPenjualan .nama-teks { font-size: 7vw; }
-#halPenjualan .grip { font-size: 4vw; min-width: 7vw; height: 7vw; }
+#halPenjualan .nama-teks { font-size: 6vw; }
 #halPenjualan .keterangan-teks { font-size: 5vw; }
-/* Ukuran default 5vw; nama mitra 7vw, nomor 4vw */
-body *:not(.nama-teks):not(.grip) { font-size: 5vw !important; }
+/* Ukuran default 5vw; nama mitra 6vw */
+body *:not(.nama-teks) { font-size: 5vw !important; }
 .tabel-riwayat thead th:nth-child(1) { width: 26vw; }
 .tabel-riwayat thead th:nth-child(2), .tabel-riwayat thead th:nth-child(3), .tabel-riwayat thead th:nth-child(4) { width: auto; }
 tr.form-row.form-nitip > td { background-color: #EFE0D0; }
@@ -376,7 +353,6 @@ th { background: linear-gradient(135deg, #43a047, #2e7d32); border-color: #2e7d3
 .sort-btn.active { color: var(--hijau); box-shadow: 0 1px 4px rgba(0,0,0,.2); }
 tr:nth-child(even) { background: #fafcfa; }
 tr.nitip { background: #fff3b0 !important; box-shadow: inset 5px 0 0 #f9a825; }
-.grip { background: var(--hijau-muda); color: var(--hijau); border-radius: 8px; }
 .keterangan-teks { color: #555; }
 .baris-baru td { height: 14vw; }
 .form-row > td { box-shadow: inset 0 4px 6px -4px rgba(0,0,0,.18); }
@@ -437,4 +413,17 @@ tr.nitip { background: #fff3b0 !important; box-shadow: inset 5px 0 0 #f9a825; }
 .konfirm-pesan {
     line-height: 1.45;
     color: #222;
+}
+
+/* ===== Menu Titip ===== */
+#halPenjualan th:first-child, #halPenjualan th:last-child { width: 50%; }
+#halPenjualan tbody tr:not(.form-row) > td:first-child { padding: 6px 8px; }
+#halPenjualan .nama-teks {
+    display: block;
+    border: 1px solid #ccc;
+    border-radius: 14px;
+    padding: 6px 12px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }

@@ -52,7 +52,6 @@
             titipan.renderTable();
         }
 
-        titipan.setActiveSort(titipan.btnNo);
         App.produksi.cekBatchBaru();
     })();
 })();

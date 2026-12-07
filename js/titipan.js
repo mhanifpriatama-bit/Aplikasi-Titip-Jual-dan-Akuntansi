@@ -4,8 +4,6 @@
     const dbApi = App.db;
 
     const tbody = document.getElementById('tbody');
-    const btnNo = document.getElementById('btnNo');
-    const btnNama = document.getElementById('btnNama');
 
     /* =========================================================
        RENDER TABEL
@@ -32,13 +30,11 @@
             tr.dataset.no = m.NoUrut;
             if (m.StatusTitip) tr.classList.add('nitip');
             tr.innerHTML =
-                '<td><span class="grip">' + m.NoUrut + '</span>' +
-                '<span class="nama-teks">' + u.escapeHtml(m.NamaMitra) + '</span></td>' +
+                '<td><span class="nama-teks">' + u.escapeHtml(m.NamaMitra) + '</span></td>' +
                 '<td><div class="keterangan-teks">' + u.escapeHtml(ringkasanTitipan(m)) + '</div></td>';
             tbody.appendChild(tr);
             warnaiNama(tr, m);
             bindSwipe(tr);
-            bindGrip(tr.querySelector('.grip'));
             bindStatus(tr);
         });
         tambahBarisBaru();
@@ -114,7 +110,7 @@
             }
             if (mitra) Object.assign(mitra, data);
             else st.dataMitra.push(Object.assign(data, { id: id }));
-            if (btnNama.classList.contains('active')) sortByNama(); else sortByNo();
+            sortByNo();
             u.showNotif(mitra ? 'Data mitra disimpan' : 'Mitra ditambahkan');
         });
     }
@@ -128,29 +124,12 @@
     }
 
     /* =========================================================
-       SORTING
+       URUTAN (mengikuti NoUrut)
        ========================================================= */
     function sortByNo() {
         st.dataMitra.sort(function (a, b) { return a.NoUrut - b.NoUrut; });
         renderTable();
-        setActiveSort(btnNo);
     }
-
-    function sortByNama() {
-        st.dataMitra.sort(function (a, b) {
-            return a.NamaMitra.toLowerCase().localeCompare(b.NamaMitra.toLowerCase(), 'id');
-        });
-        renderTable();
-        setActiveSort(btnNama);
-    }
-
-    function setActiveSort(btn) {
-        [btnNo, btnNama].forEach(function (b) { b.classList.remove('active'); });
-        btn.classList.add('active');
-    }
-
-    btnNo.addEventListener('click', sortByNo);
-    btnNama.addEventListener('click', sortByNama);
 
     /* =========================================================
        FORM EXPAND
@@ -521,6 +500,7 @@
         nama.addEventListener('pointerdown', function (e) { x = e.clientX; y = e.clientY; });
         nama.addEventListener('click', function (e) {
             if (Math.abs(e.clientX - x) > 10 || Math.abs(e.clientY - y) > 10) return; // itu swipe
+            if (Date.now() - lastDragAt < 400) return; // lepas dari pindah baris
             const mitra = u.getMitraById(Number(tr.dataset.id));
             if (mitra) bukaFormMitra(tr, mitra);
         });
@@ -528,40 +508,48 @@
 
     function bindSwipe(row) {
         row.addEventListener('touchstart', function (e) {
-            if (e.target.closest('.grip')) return;
             const t = e.touches[0];
             beginSwipe(row, t.clientX, t.clientY);
+            lpBegin(row, t.clientX, t.clientY, false);
         }, { passive: true });
 
         row.addEventListener('touchmove', function (e) {
-            if (!sActive || sRow !== row) return;
             const t = e.touches[0];
+            if (dRow) { e.preventDefault(); dragMove(t.clientY); return; }
+            lpMoved(t.clientX, t.clientY);
+            if (!sActive || sRow !== row) return;
             moveSwipe(t.clientX, t.clientY, e);
         }, { passive: false });
 
         row.addEventListener('touchend', function (e) {
+            if (dRow) { e.preventDefault(); dragEnd(); return; }
+            lpCancel();
             if (!sActive || sRow !== row) return;
             const t = e.changedTouches[0];
             finishSwipe(t.clientX, t.clientY);
         });
 
         row.addEventListener('touchcancel', function () {
+            if (dRow) dragEnd();
+            lpCancel();
             if (sRow === row) endSwipe();
         });
 
         row.addEventListener('mousedown', function (e) {
             if (e.button !== 0) return;
-            if (e.target.closest('.grip')) return;
             beginSwipe(row, e.clientX, e.clientY);
+            lpBegin(row, e.clientX, e.clientY, true);
             e.preventDefault();
         });
 
         row.addEventListener('mousemove', function (e) {
+            lpMoved(e.clientX, e.clientY);
             if (!sActive || sRow !== row) return;
             moveSwipe(e.clientX, e.clientY, e);
         });
 
         row.addEventListener('mouseup', function (e) {
+            lpCancel();
             if (!sActive || sRow !== row) return;
             finishSwipe(e.clientX, e.clientY);
         });
@@ -572,132 +560,88 @@
     }
 
     /* =========================================================
-       DRAG & DROP
+       PINDAH BARIS: tekan lama, geser atas/bawah, lepas
        ========================================================= */
+    const LONG_PRESS_MS = 450;
     let dRow = null;
-    let dPointerId = null;
     let snapshotNo = null;
+    let lpTimer = null;
+    let lpStartX = 0, lpStartY = 0;
+    let lastDragAt = 0;
 
-    function bindGrip(grip) {
-        // cegah swipe aktif saat menyentuh grip
-        grip.addEventListener('touchstart', function (e) {
-            e.stopPropagation();
-        }, { passive: true });
+    function lpCancel() {
+        clearTimeout(lpTimer);
+        lpTimer = null;
+    }
 
-        grip.addEventListener('pointerdown', function (e) {
-            e.preventDefault();
-            e.stopPropagation();
+    function lpBegin(row, x, y, mouse) {
+        lpCancel();
+        lpStartX = x;
+        lpStartY = y;
+        lpTimer = setTimeout(function () { dragStart(row, mouse); }, LONG_PRESS_MS);
+    }
 
-            if (!btnNo.classList.contains('active')) { u.showNotif('Pindah ke urutan No untuk menggeser'); return; }
-            dRow = grip.closest('tr');
-            if (!dRow) return;
-            dPointerId = e.pointerId;
-            dRow.classList.add('dragging');
+    function lpMoved(x, y) {
+        if (lpTimer && (Math.abs(x - lpStartX) > 10 || Math.abs(y - lpStartY) > 10)) lpCancel();
+    }
 
-            snapshotNo = st.dataMitra.map(function (m) {
-                return { id: m.id, no: m.NoUrut };
-            });
+    function onDocMouseMove(e) { dragMove(e.clientY); }
+    function onDocMouseUp() {
+        document.removeEventListener('mousemove', onDocMouseMove);
+        document.removeEventListener('mouseup', onDocMouseUp);
+        dragEnd();
+    }
 
-            try { grip.setPointerCapture(e.pointerId); } catch (err) {}
-        });
-
-        grip.addEventListener('pointermove', function (e) {
-            if (!dRow || e.pointerId !== dPointerId) return;
-            e.preventDefault();
-            e.stopPropagation();
-
-            const y = e.clientY;
-            const rows = Array.from(tbody.querySelectorAll('tr:not(.form-row):not(.baris-baru)'));
-
-            let target = null;
-            for (const r of rows) {
-                if (r === dRow) continue;
-                const rect = r.getBoundingClientRect();
-                if (y >= rect.top && y <= rect.bottom) { target = r; break; }
-            }
-
-            clearDropMarks();
-
-            if (!target) {
-                const first = rows.find(function (r) { return r !== dRow; });
-                if (first) {
-                    const rect = first.getBoundingClientRect();
-                    if (y < rect.top) {
-                        tbody.insertBefore(dRow, first);
-                        reassignNumbersByOrder();
-                    }
-                }
-                return;
-            }
-
-            const rect = target.getBoundingClientRect();
-            const before = y < rect.top + rect.height / 2;
-            tbody.insertBefore(dRow, before ? target : target.nextSibling);
-            reassignNumbersByOrder();
-
-            if (before) target.classList.add('drag-over-top');
-            else target.classList.add('drag-over-bottom');
-        });
-
-        function endDrag(e) {
-            if (!dRow) return;
-            if (e.pointerId !== undefined && e.pointerId !== dPointerId) return;
-            dRow.classList.remove('dragging');
-            clearDropMarks();
-            dRow = null;
-            dPointerId = null;
-            reassignNumbersByOrder();
-            simpanUrutan();
-        }
-
-        grip.addEventListener('pointerup', endDrag);
-        grip.addEventListener('pointercancel', endDrag);
-        grip.addEventListener('lostpointercapture', endDrag);
-
-        // fallback mouse bila pointer events tidak tersedia
-        if (!window.PointerEvent) {
-            grip.addEventListener('mousedown', function (e) {
-                if (e.button !== 0) return;
-                e.preventDefault();
-                e.stopPropagation();
-
-                if (!btnNo.classList.contains('active')) { u.showNotif('Pindah ke urutan No untuk menggeser'); return; }
-                dRow = grip.closest('tr');
-                if (!dRow) return;
-                dRow.classList.add('dragging');
-                snapshotNo = st.dataMitra.map(function (m) { return { id: m.id, no: m.NoUrut }; });
-
-                function onMove(ev) {
-                    if (!dRow) return;
-                    const y = ev.clientY;
-                    const rows = Array.from(tbody.querySelectorAll('tr:not(.form-row):not(.baris-baru)'));
-                    let target = null;
-                    for (const r of rows) {
-                        if (r === dRow) continue;
-                        const rect = r.getBoundingClientRect();
-                        if (y >= rect.top && y <= rect.bottom) { target = r; break; }
-                    }
-                    clearDropMarks();
-                    if (!target) return;
-                    const rect = target.getBoundingClientRect();
-                    const before = y < rect.top + rect.height / 2;
-                    tbody.insertBefore(dRow, before ? target : target.nextSibling);
-                    reassignNumbersByOrder();
-                }
-                function onUp() {
-                    document.removeEventListener('mousemove', onMove);
-                    document.removeEventListener('mouseup', onUp);
-                    if (dRow) dRow.classList.remove('dragging');
-                    clearDropMarks();
-                    dRow = null;
-                    reassignNumbersByOrder();
-                    simpanUrutan();
-                }
-                document.addEventListener('mousemove', onMove);
-                document.addEventListener('mouseup', onUp);
-            }, { passive: false });
+    function dragStart(row, mouse) {
+        lpCancel();
+        endSwipe();
+        dRow = row;
+        row.classList.add('dragging');
+        snapshotNo = st.dataMitra.map(function (m) { return { id: m.id, no: m.NoUrut }; });
+        if (navigator.vibrate) navigator.vibrate(30);
+        if (mouse) {
+            document.addEventListener('mousemove', onDocMouseMove);
+            document.addEventListener('mouseup', onDocMouseUp);
         }
     }
+
+    function dragMove(y) {
+        if (!dRow) return;
+        const rows = Array.from(tbody.querySelectorAll('tr:not(.form-row):not(.baris-baru)'));
+        let target = null;
+        for (const r of rows) {
+            if (r === dRow) continue;
+            const rect = r.getBoundingClientRect();
+            if (y >= rect.top && y <= rect.bottom) { target = r; break; }
+        }
+        clearDropMarks();
+        if (!target) {
+            const first = rows.find(function (r) { return r !== dRow; });
+            if (first && y < first.getBoundingClientRect().top) {
+                tbody.insertBefore(dRow, first);
+                reassignNumbersByOrder();
+            }
+            return;
+        }
+        const rect = target.getBoundingClientRect();
+        const before = y < rect.top + rect.height / 2;
+        tbody.insertBefore(dRow, before ? target : target.nextSibling);
+        reassignNumbersByOrder();
+        target.classList.add(before ? 'drag-over-top' : 'drag-over-bottom');
+    }
+
+    function dragEnd() {
+        if (!dRow) return;
+        dRow.classList.remove('dragging');
+        clearDropMarks();
+        dRow = null;
+        lastDragAt = Date.now();
+        reassignNumbersByOrder();
+        st.dataMitra.sort(function (a, b) { return a.NoUrut - b.NoUrut; });
+        simpanUrutan();
+    }
+
+    tbody.addEventListener('contextmenu', function (e) { e.preventDefault(); });
 
     function reassignNumbersByOrder() {
         if (!snapshotNo) return;
@@ -726,8 +670,6 @@
                 m.NoUrut = otherNos[idx++];
             }
             r.dataset.no = m.NoUrut;
-            const grip = r.querySelector('.grip');
-            if (grip) grip.textContent = m.NoUrut;
         });
     }
 
@@ -749,13 +691,9 @@
 
     App.titipan = {
         tbody: tbody,
-        btnNo: btnNo,
-        btnNama: btnNama,
         renderTable: renderTable,
         reload: reload,
         sortByNo: sortByNo,
-        sortByNama: sortByNama,
-        setActiveSort: setActiveSort,
         closeAllForms: closeAllForms
     };
 })();
