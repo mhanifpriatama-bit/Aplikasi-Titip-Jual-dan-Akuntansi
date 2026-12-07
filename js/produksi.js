@@ -129,15 +129,21 @@
         f.className = 'form-row';
         f.innerHTML = '<td colspan="3"><div class="form-wrapper"><div class="form-inner">' +
             (p ? '<div>Kode: ' + u.escapeHtml(p.kode) + '</div>' : '') +
-            isian('isi-produk', terpakai ? 'Produk (sudah terpakai, tidak bisa diganti)' : 'Produk', p && p.nama, terpakai ? 'readonly' : 'type="text"') +
-            '<label>Bahan (dari Pengeluaran)<select class="input-mitra isi-bahan"><option value="">—</option>' +
+            '<div class="rw-form">' +
+            isian('isi-produk', 'Produk', p && p.nama, terpakai ? 'readonly title="Sudah terpakai, tidak bisa diganti"' : 'type="text"') +
+            isian('isi-satuan', 'Satuan', p && p.satuan, 'type="text"') +
+            '</div>' +
+            '<div class="rw-form">' +
+            '<label>Bahan<select class="input-mitra isi-bahan" title="Dari Pengeluaran"><option value="">—</option>' +
             namaBahan.map(function (n) { return '<option value="' + u.escapeHtml(n) + '"' + (n === bahan0 ? ' selected' : '') + '>' + u.escapeHtml(n) + '</option>'; }).join('') +
             '</select></label>' +
             '<label>Batch<select class="input-mitra isi-batch"></select></label>' +
-            isian('isi-kulak', 'Harga kulak (opsional)', p && p.hargaKulak, angka) +
-            isian('isi-titip', 'Harga titip/diskon/reseller', p && p.hargaTitip, angka) +
-            isian('isi-jual', 'Harga jual', p && p.hargaJual, angka) +
-            isian('isi-satuan', 'Satuan', p && p.satuan, 'type="text"') +
+            '</div>' +
+            '<div class="rw-form">' +
+            isian('isi-kulak', 'Kulak', p && p.hargaKulak, angka + ' title="Harga kulak (opsional)" placeholder="opsional"') +
+            isian('isi-titip', 'Titip', p && p.hargaTitip, angka + ' title="Harga titip/diskon/reseller"') +
+            isian('isi-jual', 'Jual', p && p.hargaJual, angka + ' title="Harga jual"') +
+            '</div>' +
             '<div class="form-actions"><button class="btn-batal">Batal</button>' +
             '<button class="btn-simpan">Simpan</button></div></div></div></td>';
         tr.after(f);

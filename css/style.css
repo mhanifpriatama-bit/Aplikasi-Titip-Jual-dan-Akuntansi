@@ -448,3 +448,9 @@ tr.nitip { background: #fff3b0 !important; box-shadow: inset 5px 0 0 #f9a825; }
 .lipat.tutup { grid-template-rows: 0fr; }
 .lipat > div { min-height: 0; overflow: hidden; }
 .lipat.tutup > div { visibility: hidden; transition: visibility 0s .3s; }
+
+/* Form produk: isian sebaris */
+.rw-form { display: flex; gap: 8px; }
+.rw-form > label { display: block; flex: 1 1 0; min-width: 0; }
+.rw-form > label:first-child:nth-last-child(2) { flex-grow: 1.4; }
+.input-mitra[readonly] { background: #eee; }
