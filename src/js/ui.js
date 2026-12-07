@@ -10,6 +10,20 @@ function render(){
 function $(s){return document.querySelector(s)}
 function muat(){if(!raw)return;try{H=hitung(raw,$('#dep').value)}catch(e){H=null;$('#info').innerHTML='<div class="warn">Gagal menghitung jurnal: '+esc(e.message)+'</div>'}
  ['csv','prn'].forEach(i=>$('#'+i).classList.toggle('hide',!H));render()}
+// Baca database aplikasi utama langsung (hanya baca). Jalan bila satu alamat web (GitHub Pages).
+function bacaDB(){return new Promise((ok,no)=>{
+ if(!window.indexedDB||!/^https?:$/.test(location.protocol))return no(Error('Data aplikasi hanya terbaca lewat alamat web yang sama dengan aplikasi.'));
+ let ada=true;const q=indexedDB.open('DaftarMitraDB2');
+ q.onupgradeneeded=()=>{ada=false;q.transaction.abort()};
+ q.onerror=()=>no(ada?q.error:Error('Belum ada data di aplikasi.'));
+ q.onsuccess=()=>{const d=q.result,S=['mitra','produk','penjualan','kas','pengeluaran'];
+  if(!S.every(n=>d.objectStoreNames.contains(n))){d.close();return no(Error('Database aplikasi belum lengkap.'))}
+  const tx=d.transaction(S,'readonly'),data={};
+  S.forEach(n=>{tx.objectStore(n).getAll().onsuccess=e=>{data[n]=e.target.result}});
+  tx.oncomplete=()=>{d.close();ok({aplikasi:'CatatTitipan',versi:1,data})};
+  tx.onerror=()=>{d.close();no(tx.error)}}})}
+function dariDB(){bacaDB().then(r=>{raw=r;muat()}).catch(e=>{H=null;render();$('#info').innerHTML='<div class="warn">'+esc(e.message)+' Pilih file backup sebagai gantinya.</div>'})}
+$('#db').onclick=dariDB;dariDB();
 $('#f').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
  r.onload=()=>{try{raw=JSON.parse(r.result);if(raw.aplikasi!=='CatatTitipan')throw Error('Bukan file backup CatatTitipan.');muat()}
   catch(x){raw=null;H=null;render();$('#info').innerHTML='<div class="warn">File tidak bisa dibaca: '+esc(x.message)+'</div>'}};r.readAsText(f)};

@@ -23,6 +23,7 @@ jobs:
         with:
           python-version: "3.x"
       - run: python build.py
+      - run: python build_jurnal.py
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

@@ -7,6 +7,7 @@ h1{font:600 22px/1.2 Georgia,"Times New Roman",serif;margin:4px 0 2px}
 p.s{color:var(--mu);margin:0 0 14px}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--ca);border:1px solid var(--bd);border-radius:8px;padding:10px;margin-bottom:10px}
 button,select,.btn{font:inherit;border:1px solid var(--bd);background:var(--ca);color:var(--fg);border-radius:6px;padding:6px 12px;cursor:pointer}
+a.btn{text-decoration:none}
 .btn.p,button.p{background:var(--ac);color:#fff;border-color:var(--ac)}
 @media(prefers-color-scheme:dark){.btn.p,button.p{color:#0c1217}}
 :focus-visible{outline:2px solid var(--ac);outline-offset:2px}

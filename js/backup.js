@@ -22,6 +22,14 @@
         } catch (err) { console.error(err); u.showNotif('Gagal backup'); }
     });
 
+    document.getElementById('btnJurnal').addEventListener('click', function () {
+        if (location.protocol !== 'http:' && location.protocol !== 'https:') {
+            u.showNotif('Jurnal hanya bisa dibuka lewat alamat web (GitHub Pages)');
+            return;
+        }
+        location.href = 'jurnal.html';
+    });
+
     const fileBackup = document.getElementById('fileBackup');
     document.getElementById('btnPulihkan').addEventListener('click', function () { fileBackup.click(); });
     fileBackup.addEventListener('change', async function () {
