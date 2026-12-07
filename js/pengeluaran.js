@@ -150,7 +150,7 @@
         var f = (it && it.f) || {}, kat = it ? (it.kat || 'C') : null;
         if (it && !it.kat) f = { biaya: ket(it) };
         var box = document.createElement('div'); box.className = 'fm';
-        var ttl = document.createElement('div'); ttl.className = 'ft'; ttl.textContent = it ? 'Edit catatan' : 'Catat pengeluaran'; box.appendChild(ttl);
+        var ttl = document.createElement('div'); ttl.className = 'ft'; ttl.textContent = it ? 'Edit catatan' : 'Nota'; box.appendChild(ttl);
         function inp(ph, v, mode, parent, hint) {
             var w = document.createElement('div'); w.className = 'fd';
             var l = document.createElement('span'); l.className = 'lb'; l.textContent = ph;
