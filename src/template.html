@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jurnal Otomatis – CatatTitipan</title>
+<style>
+{{CSS}}
+</style></head><body><main>
+<h1>Jurnal otomatis</h1>
+<p class="s">Baca file backup CatatTitipan. Jurnal dihitung ulang setiap file dimuat dan tidak disimpan. Data tidak keluar dari perangkat.</p>
+<div class="bar">
+<label class="btn p">Pilih file backup (.json)<input id="f" type="file" accept=".json,application/json" class="hide"></label>
+<label>Penyusutan mulai <select id="dep"><option value="next">bulan berikutnya</option><option value="same">bulan pembelian</option></select></label>
+<button id="csv" class="hide">Ekspor CSV</button><button id="prn" class="hide">Cetak</button>
+</div>
+<div id="info"></div><div id="tabs" class="hide"></div><div id="out"></div>
+</main>
+<script>
+{{JS}}
+</script></body></html>
