@@ -67,9 +67,20 @@ Akibatnya saldo kas tidak pernah negatif, dan tidak ada input "Setor modal".
 Agar urutan kas dan tambahan modal tidak bergeser, transaksi menjadi **hanya tambah (append-only)**.
 
 - **Perlu mengubah aplikasi**: tombol Edit dan Hapus pada Pengeluaran dihapus. Titipan, Jual, dan Riwayat sudah bersifat tambah saja. Nama produk yang sudah terpakai transaksi sebaiknya dikunci.
-- Jurnal otomatis dibuat **sekali** saat transaksi disimpan dan tidak perlu dibuat ulang.
-- **Tanggal transaksi tidak boleh mundur** dari transaksi terakhir (usulan), supaya urutan kas konsisten.
-- Cara memperbaiki kesalahan input belum diputuskan (lihat bagian 10).
+- Jurnal otomatis dibuat **sekali** saat transaksi disimpan dan tidak pernah dibuat ulang.
+- **Tanggal mundur dilarang**: tanggal transaksi tidak boleh lebih awal dari transaksi terakhir, supaya urutan kas konsisten.
+- **Saldo awal dikunci** setelah transaksi pertama.
+
+### Batalkan transaksi (cara memperbaiki kesalahan)
+
+Kesalahan input diperbaiki dengan fitur **Batalkan**, bukan edit atau hapus.
+
+- Transaksi asal **tetap tersimpan** dan ditandai *batal* (dengan alasan, opsional). Transaksi yang sudah batal tidak bisa dibatalkan lagi.
+- Aplikasi membuat **jurnal pembalik** (debit dan kredit dibalik dari jurnal asal) bertanggal **hari pembatalan**, bukan tanggal transaksi asal. Jadi periode yang sudah lewat tidak berubah, dan koreksinya tampil di periode berjalan.
+- Setelah membatalkan, input ulang yang benar sebagai transaksi baru.
+- **Tambahan modal tidak ikut dibalik**: uang talangan pemilik sudah benar-benar masuk. Yang dibalik hanya pengeluarannya.
+- Untuk nota penjualan/titipan, `Saldo` mitra dikembalikan ke saldo sebelum nota. Karena itu nota hanya boleh dibatalkan bila **belum ada transaksi lain yang lebih baru untuk mitra yang sama**.
+- Tutup batch dan penyusutan dibuat otomatis oleh aplikasi dan tidak punya tombol Batalkan.
 
 ## 6. Pemetaan kejadian ke jurnal
 
@@ -86,6 +97,7 @@ Agar urutan kas dan tambahan modal tidak bergeser, transaksi menjadi **hanya tam
 | Penyusutan alat (bulanan, dari masa pakai) | Dr Beban Penyusutan lini atau umum, Cr Akumulasi Penyusutan |
 | Uang keluar saat kas kurang | Dr Kas, Cr Tambahan Modal (lalu jurnal pengeluaran) |
 | Saldo awal | Lihat bagian 3 |
+| Batalkan transaksi | Jurnal pembalik dari jurnal asal, bertanggal hari pembatalan (bagian 5) |
 
 Catatan:
 
@@ -117,31 +129,40 @@ Store IndexedDB baru, dan semuanya ikut Backup/Pulihkan:
   {
     id, tgl, waktu, ket,
     ref: { jenis, id },          // transaksi asal
+    pembalik: true | false,      // jurnal pembalik dari pembatalan
+    membalik: id,                // id jurnal yang dibalik (bila pembalik)
     baris: [ { akun, debit, kredit, lini, batch } ]
   }
   ```
+
+Transaksi (penjualan, kas, pengeluaran) mendapat penanda `batal` dan `alasanBatal`.
 
 Aturan: jumlah debit harus sama dengan jumlah kredit sebelum disimpan. Daftar akun berupa konstanta di kode.
 
 ## 9. Layar dan laporan
 
 - **Mulai pembukuan** (layar awal saat data kosong), lalu halaman `halJurnal` yang sekarang kosong menjadi **tampilan baca** daftar jurnal.
+- Tombol **Batalkan** pada pengeluaran dan nota. Transaksi batal tampil dicoret dan tetap bisa dilihat.
 - Laporan: buku besar, neraca saldo, **laba rugi per lini**, laba per batch, dan neraca.
 - Laba lini = penjualan lini − HPP lini − beban lini − penyusutan lini. Laba bersih usaha = jumlah laba lini − beban umum.
 
 ## 10. Urutan pengerjaan
 
 1. Mulai pembukuan dan saldo awal, serta daftar akun dan struktur jurnal.
-2. Jurnal otomatis dari penjualan, kas, pengeluaran, dan tambahan modal. Hapus Edit dan Hapus di Pengeluaran.
+2. Jurnal otomatis dari penjualan, kas, pengeluaran, dan tambahan modal. Hapus Edit dan Hapus di Pengeluaran, ganti dengan Batalkan. Larang tanggal mundur.
 3. Jurnal tutup batch di Produksi, dan penyusutan.
 4. Laporan.
 
-## 11. Keputusan yang masih terbuka
+## 11. Keputusan yang sudah diambil
 
-- **Koreksi kesalahan input** tanpa edit dan hapus: usulan fitur "Batalkan transaksi" yang membuat jurnal pembalik, atau tidak ada koreksi sama sekali.
-- **Tanggal mundur**: apakah benar dilarang, atau tanggal transaksi selalu otomatis hari ini.
-- **Saldo awal susulan**: usulan dikunci setelah transaksi pertama.
-- **Prive**: dilewati dulu.
+- Koreksi lewat **Batalkan** dengan jurnal pembalik (bagian 5).
+- Tanggal mundur **dilarang**.
+- Saldo awal **dikunci** setelah transaksi pertama.
+- Prive dilewati dulu.
+
+## 12. Keputusan yang masih terbuka
+
+- **Rincian efek Batalkan pada nota titipan**: apakah status titip mitra dan barang titipan ikut dipulihkan, atau hanya pembukuan dan `Saldo` yang dikembalikan.
 - **Kas dan bank**: satu akun kas, atau dipisah dengan bank dan e-wallet.
 - **Pajak**: apakah perlu PPN atau PPh final.
 - **Cara bayar pengeluaran**: apakah perlu pilihan tunai, bank, atau utang.
