@@ -26,6 +26,11 @@
         btn.addEventListener('click', function () { bukaHalaman(btn.dataset.hal); });
     });
     document.getElementById('btnRiwayat').addEventListener('click', function () { bukaHalaman('halRiwayat'); });
+    document.getElementById('btnTambahMitra').addEventListener('click', function () { titipan.tambahMitra(); });
+
+    // Di layar riwayat, swipe kembali ke Daftar Mitra
+    const halRiwayat = document.getElementById('halRiwayat');
+    u.swipeHorizontal(halRiwayat, function () { return !halRiwayat.hidden; }, function () { bukaHalaman('halPenjualan'); });
 
     /* =========================================================
        INIT

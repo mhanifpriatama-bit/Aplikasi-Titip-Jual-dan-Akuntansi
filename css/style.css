@@ -437,3 +437,14 @@ tr.nitip { background: #fff3b0 !important; box-shadow: inset 5px 0 0 #f9a825; }
 
 /* Garis pemisah baris: abu-abu, agak tebal */
 #halPenjualan tbody tr:not(.form-row) > td { border-bottom: 2px solid #bdbdbd; }
+
+/* Header: judul + kelompok tombol */
+.kepala-halaman > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.aksi-kepala { display: flex; gap: 6px; flex: 0 0 auto; }
+.aksi-kepala .sort-btn { margin-right: 0; }
+
+/* Lipat: collapse / expand */
+.lipat { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .3s ease; }
+.lipat.tutup { grid-template-rows: 0fr; }
+.lipat > div { min-height: 0; overflow: hidden; }
+.lipat.tutup > div { visibility: hidden; transition: visibility 0s .3s; }

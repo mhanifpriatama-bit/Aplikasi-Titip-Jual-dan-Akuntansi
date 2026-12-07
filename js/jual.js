@@ -3,6 +3,8 @@
     const u = App.utils;
     const dbApi = App.db;
 
+    const ICON_RIWAYAT = '<svg viewBox="0 0 24 24" width="1.4em" height="1.4em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v5l3 2M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg>';
+
     async function nomorNota() {
         const hasil = await Promise.all([dbApi.ambilSemua('penjualan'), dbApi.ambilSemua('kas')]);
         const hari = u.tanggalDMY(Date.now());
@@ -11,6 +13,20 @@
             .map(function (x) { return x.noTransaksi; }));
         return hari.replace(/-/g, '') + '-' + String(unik.size + 1).padStart(3, '0');
     }
+
+    // Nota collapse, riwayat expand (dan sebaliknya)
+    function lihatRiwayat(ya) {
+        const el = document.getElementById('halJual');
+        const nota = el.querySelector('.lipat-nota');
+        const riwayat = el.querySelector('.lipat-riwayat');
+        if (!nota || !riwayat) return;
+        nota.classList.toggle('tutup', ya);
+        riwayat.classList.toggle('tutup', !ya);
+        el.classList.toggle('lihat-riwayat', ya);
+    }
+    const halJual = document.getElementById('halJual');
+    // Di riwayat, swipe kembali ke nota
+    u.swipeHorizontal(halJual, function () { return halJual.classList.contains('lihat-riwayat'); }, function () { lihatRiwayat(false); });
 
     // Nota yang belum disimpan tetap ada saat pindah halaman
     async function renderJual(baru, teksWA, nomorWA) {
@@ -24,7 +40,10 @@
             return;
         }
         const semua = st.dataMitra.concat(st.dataPelanggan);
-        el.innerHTML = '<div class="nota nota-jual"><div class="kepala-nota">Wirahasta Hasil Bumi</div>' +
+        el.classList.remove('lihat-riwayat');
+        el.innerHTML = '<div class="kepala-halaman"><span>Nota Penjualan</span>' +
+            '<div class="aksi-kepala"><button class="sort-btn btn-riwayat-jual" title="Riwayat" aria-label="Riwayat">' + ICON_RIWAYAT + '</button></div></div>' +
+            '<div class="lipat lipat-nota"><div><div class="nota nota-jual"><div class="kepala-nota">Wirahasta Hasil Bumi</div>' +
             (teksWA ? '<a class="kirim-wa" target="_blank" rel="noopener" href="https://wa.me/' + nomorWA +
                 '?text=' + encodeURIComponent(teksWA) + '">Kirim WA nota tadi</a>' : '') +
             '<div class="baris-data"><span>No</span><span class="no-nota">' + nomor + '</span></div>' +
@@ -40,11 +59,12 @@
             '<div class="isian"><span>Bayar</span><input class="bayar" inputmode="numeric"></div>' +
             '<div class="baris-data tebal"><span class="label-kembali"></span><span class="kembali"></span></div>' +
             '<label class="isian simpan-deposit"><input type="checkbox" class="cek-deposit"> Simpan sebagai deposit</label>' +
-            '<div class="tombol-nota"><button class="aksi btn-batal">Batal</button><button class="aksi btn-simpan">Simpan</button></div></div>' +
-            '<div class="riwayat-jual"></div>';
+            '<div class="tombol-nota"><button class="aksi btn-batal">Batal</button><button class="aksi btn-simpan">Simpan</button></div></div></div></div>' +
+            '<div class="lipat lipat-riwayat tutup"><div><div class="riwayat-jual"></div></div></div>';
         App.riwayat.tampilRiwayat(el.querySelector('.riwayat-jual'), 'jual').catch(function (err) { console.error(err); });
 
         const q = function (k) { return el.querySelector(k); };
+        q('.btn-riwayat-jual').addEventListener('click', function () { lihatRiwayat(!el.classList.contains('lihat-riwayat')); });
         const daftar = q('.tabel-jual');
         let bayarManual = false;
 

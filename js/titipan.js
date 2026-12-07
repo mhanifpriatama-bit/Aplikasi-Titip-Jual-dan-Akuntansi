@@ -40,6 +40,20 @@
         tambahBarisBaru();
     }
 
+    // Dipakai tombol + di header
+    function tambahMitra() {
+        closeAllForms();
+        const tr = tbody.querySelector('.baris-baru');
+        if (!tr) return;
+        bukaFormMitra(tr);
+        const form = tr.nextElementSibling;
+        if (form) {
+            form.scrollIntoView({ block: 'center', behavior: 'smooth' });
+            const isi = form.querySelector('.isi-nama');
+            if (isi) isi.focus({ preventScroll: true });
+        }
+    }
+
     /* ===== Baris kosong: input mitra baru ===== */
     function tambahBarisBaru() {
         const tr = document.createElement('tr');
@@ -693,6 +707,7 @@
         tbody: tbody,
         renderTable: renderTable,
         reload: reload,
+        tambahMitra: tambahMitra,
         sortByNo: sortByNo,
         closeAllForms: closeAllForms
     };

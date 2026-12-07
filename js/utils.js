@@ -118,6 +118,25 @@
         box.addEventListener('mouseleave', function () { if (active) { active = false; box.classList.remove('swipe-naik', 'swipe-turun', 'show-kiri', 'show-kanan'); } });
     }
 
+    // Swipe horizontal (kiri atau kanan) pada elemen; hanya bila aktif() benar
+    function swipeHorizontal(el, aktif, aksi) {
+        let x0 = 0, y0 = 0, jalan = false;
+        el.addEventListener('touchstart', function (e) {
+            if (!aktif()) return;
+            x0 = e.touches[0].clientX;
+            y0 = e.touches[0].clientY;
+            jalan = true;
+        }, { passive: true });
+        el.addEventListener('touchend', function (e) {
+            if (!jalan) return;
+            jalan = false;
+            const dx = e.changedTouches[0].clientX - x0;
+            const dy = e.changedTouches[0].clientY - y0;
+            if (Math.abs(dx) >= 80 && Math.abs(dx) > Math.abs(dy) * 1.5) aksi();
+        });
+        el.addEventListener('touchcancel', function () { jalan = false; });
+    }
+
     App.utils = {
         showNotif: showNotif,
         konfirmasi: konfirmasi,
@@ -128,6 +147,7 @@
         angkaDari: angkaDari,
         cariProduk: cariProduk,
         getMitraById: getMitraById,
-        setupSwipeQty: setupSwipeQty
+        setupSwipeQty: setupSwipeQty,
+        swipeHorizontal: swipeHorizontal
     };
 })();
