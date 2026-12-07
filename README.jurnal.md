@@ -3,7 +3,7 @@
 Sumber ada di `src/`, hasil build satu file di `dist/jurnal.html`.
 
     python3 build_jurnal.py        # -> dist/jurnal.html
-    node tests/uji_mesin.js        # uji mesin dengan data contoh
+    node tests/uji_mesin.cjs       # uji mesin dengan data contoh
 
 | Berkas | Isi |
 |---|---|

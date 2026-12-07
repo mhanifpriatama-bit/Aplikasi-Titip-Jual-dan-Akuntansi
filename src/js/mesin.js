@@ -1,9 +1,10 @@
 // mesin.js: Mesin jurnal: backup JSON -> daftar jurnal. Tidak menyentuh DOM.
 function hitung(db,dep){
- const D=db.data||{},P=D.produk||[],W=[],lini={},aktif={},ev=[],bt={},As=[],
+ const D=db.data||{},P=D.produk||[],W=[],lini={},aktif={},ev=[],bt={},As=[],CL={},
+ cl=n=>{n=String(n==null?'':n).trim();if(!n)return n;const k=n.toLowerCase();return CL[k]||(CL[k]=n)},
  ln=(a,d,k,l,b)=>({a,d:d||0,k:k||0,l:l||'',b:b||''}),
  B=(l,b)=>bt[l+'|'+b]=bt[l+'|'+b]||{l,b,biaya:0,buy:null,sale:null};
- P.forEach(p=>{const l=p.bahan||'Tanpa lini';lini[p.nama]=l;aktif[l]=nb(p.batch);
+ P.forEach(p=>{const l=p.bahan?cl(p.bahan):'Tanpa lini';lini[p.nama]=l;aktif[l]=nb(p.batch);
   if(!p.bahan)W.push('Produk "'+p.nama+'" tidak punya Bahan, penjualannya masuk "Tanpa lini".');
   (p.daftarBatch||[]).forEach(x=>B(l,nb(x.batch)))});
  const nt={},ks={};
@@ -22,11 +23,12 @@ function hitung(db,dep){
   ev.push({d,o:k<0?1:0,s:new Date(ref.waktu).getTime(),
    ket:(rs.length?'Penjualan':k>0?'Pelunasan':'Pengembalian deposit')+' – '+(ref.namaMitra||'Umum'),L})});
  (D.pengeluaran||[]).forEach(e=>{
-  const d=ymd(e.tgl)||'2000-01-01',f=e.f||{},j=num(e.jumlah),L=[];
-  if(e.kat==='B'){const b=nb(f.batch,d),x=B(f.produk,b);x.biaya+=j;if(!x.buy||d<x.buy)x.buy=d;
-   L.push(ln('Persediaan Bahan',j,0,f.produk,b))}
-  else if(e.kat==='C'){const l=f.lini&&f.lini!=='Umum'?f.lini:'';L.push(ln(l?'Beban Lini':'Beban Umum',j,0,l))}
-  else if(e.kat==='A'){const l=f.lini&&f.lini!=='Umum'?f.lini:'';L.push(ln('Peralatan',j,0,l));
+  const d0=tg(e.tgl)||ymd(e.tgl),d=d0||'2000-01-01',f=e.f||{},j=num(e.jumlah),L=[];
+  if(!d0)W.push('Tanggal pengeluaran tidak dikenal ("'+e.tgl+'"): '+(e.ket||'')+'. Dicatat sebagai 01-01-2000.');
+  if(e.kat==='B'){const lp=cl(f.produk),b=nb(f.batch,d),x=B(lp,b);x.biaya+=j;if(!x.buy||d<x.buy)x.buy=d;
+   L.push(ln('Persediaan Bahan',j,0,lp,b))}
+  else if(e.kat==='C'){const l=f.lini&&f.lini.toLowerCase()!=='umum'?cl(f.lini):'';L.push(ln(l?'Beban Lini':'Beban Umum',j,0,l))}
+  else if(e.kat==='A'){const l=f.lini&&f.lini.toLowerCase()!=='umum'?cl(f.lini):'';L.push(ln('Peralatan',j,0,l));
    As.push({d,j,l,ket:f.alat||e.ket,masa:num(f.masa)})}
   else W.push('Kategori pengeluaran tidak dikenal: '+e.ket);
   L.push(ln('Kas',0,j));ev.push({d,o:1,s:e.id||0,ket:e.ket,L})});

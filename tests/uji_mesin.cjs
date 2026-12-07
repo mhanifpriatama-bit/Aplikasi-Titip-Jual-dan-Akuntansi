@@ -1,4 +1,4 @@
-// Jalankan: node tests/uji_mesin.js   (butuh Node, tanpa paket tambahan)
+// Jalankan: node tests/uji_mesin.cjs   (butuh Node, tanpa paket tambahan)
 const fs=require('fs'),path=require('path'),root=path.join(__dirname,'..');
 const mod=['util.js','akun.js','mesin.js','laporan.js'].map(f=>fs.readFileSync(path.join(root,'src/js',f),'utf8')).join('\n');
 const db=JSON.parse(fs.readFileSync(path.join(__dirname,'database-contoh.json'),'utf8'));
@@ -14,4 +14,11 @@ cek('semua jurnal seimbang',r.H.J.every(j=>Math.abs(j.L.reduce((s,x)=>s+x.d-x.k,
 cek('neraca seimbang',/Neraca seimbang/.test(r.neraca));
 cek('HPP batch 26-11-26 = 320.000',r.H.J.some(j=>/Tutup batch 26-11-26/.test(j.ket)&&j.L[0].d===320000));
 cek('semua laporan terbentuk',r.ok);
+const hit=d=>new Function('G','DB',mod2+"G.H=hitung(DB,'next');return G.H;")({H:null},d),salin=()=>JSON.parse(JSON.stringify(db));
+const a=salin();a.data.pengeluaran[1].tgl='01/12/26';const ha=hit(a);
+cek('tanggal dd/mm/yy dikenali, tanpa peringatan',ha.W.length===0&&ha.J.every(j=>j.d>'2020'));
+const b=salin();b.data.pengeluaran[1].tgl='xx';const hb=hit(b);
+cek('tanggal tak dikenal memberi peringatan',hb.W.some(w=>/Tanggal pengeluaran tidak dikenal/.test(w)));
+const c=salin();c.data.pengeluaran.forEach(e=>{if(e.kat==='B'&&e.f.produk==='Singkong')e.f.produk='singkong'});const hc=hit(c);
+cek('lini beda huruf besar/kecil tetap satu lini (HPP 320.000)',hc.J.length===29&&hc.J.some(j=>/Tutup batch 26-11-26/.test(j.ket)&&j.L[0].d===320000));
 process.exit(gagal?1:0);
