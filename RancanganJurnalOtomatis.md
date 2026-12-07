@@ -1,29 +1,77 @@
 # Rancangan Jurnal Otomatis
 
-Tujuan: aplikasi mampu menjadi pencatatan akuntansi. Jurnal berprinsip **double entry**, terisi **otomatis** dari transaksi yang sudah ada, dan juga bisa diisi **manual**.
+Tujuan: aplikasi mampu menjadi pencatatan akuntansi. Jurnal berprinsip **double entry** dan **sepenuhnya otomatis**: tidak ada entry jurnal manual. Yang Anda isi hanyalah transaksi (seperti sekarang) dan **saldo awal** saat memulai.
 
 Status: hasil diskusi, belum diimplementasikan.
 
 ## 1. Kondisi usaha yang menjadi dasar rancangan
 
-- Ada beberapa **lini produksi** yang tidak saling terkait. Satu lini menghasilkan satu produk (boleh punya varian).
+- Ada beberapa **lini produksi** yang tidak saling terkait. Satu lini menghasilkan satu produk (boleh punya varian, tetapi varian tidak dibedakan dalam pembukuan).
 - Yang tercatat hanya **pembelian bahan**, dan bahan itu khusus untuk satu lini. Pencatatannya sudah ada di menu Pengeluaran kategori B (isian "Lini" dan "Batch").
 - HPP **tidak bisa diperkirakan di muka**. HPP baru diketahui saat batch selesai.
 - Penutupan batch terjadi di menu **Produksi**, yaitu saat produk mulai memakai bahan baru (ganti batch).
 - Stok produk batch lama **selalu dihabiskan** sebelum batch baru dibuka.
 - Tidak ada bahan sisa. Gas, kemasan, dan biaya lain **masuk beban**, bukan HPP.
-- Laporan laba cukup **per lini**. Tidak perlu pembeda varian.
+- Laporan laba cukup **per lini**.
+- Usaha perorangan: kalau kas kurang untuk membayar pengeluaran, pemilik menalangi dan itu dicatat sebagai **tambahan modal**.
 
 ## 2. Aturan HPP
 
 Karena stok batch lama pasti habis sebelum batch baru dibuka, tidak diperlukan persediaan barang jadi maupun HPP per unit.
 
-- Biaya batch = total Pengeluaran B dengan lini dan batch yang sama.
+- Biaya batch = total Pengeluaran B dengan lini dan batch yang sama (termasuk bahan yang berasal dari saldo awal).
 - Saat batch ditutup, seluruh biaya itu menjadi HPP lini.
 
 Konsekuensi: HPP muncul sekaligus saat batch ditutup, sedangkan penjualannya tercatat sepanjang batch berjalan. Laporan bulanan satu lini bisa naik turun. Laba **per batch** dan laba **tahunan** tetap tepat. Karena itu perlu laporan "laba per batch".
 
-## 3. Pemetaan kejadian ke jurnal
+## 3. Saldo awal (memulai pembukuan)
+
+Aplikasi yang masih kosong dimulai dari layar **Mulai pembukuan**. Isinya:
+
+- **Tanggal mulai pembukuan** (ditetapkan sekali). Semua transaksi harus bertanggal sama atau sesudahnya.
+- **Kas awal** (boleh kosong, karena kekurangan kas ditalangi otomatis, lihat bagian 4).
+- **Persediaan bahan awal**: isian "Dari saldo awal" pada form Pengeluaran B, dengan lini dan batch. Tidak memakai kas.
+- **Peralatan awal**: isian "Dari saldo awal" pada form Pengeluaran A, berupa nilai buku dan sisa masa pakai (bulan).
+- **Piutang dan deposit mitra**: isian **Saldo awal** pada form mitra.
+- Tombol **Mulai dari nol** (semua kosong) dan jalan pintas **Pulihkan dari backup**.
+
+**Penyeimbang otomatis**: setiap item saldo awal membuat jurnal dengan lawan akun **Modal Awal**.
+
+| Item saldo awal | Jurnal |
+|---|---|
+| Kas | Dr Kas, Cr Modal Awal |
+| Piutang mitra | Dr Piutang Mitra, Cr Modal Awal |
+| Persediaan bahan | Dr Persediaan Bahan, Cr Modal Awal |
+| Peralatan (nilai buku) | Dr Peralatan, Cr Modal Awal |
+| Deposit mitra | Dr Modal Awal, Cr Deposit Mitra |
+
+Modal Awal = aset − kewajiban awal, terbentuk sendiri, dan boleh negatif.
+
+Saran waktu mulai: **awal batch baru** di tiap lini. Kalau mulai di tengah batch, bahan batch itu masuk sebagai saldo awal tetapi penjualan sebelum tanggal mulai tidak tercatat, sehingga laba batch itu terlihat lebih kecil dari yang sebenarnya.
+
+## 4. Tambahan modal otomatis
+
+Setiap **uang keluar** (Pengeluaran A, B, C, dan pengembalian deposit mitra) diperiksa terhadap saldo kas pada saat itu. Bila kas tidak cukup, dibuat dua jurnal:
+
+1. Dr Kas, Cr **Tambahan Modal**, sebesar **kekurangannya saja**.
+2. Jurnal pengeluarannya sendiri (Cr Kas).
+
+Akibatnya saldo kas tidak pernah negatif, dan tidak ada input "Setor modal".
+
+- **Urutan dalam satu hari**: kas masuk diproses lebih dulu, lalu pengeluaran. Ini karena Pengeluaran hanya punya tanggal, sedangkan penjualan punya jam. Dengan aturan ini tambahan modal tidak muncul padahal uang penjualan hari itu sudah ada.
+- **Transparansi**: di laporan, tambahan modal tampil sebagai baris tersendiri dan bisa ditelusuri ke pengeluaran pemicunya.
+- **Prive** (pengambilan pribadi) belum dibahas dan **tidak dibuat otomatis**. Sementara ini kas di buku bisa lebih besar dari kas sebenarnya bila Anda mengambil uang usaha.
+
+## 5. Transaksi tidak bisa diedit atau dihapus
+
+Agar urutan kas dan tambahan modal tidak bergeser, transaksi menjadi **hanya tambah (append-only)**.
+
+- **Perlu mengubah aplikasi**: tombol Edit dan Hapus pada Pengeluaran dihapus. Titipan, Jual, dan Riwayat sudah bersifat tambah saja. Nama produk yang sudah terpakai transaksi sebaiknya dikunci.
+- Jurnal otomatis dibuat **sekali** saat transaksi disimpan dan tidak perlu dibuat ulang.
+- **Tanggal transaksi tidak boleh mundur** dari transaksi terakhir (usulan), supaya urutan kas konsisten.
+- Cara memperbaiki kesalahan input belum diputuskan (lihat bagian 10).
+
+## 6. Pemetaan kejadian ke jurnal
 
 | Kejadian di aplikasi | Jurnal |
 |---|---|
@@ -36,7 +84,8 @@ Konsekuensi: HPP muncul sekaligus saat batch ditutup, sedangkan penjualannya ter
 | Biaya (Pengeluaran C) | Dr Beban lini atau Beban umum, Cr Kas |
 | Alat (Pengeluaran A) | Dr Peralatan, Cr Kas |
 | Penyusutan alat (bulanan, dari masa pakai) | Dr Beban Penyusutan lini atau umum, Cr Akumulasi Penyusutan |
-| Saldo awal, modal, prive, koreksi | Jurnal manual |
+| Uang keluar saat kas kurang | Dr Kas, Cr Tambahan Modal (lalu jurnal pengeluaran) |
+| Saldo awal | Lihat bagian 3 |
 
 Catatan:
 
@@ -44,57 +93,57 @@ Catatan:
 - `Saldo` mitra: negatif berarti piutang, positif berarti deposit. Saldo bisa berganti tanda, jadi Piutang dan Deposit adalah **dua akun terpisah** dan jurnal memecah selisihnya sesuai tanda.
 - Pengeluaran dianggap dibayar tunai (belum ada isian cara bayar).
 
-## 4. Daftar akun bawaan (bisa diedit)
+## 7. Daftar akun (tetap)
+
+Karena tidak ada jurnal manual, daftar akun **tetap** dan tidak bisa diedit.
 
 | Kelompok | Akun |
 |---|---|
 | Aset | Kas, Piutang Mitra, Persediaan Bahan, Peralatan, Akumulasi Penyusutan |
 | Kewajiban | Deposit Mitra |
-| Modal | Modal, Prive |
+| Modal | Modal Awal, Tambahan Modal, Prive (disiapkan, belum dipakai) |
 | Pendapatan | Penjualan |
 | Beban | HPP, Beban Lini, Beban Penyusutan, Beban Umum |
 
-**Lini dan batch adalah label (dimensi) pada baris jurnal**, bukan akun terpisah. Dengan begitu akun tetap sedikit dan laporan per lini tetap bisa dibuat.
+**Lini dan batch adalah label (dimensi) pada baris jurnal**, bukan akun terpisah.
 
-## 5. Struktur data baru
+## 8. Struktur data baru
 
-Store IndexedDB baru, dan keduanya ikut Backup/Pulihkan:
+Store IndexedDB baru, dan semuanya ikut Backup/Pulihkan:
 
-- `akun`: `{ kode, nama, jenis }`
+- `pembukuan`: `{ tanggalMulai, dimulai }` (satu baris).
 - `jurnal`:
   ```
   {
-    id, tgl, ket,
-    sumber: 'otomatis' | 'manual',
-    ref: { jenis, id },          // transaksi asal, untuk jurnal otomatis
+    id, tgl, waktu, ket,
+    ref: { jenis, id },          // transaksi asal
     baris: [ { akun, debit, kredit, lini, batch } ]
   }
   ```
 
-Aturan:
+Aturan: jumlah debit harus sama dengan jumlah kredit sebelum disimpan. Daftar akun berupa konstanta di kode.
 
-- Jumlah debit harus sama dengan jumlah kredit sebelum disimpan.
-- Jurnal otomatis dibuat ulang bila transaksi asalnya diedit atau dihapus (Pengeluaran bisa diedit dan dihapus).
-- Jurnal manual tidak disentuh otomatis.
-- Koreksi jurnal otomatis lewat jurnal pembalik agar jejaknya terjaga.
+## 9. Layar dan laporan
 
-## 6. Layar dan laporan
-
-- **Entry Jurnal** (halaman `halJurnal` yang sekarang masih kosong): input manual dengan pemeriksaan seimbang, ditambah daftar jurnal.
+- **Mulai pembukuan** (layar awal saat data kosong), lalu halaman `halJurnal` yang sekarang kosong menjadi **tampilan baca** daftar jurnal.
 - Laporan: buku besar, neraca saldo, **laba rugi per lini**, laba per batch, dan neraca.
 - Laba lini = penjualan lini − HPP lini − beban lini − penyusutan lini. Laba bersih usaha = jumlah laba lini − beban umum.
 
-## 7. Urutan pengerjaan
+## 10. Urutan pengerjaan
 
-1. Akun dan jurnal manual (fondasi), termasuk saldo awal sebagai jurnal manual pertama.
-2. Jurnal otomatis dari penjualan, kas, dan pengeluaran.
+1. Mulai pembukuan dan saldo awal, serta daftar akun dan struktur jurnal.
+2. Jurnal otomatis dari penjualan, kas, pengeluaran, dan tambahan modal. Hapus Edit dan Hapus di Pengeluaran.
 3. Jurnal tutup batch di Produksi, dan penyusutan.
 4. Laporan.
 
-## 8. Keputusan yang masih terbuka
+## 11. Keputusan yang masih terbuka
 
-- **Data lama.** Usulan: jurnal otomatis hanya untuk transaksi baru (mulai tanggal tertentu), dengan saldo awal diisi manual. Alternatifnya menjurnalkan ulang seluruh transaksi lama.
-- **Kas dan bank.** Satu akun kas, atau dipisah dengan bank dan e-wallet?
-- **Pajak.** Apakah perlu PPN atau PPh final?
-- **Cara bayar pengeluaran.** Apakah perlu pilihan tunai, bank, atau utang?
-- **Penyusutan.** Mulai dihitung dari tanggal pembelian atau bulan berikutnya?
+- **Koreksi kesalahan input** tanpa edit dan hapus: usulan fitur "Batalkan transaksi" yang membuat jurnal pembalik, atau tidak ada koreksi sama sekali.
+- **Tanggal mundur**: apakah benar dilarang, atau tanggal transaksi selalu otomatis hari ini.
+- **Saldo awal susulan**: usulan dikunci setelah transaksi pertama.
+- **Prive**: dilewati dulu.
+- **Kas dan bank**: satu akun kas, atau dipisah dengan bank dan e-wallet.
+- **Pajak**: apakah perlu PPN atau PPh final.
+- **Cara bayar pengeluaran**: apakah perlu pilihan tunai, bank, atau utang.
+- **Penyusutan**: mulai dihitung dari tanggal pembelian atau bulan berikutnya.
+- **Tanggal mulai pembukuan**: ditentukan saat akan dipakai (saran: awal batch baru atau awal bulan).
