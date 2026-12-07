@@ -263,8 +263,20 @@
     }
     function renderFormBaru() { form(null, null); }
 
+    /* ---------- tampilan: form atau riwayat (tabel) ---------- */
+    function lihatRiwayat(ya) {
+        var host = document.getElementById('halPengeluaran');
+        host.querySelector('.lipat-pgform').classList.toggle('tutup', ya);
+        host.querySelector('.lipat-pgriwayat').classList.toggle('tutup', !ya);
+        host.classList.toggle('lihat-riwayat', ya);
+    }
+    document.getElementById('btnRiwayatPg').addEventListener('click', function () {
+        lihatRiwayat(!document.getElementById('halPengeluaran').classList.contains('lihat-riwayat'));
+    });
+
     /* ---------- muat data (dipanggil saat menu dibuka) ---------- */
     function muat() {
+        lihatRiwayat(false);
         closeMenu();
         tb.textContent = '';
         all(function (list) {

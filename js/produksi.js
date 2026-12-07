@@ -62,7 +62,7 @@
     async function renderProduksi() {
         const el = document.getElementById('halProduksi');
         const peta = await ambilBahan();
-        el.innerHTML = '<table class="tabel-produk"><thead><tr><th>Produk</th><th>Bahan</th><th>Batch</th></tr></thead><tbody></tbody></table>';
+        el.innerHTML = '<div class="kepala-halaman"><span>Catatan Produk</span></div><table class="tabel-produk"><thead><tr><th>Produk</th><th>Bahan</th><th>Batch</th></tr></thead><tbody></tbody></table>';
         const badan = el.querySelector('tbody');
         st.dataProduk.concat(null).forEach(function (p) {
             const tr = document.createElement('tr');

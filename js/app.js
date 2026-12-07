@@ -6,10 +6,13 @@
 
     // Riwayat termasuk bagian Penjualan, jadi ikon Penjualan tetap aktif
     async function bukaHalaman(hal) {
-        ['halPenjualan', 'halRiwayat', 'halJual', 'halProduksi', 'halPengeluaran', 'halBackup'].forEach(function (id) {
-            document.getElementById(id).hidden = id !== hal;
-        });
+        // Riwayat tampil di dalam halaman Titip: header tetap, daftar mitra diganti riwayat
         const menu = hal === 'halRiwayat' ? 'halPenjualan' : hal;
+        ['halPenjualan', 'halJual', 'halProduksi', 'halPengeluaran', 'halBackup'].forEach(function (id) {
+            document.getElementById(id).hidden = id !== menu;
+        });
+        document.getElementById('halRiwayat').hidden = hal !== 'halRiwayat';
+        document.getElementById('daftarMitra').hidden = hal === 'halRiwayat';
         if (hal === 'halJual') await App.jual.renderJual();
         document.querySelectorAll('.footer-nav button').forEach(function (b) {
             b.classList.toggle('aktif', b.dataset.hal === menu);
@@ -25,11 +28,17 @@
     document.querySelectorAll('.footer-nav button').forEach(function (btn) {
         btn.addEventListener('click', function () { bukaHalaman(btn.dataset.hal); });
     });
-    document.getElementById('btnRiwayat').addEventListener('click', function () { bukaHalaman('halRiwayat'); });
-    document.getElementById('btnTambahMitra').addEventListener('click', function () { titipan.tambahMitra(); });
+    const halRiwayat = document.getElementById('halRiwayat');
+    // Ketuk riwayat: tampil riwayat. Ketuk lagi: kembali ke daftar mitra
+    document.getElementById('btnRiwayat').addEventListener('click', function () {
+        bukaHalaman(halRiwayat.hidden ? 'halRiwayat' : 'halPenjualan');
+    });
+    document.getElementById('btnTambahMitra').addEventListener('click', async function () {
+        if (!halRiwayat.hidden) await bukaHalaman('halPenjualan');
+        titipan.tambahMitra();
+    });
 
     // Di layar riwayat, swipe kembali ke Daftar Mitra
-    const halRiwayat = document.getElementById('halRiwayat');
     u.swipeHorizontal(halRiwayat, function () { return !halRiwayat.hidden; }, function () { bukaHalaman('halPenjualan'); });
 
     /* =========================================================

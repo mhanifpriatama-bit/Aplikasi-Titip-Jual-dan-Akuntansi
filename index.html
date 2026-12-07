@@ -22,27 +22,36 @@
                 <button class="sort-btn" id="btnRiwayat" title="Riwayat" aria-label="Riwayat"><svg viewBox="0 0 24 24" width="1.4em" height="1.4em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v5l3 2M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg></button>
             </div>
         </div>
+        <div id="daftarMitra">
         <table>
             <colgroup><col style="width:50%"><col style="width:50%"></colgroup>
             <tbody id="tbody">
                 <!-- diisi dari IndexedDB / fallback -->
             </tbody>
         </table>
+        </div>
+        <div id="halRiwayat" hidden></div>
     </div>
-
-    <div id="halRiwayat" hidden></div>
 
     <div id="halProduksi" hidden></div>
 
     <div id="halJual" hidden></div>
 
     <div id="halPengeluaran" hidden>
-        <div id="pgForm"></div>
+        <div class="kepala-halaman">
+            <span>Catatan Pengeluaran</span>
+            <div class="aksi-kepala">
+                <button class="sort-btn" id="btnRiwayatPg" title="Riwayat" aria-label="Riwayat"><svg viewBox="0 0 24 24" width="1.4em" height="1.4em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v5l3 2M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg></button>
+            </div>
+        </div>
+        <div class="lipat lipat-pgform"><div><div id="pgForm"></div></div></div>
+        <div class="lipat lipat-pgriwayat tutup"><div>
         <table>
             <colgroup><col class="d"><col class="k"><col class="j"></colgroup>
             <thead><tr><th>Tgl</th><th>Keterangan</th><th class="j">Jumlah</th></tr></thead>
             <tbody id="pgTb"></tbody>
         </table>
+        </div></div>
     </div>
 
     <div id="halBackup" class="halaman-backup" hidden>
