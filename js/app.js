@@ -6,7 +6,7 @@
 
     // Riwayat termasuk bagian Penjualan, jadi ikon Penjualan tetap aktif
     async function bukaHalaman(hal) {
-        ['halPenjualan', 'halRiwayat', 'halJual', 'halProduksi', 'halPengeluaran', 'halBackup', 'halJurnal'].forEach(function (id) {
+        ['halPenjualan', 'halRiwayat', 'halJual', 'halProduksi', 'halPengeluaran', 'halBackup'].forEach(function (id) {
             document.getElementById(id).hidden = id !== hal;
         });
         const menu = hal === 'halRiwayat' ? 'halPenjualan' : hal;
