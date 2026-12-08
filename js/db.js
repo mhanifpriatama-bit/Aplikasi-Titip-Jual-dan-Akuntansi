@@ -21,6 +21,9 @@
                         database.createObjectStore(nama, { keyPath: 'id', autoIncrement: true });
                     }
                 });
+                if (!database.objectStoreNames.contains('rekap')) {
+                    database.createObjectStore('rekap', { keyPath: 'id' });
+                }
                 if (!database.objectStoreNames.contains('pengeluaran')) {
                     database.createObjectStore('pengeluaran', { keyPath: 'id', autoIncrement: true });
                 }

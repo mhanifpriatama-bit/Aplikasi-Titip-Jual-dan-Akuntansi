@@ -12,6 +12,7 @@ Sumber ada di `src/`, hasil build satu file di `dist/jurnal.html`.
 | `src/js/mesin.js` | `hitung()`: backup JSON -> jurnal (tanpa DOM) |
 | `src/js/rekap.js` | ringkasan jurnal per bulan (tampilan saja) |
 | `src/js/laporan.js` | tab laporan (`V.*`), membaca `H` |
+| `src/js/tutup.js` | tutup bulan: menyusun data ringkas |
 | `src/js/ui.js` | status, `render()`, event |
 | `src/css/style.css` | gaya |
 | `src/template.html` | kerangka halaman, ada `{{CSS}}` dan `{{JS}}` |
