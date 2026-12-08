@@ -1,6 +1,6 @@
 // Jalankan: node tests/uji_mesin.cjs   (butuh Node, tanpa paket tambahan)
 const fs=require('fs'),path=require('path'),root=path.join(__dirname,'..');
-const mod=['util.js','akun.js','mesin.js','rekap.js','laporan.js'].map(f=>fs.readFileSync(path.join(root,'src/js',f),'utf8')).join('\n');
+const mod=['util.js','akun.js','mesin.js','rekap.js','laporan.js','tutup.js'].map(f=>fs.readFileSync(path.join(root,'src/js',f),'utf8')).join('\n');
 const db=JSON.parse(fs.readFileSync(path.join(__dirname,'database-contoh.json'),'utf8'));
 const mod2='let mode="rekap";'+mod.replace(/\bH\b/g,'G.H');
 const G={H:null};
@@ -26,4 +26,10 @@ total=J=>{const m={};J.forEach(j=>j.L.forEach(x=>{const k=[x.a,x.l,x.b,x.p].join
 cek('rekap: total per akun/lini/batch/produk sama dengan rinci',total(rk)===total(r.H.J));
 cek('rekap: lebih ringkas dan tiap jurnal seimbang',rk.length<r.H.J.length&&rk.every(j=>Math.abs(j.L.reduce((s,x)=>s+x.d-x.k,0))<1));
 let kas=0;cek('rekap: saldo kas tidak pernah negatif',rk.every(j=>{j.L.forEach(x=>{if(x.a==='Kas')kas+=x.d-x.k});return kas>-1})&&kas===r.H.kas);
+const tutup=new Function(mod2+'return {ringkas,sidik,hitung}')();
+for(const s of ['2026-11-30','2026-12-31']){const h=tutup.ringkas(salin(),'next',s);
+ cek('tutup '+s+': angka per bulan sama ('+h.nota+' nota, '+h.biaya+' biaya diringkas)',h.sama);
+ cek('tutup '+s+': neraca dan kas tetap',tutup.hitung(h.db,'next').kas===r.H.kas)}
+const dua=tutup.ringkas(tutup.ringkas(salin(),'next','2026-11-30').db,'next','2026-12-31');
+cek('tutup dua kali berturut tetap sama',dua.sama&&tutup.sidik(tutup.hitung(dua.db,'next'))===tutup.sidik(r.H));
 process.exit(gagal?1:0);

@@ -102,7 +102,9 @@
             return (m.Titipan || []).some(function (t) { return t.nama === nama; });
         })) return true;
         const jual = await dbApi.ambilSemua('penjualan');
-        return jual.some(function (r) { return r.produk === nama; });
+        if (jual.some(function (r) { return r.produk === nama; })) return true;
+        const rekap = await dbApi.ambilSemua('rekap');
+        return rekap.some(function (r) { return r.jurnal.some(function (j) { return j.L.some(function (x) { return x.p === nama; }); }); });
     }
 
     function bukaFormProduk(tr, p, batchAwal) {

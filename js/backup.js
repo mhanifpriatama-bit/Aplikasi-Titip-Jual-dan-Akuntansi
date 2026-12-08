@@ -4,7 +4,7 @@
     const u = App.utils;
     const dbApi = App.db;
 
-    const SEMUA_STORE = [cfg.STORE, cfg.STORE_PRODUK, 'penjualan', 'kas', 'pengeluaran'];
+    const SEMUA_STORE = [cfg.STORE, cfg.STORE_PRODUK, 'penjualan', 'kas', 'pengeluaran', 'rekap'];
 
     document.getElementById('btnBackup').addEventListener('click', async function () {
         if (st.useMemoryFallback) { u.showNotif('Penyimpanan tidak tersedia'); return; }
@@ -39,7 +39,7 @@
         if (st.useMemoryFallback) { u.showNotif('Penyimpanan tidak tersedia'); return; }
         try {
             const isi = JSON.parse(await file.text());
-            if (isi.aplikasi !== 'CatatTitipan' || !SEMUA_STORE.filter(function (n) { return n !== 'pengeluaran'; }).every(function (n) { return Array.isArray(isi.data[n]); })) {
+            if (isi.aplikasi !== 'CatatTitipan' || !SEMUA_STORE.filter(function (n) { return n !== 'pengeluaran' && n !== 'rekap'; }).every(function (n) { return Array.isArray(isi.data[n]); })) {
                 throw new Error('Format salah');
             }
             const setuju = await u.konfirmasi('Semua data sekarang akan DIGANTI dengan isi ' + file.name + '. Lanjutkan?');
