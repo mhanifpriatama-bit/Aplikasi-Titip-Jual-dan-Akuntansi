@@ -10,6 +10,7 @@ Sumber ada di `src/`, hasil build satu file di `dist/jurnal.html`.
 | `src/js/util.js` | format Rupiah/tanggal, normalisasi batch |
 | `src/js/akun.js` | daftar akun tetap |
 | `src/js/mesin.js` | `hitung()`: backup JSON -> jurnal (tanpa DOM) |
+| `src/js/rekap.js` | ringkasan jurnal per bulan (tampilan saja) |
 | `src/js/laporan.js` | tab laporan (`V.*`), membaca `H` |
 | `src/js/ui.js` | status, `render()`, event |
 | `src/css/style.css` | gaya |

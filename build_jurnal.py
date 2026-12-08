@@ -7,7 +7,7 @@ Urutan modul JS ditentukan JS_ORDER di bawah. Semua modul digabung ke satu
 import argparse, pathlib, sys
 ROOT = pathlib.Path(__file__).parent
 SRC = ROOT / "src"
-JS_ORDER = ["util.js", "akun.js", "mesin.js", "laporan.js", "ui.js"]
+JS_ORDER = ["util.js", "akun.js", "mesin.js", "rekap.js", "laporan.js", "ui.js"]
 CSS_ORDER = ["style.css"]
 
 def baca(p): return p.read_text(encoding="utf-8")

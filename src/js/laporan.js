@@ -3,15 +3,17 @@ const T=(h,rows)=>`<div class="w"><table><tr>${h.map(x=>`<th class="${/^(Debit|K
  rows.map(r=>`<tr>${r.map(c=>`<td class="${typeof c==='number'?'n':''}">${typeof c==='number'?R(c):c}</td>`).join('')}</tr>`).join('')}</table></div>`,
 sal=a=>{let d=0,k=0;H.J.forEach(j=>j.L.forEach(x=>{if(x.a===a){d+=x.d;k+=x.k}}));return{d,k,s:ND.has(a)?d-k:k-d}},
 laba=()=>sal('Penjualan').s-sal('HPP').s-sal('Beban Lini').s-sal('Beban Umum').s-sal('Beban Penyusutan').s;
+// Jurnal yang ditampilkan: ringkas per bulan, atau rinci per transaksi.
+const JT=()=>mode==='rinci'?H.J:rekap(H.J,H.maxD);
 const V={
- jurnal:()=>T(['Tgl','No','Keterangan / akun','Debit','Kredit','Label'],H.J.flatMap(j=>[[fd(j.d),''+j.no,'<b>'+esc(j.ket)+'</b>','','',''],
-  ...j.L.map(x=>['','',(x.k?'&emsp;&emsp;':'&emsp;')+x.a,x.d||'',x.k||'',esc([x.l,x.b].filter(Boolean).join(' · '))])])),
+ jurnal:()=>T(['Tgl','No','Keterangan / akun','Debit','Kredit','Label'],JT().flatMap(j=>[[fd(j.d),''+j.no,'<b>'+esc(j.ket)+'</b>','','',''],
+  ...j.L.map(x=>['','',(x.k?'&emsp;&emsp;':'&emsp;')+x.a,x.d||'',x.k||'',esc(label(x))])])),
  besar:()=>{let s=0;const nd=ND.has(akun),rows=[];
-  H.J.forEach(j=>j.L.filter(x=>x.a===akun).forEach(x=>{s+=nd?x.d-x.k:x.k-x.d;rows.push([fd(j.d),esc(j.ket),x.d||'',x.k||'',s])}));
+  JT().forEach(j=>j.L.filter(x=>x.a===akun).forEach(x=>{s+=nd?x.d-x.k:x.k-x.d;rows.push([fd(j.d),esc(j.ket),x.d||'',x.k||'',s])}));
   return`<select id="sa" aria-label="Akun">${AK.map(a=>`<option ${a===akun?'selected':''}>${a}</option>`).join('')}</select>`+T(['Tgl','Keterangan','Debit','Kredit','Saldo'],rows)},
  saldo:()=>{let a=0,b=0;const rows=AK.map(n=>{const v=sal(n);a+=v.d;b+=v.k;return[n,v.d,v.k]});
   rows.push(['<b>Total</b>',a,b]);return T(['Akun','Debit','Kredit'],rows)+`<p class="${Math.abs(a-b)<1?'ok':'bad'}">${Math.abs(a-b)<1?'Seimbang':'Tidak seimbang: '+R(a-b)}</p>`},
- kas:()=>{let s=0;const rows=[];H.J.forEach(j=>j.L.filter(x=>x.a==='Kas').forEach(x=>{s+=x.d-x.k;rows.push([fd(j.d),esc(j.ket),x.d||'',x.k||'',s])}));
+ kas:()=>{let s=0;const rows=[];JT().forEach(j=>j.L.filter(x=>x.a==='Kas').forEach(x=>{s+=x.d-x.k;rows.push([fd(j.d),esc(j.ket),x.d||'',x.k||'',s])}));
   return`<p>Saldo kas menurut buku: <b>${R(s)}</b></p>`+T(['Tgl','Keterangan','Masuk','Keluar','Saldo'],rows)},
  lr:()=>{const m={},g=l=>m[l]=m[l]||{p:0,h:0,b:0,s:0};
   H.J.forEach(j=>j.L.forEach(x=>{const v=x.d-x.k;

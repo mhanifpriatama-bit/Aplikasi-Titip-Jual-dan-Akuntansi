@@ -60,7 +60,7 @@ Karena stok batch lama pasti habis sebelum batch baru dibuka, tidak diperlukan p
 - Biaya batch = total Pengeluaran B dengan lini dan batch yang sama.
 - Saat batch ditutup, seluruh biaya itu menjadi HPP lini.
 - **Batch yang sudah ditutup** = semua batch di `daftarBatch` produk selain batch yang sedang dipakai.
-- **Tanggal tutup batch = tanggal penjualan terakhir** batch itu, karena stok lama dihabiskan sebelum batch baru dibuka. Batch tanpa penjualan sama sekali diisi manual di pengaturan.
+- **Tanggal tutup batch = tanggal penjualan pertama batch berikutnya** (lini sama). Selama batch berikutnya belum terjual, HPP belum dicatat.
 - Batch yang sedang berjalan belum punya HPP.
 - Batch dari penjualan dan dari Pengeluaran B dinormalkan ke satu format (`dd-mm-yy`) seperti `formatBatch` di aplikasi utama, karena batch bisa tersimpan sebagai `dd-mm-yy`, `dd-mm`, atau tanggal ISO.
 
@@ -174,7 +174,7 @@ Halaman Jurnal yang kosong di aplikasi utama bisa dihapus.
 - Aplikasi jurnal **terpisah**, di **repo yang sama**, memakai backup database, dihitung **saat dibuka**.
 - Jurnal sepenuhnya otomatis, tanpa entry manual, dengan daftar akun tetap.
 - HPP per batch hanya dari bahan. Gas, kemasan, dan biaya lain menjadi beban.
-- **Tanggal tutup batch = penjualan terakhir** batch itu.
+- **Tanggal tutup batch = penjualan pertama batch berikutnya.**
 - **Tanpa saldo awal.** Memulai dengan pembelian: bahan dan alat yang ada dimasukkan sebagai Pengeluaran B dan A dengan nilai perkiraan, kas awal nol.
 - Kekurangan kas ditutup otomatis sebagai **setoran modal pemilik**, dengan kas masuk diproses lebih dulu dalam satu hari.
 - **Utang atau deposit mitra yang lama tidak dimasukkan** (mitra mulai dari nol).

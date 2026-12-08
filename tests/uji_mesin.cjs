@@ -1,8 +1,8 @@
 // Jalankan: node tests/uji_mesin.cjs   (butuh Node, tanpa paket tambahan)
 const fs=require('fs'),path=require('path'),root=path.join(__dirname,'..');
-const mod=['util.js','akun.js','mesin.js','laporan.js'].map(f=>fs.readFileSync(path.join(root,'src/js',f),'utf8')).join('\n');
+const mod=['util.js','akun.js','mesin.js','rekap.js','laporan.js'].map(f=>fs.readFileSync(path.join(root,'src/js',f),'utf8')).join('\n');
 const db=JSON.parse(fs.readFileSync(path.join(__dirname,'database-contoh.json'),'utf8'));
-const mod2=mod.replace(/\bH\b/g,'G.H');
+const mod2='let mode="rekap";'+mod.replace(/\bH\b/g,'G.H');
 const G={H:null};
 const r=new Function('G','DB',mod2+`
  G.H=hitung(DB,'next'); return {laba:laba(),neraca:V.neraca(),ok:['jurnal','saldo','kas','lr','batch'].every(k=>V[k]().length>0),H:G.H};`)(G,db);
@@ -21,4 +21,9 @@ const b=salin();b.data.pengeluaran[1].tgl='xx';const hb=hit(b);
 cek('tanggal tak dikenal memberi peringatan',hb.W.some(w=>/Tanggal pengeluaran tidak dikenal/.test(w)));
 const c=salin();c.data.pengeluaran.forEach(e=>{if(e.kat==='B'&&e.f.produk==='Singkong')e.f.produk='singkong'});const hc=hit(c);
 cek('lini beda huruf besar/kecil tetap satu lini (HPP 320.000)',hc.J.length===29&&hc.J.some(j=>/Tutup batch 26-11-26/.test(j.ket)&&j.L[0].d===320000));
+const rk=new Function(mod2+'return rekap')()(r.H.J,r.H.maxD),
+total=J=>{const m={};J.forEach(j=>j.L.forEach(x=>{const k=[x.a,x.l,x.b,x.p].join('|');m[k]=m[k]||[0,0,0];m[k][0]+=x.d;m[k][1]+=x.k;m[k][2]+=x.q}));return JSON.stringify(Object.entries(m).sort())};
+cek('rekap: total per akun/lini/batch/produk sama dengan rinci',total(rk)===total(r.H.J));
+cek('rekap: lebih ringkas dan tiap jurnal seimbang',rk.length<r.H.J.length&&rk.every(j=>Math.abs(j.L.reduce((s,x)=>s+x.d-x.k,0))<1));
+let kas=0;cek('rekap: saldo kas tidak pernah negatif',rk.every(j=>{j.L.forEach(x=>{if(x.a==='Kas')kas+=x.d-x.k});return kas>-1})&&kas===r.H.kas);
 process.exit(gagal?1:0);
