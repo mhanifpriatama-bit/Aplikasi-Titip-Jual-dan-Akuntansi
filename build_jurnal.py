@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+
 """Membangun dist/jurnal.html (satu file) dari src/.
 Pakai: python3 build_jurnal.py [-o hasil.html]
 Urutan modul JS ditentukan JS_ORDER di bawah. Semua modul digabung ke satu
