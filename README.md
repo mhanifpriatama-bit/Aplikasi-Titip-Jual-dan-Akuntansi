@@ -18,14 +18,12 @@ Satu aplikasi dengan enam halaman di menu bawah: **Titip, Jual, Item, Beli, Back
 - Jurnal, buku besar, neraca saldo, buku kas, laba rugi per lini, laba per batch, dan neraca.
 - Ekspor CSV dan cetak.
 - HPP per batch, penyusutan alat, dan setoran modal pemilik dihitung otomatis.
-- Tutup bulan: meringkas data lama tanpa mengubah angka laporan.
 
 ## Cara memakai
 
 Aplikasi ini diterbitkan ke GitHub Pages. Buka alamat Pages repo ini di HP, lalu pakai seperti aplikasi biasa (bisa ditambahkan ke layar utama).
 
 - Menu **Jurnal** menghitung jurnal dari data di aplikasi setiap kali dibuka.
-- Jurnal juga bisa membaca **file backup** (.json) lewat tombol "Pilih file backup".
 - Backup rutin dan simpan di luar HP, misalnya Google Drive. Data hanya ada di browser perangkat itu.
 
 ## Pengembangan
@@ -43,7 +41,7 @@ Setiap push ke `main` membangun dan menerbitkan `dist/` ke GitHub Pages lewat `.
 
 ```
 index.html, css/, js/   aplikasi (JavaScript biasa, objek global App)
-js/jurnal/              halaman Jurnal (mesin, laporan, tutup bulan, tampilan)
+js/jurnal/              halaman Jurnal (mesin, laporan, tampilan)
 build.py                menggabungkan semuanya menjadi satu file
 tests/                  uji mesin jurnal dan data contoh
 ```

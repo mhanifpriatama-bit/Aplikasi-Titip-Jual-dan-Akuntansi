@@ -90,16 +90,12 @@ th{background:var(--ac2);font-weight:600;position:sticky;top:0}
 </style>
 <div class="jr"><main>
 <h1>Jurnal otomatis</h1>
-<p class="s">Dihitung dari data aplikasi ini setiap kali dibuka dan tidak disimpan (atau dari file backup). Data tidak keluar dari perangkat.</p>
+<p class="s">Dihitung dari data aplikasi ini setiap kali dibuka dan tidak disimpan. Data tidak keluar dari perangkat.</p>
 <div class="bar">
-<label class="btn p">Pilih file backup (.json)<input id="f" type="file" accept=".json,application/json" class="hide"></label>
 <label>Tampilan <select id="mode"><option value="rekap">Rekap bulanan</option><option value="rinci">Rinci</option></select></label>
 <label>Penyusutan mulai <select id="dep"><option value="next">bulan berikutnya</option><option value="same">bulan pembelian</option></select></label>
 <button id="csv" class="hide">Ekspor CSV</button><button id="prn" class="hide">Cetak</button>
 </div>
-<div id="tutup" class="bar hide"><label>Tutup bulan sampai <input id="bln" type="month"></label>
-<button id="arsip">1. Unduh arsip</button><button id="ringkas" disabled>2. Ringkas data</button>
-<span>Rincian lama dilihat lewat "Pilih file backup" (arsip), tampilan Rinci. Data aplikasi tidak berubah.</span></div>
 <div id="info"></div><div id="tabs" class="hide"></div><div id="out"></div>
 </main></div>
 </template>

@@ -60,7 +60,7 @@ js/jurnal/akun.js      daftar akun tetap
 js/jurnal/mesin.js     hitung(): data -> jurnal, tanpa DOM (INTI)
 js/jurnal/rekap.js     ringkasan jurnal per bulan (tampilan)
 js/jurnal/laporan.js   tab laporan (objek V)
-js/jurnal/tutup.js     tutup bulan: meringkas data lama
+js/jurnal/tutup.js     tutup bulan: meringkas data lama (TANPA tampilan, lihat bagian Tutup bulan)
 js/jurnal/ui.js        halaman Jurnal: pasang ke Shadow DOM, baca/tulis DB, event; ekspor window.Jurnal
 tests/uji_mesin.cjs    uji mesin; tests/database-contoh.json = data contoh
 build.py               menggabungkan index.html, css/, js/ menjadi satu file
@@ -75,11 +75,11 @@ Urutan muat skrip (di `index.html`): state, utils, db, titipan, riwayat, produks
 
 ### Halaman Jurnal di dalam aplikasi
 
-- Dibuka dari tombol Jurnal di menu bawah: `js/app.js` memanggil `Jurnal.buka()`. Pertama kali, `ui.js` memasang `<template id="tplJurnal">` ke **Shadow DOM** milik `#halJurnal`. Setiap kali dibuka, data dibaca ulang (tidak ada tombol muat ulang; untuk kembali dari tampilan file backup, pindah menu lalu kembali ke Jurnal).
+- Dibuka dari tombol Jurnal di menu bawah: `js/app.js` memanggil `Jurnal.buka()`. Pertama kali, `ui.js` memasang `<template id="tplJurnal">` ke **Shadow DOM** milik `#halJurnal`. Setiap kali dibuka, data dibaca ulang (tidak ada tombol muat ulang dan tidak ada pemilih file backup).
 - **Shadow DOM dipakai karena CSS aplikasi utama bersifat global** (mis. `body *:not(.nama-teks){font-size:5vw !important}`, gaya `table`, `th`, `td`, `td:first-child`), yang akan merusak tabel jurnal. Sebaliknya, CSS jurnal tidak bocor keluar. Jangan memindahkan markup jurnal ke luar shadow tanpa menangani itu.
 - CSS jurnal ada di `<style>` di dalam template di `index.html`, bukan di `css/`. Berkas `css/*.css` tidak berlaku di dalam shadow. Hanya aturan cetak `.footer-nav` yang ada di `css/style.css`.
 - Semua pencarian elemen jurnal lewat `$()` (membaca dari `akar`, yaitu shadow root). Jangan memakai `document.querySelector` untuk elemen jurnal.
-- Data dibaca dan ditulis lewat koneksi yang sudah dibuka aplikasi (`App.state.db`), jadi jurnal tidak membuka database sendiri dan tidak lagi bergantung pada `http(s)`. Bila penyimpanan gagal dibuka (mode memori), jurnal hanya bisa memakai file backup.
+- Data dibaca dan ditulis lewat koneksi yang sudah dibuka aplikasi (`App.state.db`), jadi jurnal tidak membuka database sendiri dan tidak lagi bergantung pada `http(s)`. Bila penyimpanan gagal dibuka (mode memori), jurnal menampilkan pesan galat.
 
 ## Istilah usaha
 
@@ -153,22 +153,20 @@ Aturan yang gampang terlewat:
 
 Laporan (`laporan.js`, tab): Jurnal, Buku besar, Neraca saldo, Buku kas, Laba rugi per lini, Laba per batch, Neraca. Ada ekspor CSV dan cetak. Tampilan Jurnal bisa Rekap bulanan (`rekap.js`) atau Rinci.
 
-## Tutup bulan (`tutup.js`)
+## Tutup bulan (`tutup.js`): tanpa tampilan
 
-Tujuan: mengecilkan data lama tanpa mengubah angka laporan.
+Sejak 2026-12-12 **tidak ada tombol atau layar Tutup bulan** di aplikasi (dihapus atas permintaan pemilik, bersama pemilih file backup di halaman Jurnal). Yang tersisa:
 
-1. Pengguna memilih bulan yang sudah lewat, lalu **mengunduh arsip** lengkap (JSON backup).
-2. **Ringkas data** menghapus rincian nota penjualan/pelunasan dan biaya (C) sampai akhir bulan itu, lalu menyimpan jurnal ringkasnya di store `rekap`. Bahan (B) dan alat (A) tetap rinci. Nota terakhir mitra yang masih punya utang/deposit tetap rinci, supaya masih bisa dilunasi.
-3. Sebelum dan sesudah, `sidik()` membandingkan angka per bulan dan kas. Hanya tombol ini yang mengubah data aplikasi, dan hanya bila data tidak berubah sejak arsip diunduh.
-4. Setelah ringkas, jurnal dari `rekap` dipakai apa adanya dan setoran modal sebelum `batas` tidak dihitung ulang.
-
-Tombol tutup bulan hanya muncul bila data dibaca langsung dari aplikasi (bukan dari file backup).
+- `js/jurnal/tutup.js` (`ringkas()`, `sidik()`) masih ada dan masih diuji di `tests/uji_mesin.cjs`, tetapi tidak dipanggil dari tampilan. Kode pembungkus (unduh arsip, tulis ke database) sudah dihapus dari `ui.js`.
+- Store `rekap` tetap ada di database dan backup, dan `hitung()` di `mesin.js` tetap memakai isinya bila ada (jurnal tersimpan dipakai apa adanya, `batas` = tanggal terakhir yang sudah diringkas). Saat ini tidak ada cara membuat isi `rekap` dari aplikasi.
+- Gagasan aslinya: pengguna mengunduh arsip lengkap, lalu rincian nota penjualan/pelunasan dan biaya (C) sampai akhir bulan tertentu diganti satu jurnal ringkas di `rekap`, dengan `sidik()` memastikan angka per bulan dan kas tidak berubah. Bahan (B), alat (A), dan nota terakhir mitra yang masih punya utang/deposit tetap rinci.
+- Bila ingin menghidupkannya lagi, lihat riwayat git sebelum commit bertanggal 2026-12-12 ("Jurnal: hapus tombol Muat ulang"), tempat `ui.js` masih berisi alurnya. Bila tidak akan dipakai lagi, `tutup.js`, ujinya, dan dukungan `rekap` di `mesin.js` bisa dihapus.
 
 ## Hal yang harus dijaga saat mengubah kode
 
 - **Skema data dipakai dua halaman.** Mengubah nama field atau arti data di aplikasi utama (terutama `penjualan`, `kas`, `pengeluaran`, `produk`, `mitra`) bisa merusak mesin jurnal. Ubah keduanya bersamaan, jalankan uji, dan catat di log.
 - Menaikkan `DB_VERSION` di `js/state.js` butuh `onupgradeneeded` baru di `js/db.js`, dan `js/jurnal/ui.js` memeriksa store apa saja yang harus ada.
-- Jurnal memakai `App.state.db`, jadi nama database tidak ditulis di `js/jurnal/ui.js`. Tetapi daftar store yang dibaca/ditulis (`mitra, produk, penjualan, kas, pengeluaran, rekap`) tertulis di `bacaDB` dan `tulisDB`. Samakan bila store berubah.
+- Jurnal memakai `App.state.db`, jadi nama database tidak ditulis di `js/jurnal/ui.js`. Tetapi daftar store yang dibaca (`mitra, produk, penjualan, kas, pengeluaran, rekap`) tertulis di `bacaDB`. Samakan bila store berubah.
 - Jurnal **selalu mode terang** (keputusan pemilik): `:host{color-scheme:light}` di `<style>` template jurnal. Jangan menambah `prefers-color-scheme:dark`.
 - Menu bawah kini punya enam tombol; bila menambah halaman lagi, cek lebarnya di layar sempit. Tombol dan layar dirancang untuk **HP** (sentuh, swipe, tekan lama). Cek juga tampilan sempit.
 - Jangan menambah dependensi atau langkah build berat. Targetnya tetap satu berkas HTML yang jalan offline.
@@ -179,6 +177,7 @@ Tombol tutup bulan hanya muncul bila data dibaca langsung dari aplikasi (bukan d
 
 Entri terbaru di paling atas.
 
+- 2026-12-12: Dihapus dari halaman Jurnal: tombol "Pilih file backup (.json)" dan seluruh bar Tutup bulan (Unduh arsip, Ringkas data, keterangannya) beserta kode pembungkusnya di `js/jurnal/ui.js` (`tulisDB`, `siapTutup`, dsb). `tutup.js` dan dukungan `rekap` di mesin sengaja dibiarkan (masih diuji, tanpa tampilan). Jurnal kini hanya membaca data aplikasi. `index.html`, `js/jurnal/ui.js`.
 - 2026-12-12: Tombol "Muat ulang" di halaman Jurnal dihapus (data sudah dibaca ulang tiap halaman dibuka); `index.html`, `js/jurnal/ui.js`. Juga memperbaiki deskripsi `js/backup.js` di struktur berkas.
 - 2026-12-12: **Jurnal digabung ke aplikasi utama.** `src/` dipindah ke `js/jurnal/` (CSS dan markup masuk `<template id="tplJurnal">` di `index.html`, tampil di Shadow DOM); halaman baru `halJurnal` dengan tombol keenam di menu bawah; tombol "Buka jurnal" di halaman Backup dihapus; `ui.js` memakai `App.state.db` (tanpa buka DB sendiri); `build_jurnal.py`, `src/template.html`, `README.jurnal.md` dihapus; workflow dan `tests/uji_mesin.cjs` disesuaikan. Hasil build kini satu berkas `dist/index.html` (tanpa `jurnal.html`, jadi alamat lama `jurnal.html` akan 404). Diuji di browser (Chromium) dengan data contoh: semua tab laporan terisi, saldo kas 84.000, Tutup bulan berhasil (3 nota, 4 biaya) dan angka tetap. Belum diuji di HP sungguhan.
 - 2026-12-12: Tampilan jurnal dipaksa mode terang: aturan `prefers-color-scheme:dark` dihapus dari `src/css/style.css`, ditambah `color-scheme:light` dan meta `color-scheme` di `src/template.html`. Aplikasi utama tidak disentuh (belum ada mode gelap di sana).
