@@ -97,7 +97,30 @@ th{background:var(--ac2);font-weight:600;position:sticky;top:0}
 .warn{background:var(--wb);border:1px solid var(--bd);border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px}
 .ok{color:var(--ac)}.bad{color:var(--bad)}
 .hide{display:none}
-@media print{.bar,#tabs,.warn{display:none}.jr{background:#fff;color:#000}}
+@media(max-width:600px){
+.jr{padding-bottom:64px}
+main{max-width:none;padding:10px}
+.jr h1{margin:-10px -10px 12px;padding:12px 10px;font-size:18px}
+.bar{display:grid;grid-template-columns:1fr;gap:8px;padding:8px}
+.bar label{display:grid;grid-template-columns:minmax(92px,auto) 1fr;align-items:center;gap:8px;width:100%}
+.bar select{width:100%;min-height:44px;padding:7px 8px}
+.bar button{min-height:44px;width:100%}
+#tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;overflow:visible;margin:8px 0;position:sticky;top:0;z-index:3;padding:6px 0;background:var(--bg)}
+#tabs button{min-height:44px;padding:8px 6px;white-space:normal;line-height:1.25}
+#info{font-size:13px}
+.warn{padding:10px;font-size:13px}
+.w{margin:8px -2px;border-radius:6px;-webkit-overflow-scrolling:touch}
+table{min-width:520px;font-size:12px}
+th,td{padding:8px 7px}
+.n{white-space:nowrap}
+#out select{width:100%;min-height:44px;margin:4px 0}
+}
+@media(max-width:380px){
+#tabs{grid-template-columns:1fr}
+.bar label{grid-template-columns:1fr}
+table{min-width:480px}
+}
+@media print{.bar,#tabs,.warn{display:none}.jr{background:#fff;color:#000;padding-bottom:0}}
 </style>
 <div class="jr"><main>
 <h1>Jurnal otomatis</h1>

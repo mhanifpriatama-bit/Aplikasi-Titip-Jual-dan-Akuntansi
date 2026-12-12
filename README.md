@@ -18,6 +18,7 @@ Satu aplikasi dengan enam halaman di menu bawah: **Titip, Jual, Item, Beli, Back
 - Jurnal, buku besar, neraca saldo, buku kas, laba rugi per lini, laba per batch, dan neraca.
 - Ekspor CSV dan cetak.
 - HPP per batch, penyusutan alat, dan setoran modal pemilik dihitung otomatis.
+- Kontrol dan tab laporan dibuat mudah disentuh di layar ponsel; tabel tetap dapat digeser horizontal bila lebar.
 
 ## Cara memakai
 
