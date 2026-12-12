@@ -365,6 +365,18 @@ tr.nitip { background: #fff3b0 !important; box-shadow: inset 5px 0 0 #f9a825; }
 .footer-nav { box-shadow: 0 -2px 10px rgba(0,0,0,.08); border-top: none; }
 .footer-nav button { background: #fff; transition: background .2s, color .2s; }
 .footer-nav button.aktif { background: var(--hijau-muda); color: var(--hijau); box-shadow: inset 0 3px 0 #43a047; }
+.footer-nav button[data-hal="halPenjualan"].aktif { background: linear-gradient(135deg, #b8860b, #795500); color: #fff; box-shadow: inset 0 3px 0 #795500; }
+.footer-nav button[data-hal="halJual"].aktif { background: linear-gradient(135deg, #43a047, #2e7d32); color: #fff; box-shadow: inset 0 3px 0 #2e7d32; }
+.footer-nav button[data-hal="halProduksi"].aktif { background: linear-gradient(135deg, #1e88e5, #0d47a1); color: #fff; box-shadow: inset 0 3px 0 #0d47a1; }
+.footer-nav button[data-hal="halPengeluaran"].aktif { background: linear-gradient(135deg, #e53935, #b71c1c); color: #fff; box-shadow: inset 0 3px 0 #b71c1c; }
+.footer-nav button[data-hal="halBackup"].aktif { background: linear-gradient(135deg, #757575, #424242); color: #fff; box-shadow: inset 0 3px 0 #424242; }
+.footer-nav button[data-hal="halJurnal"].aktif { background: linear-gradient(135deg, #8d6e63, #4e342e); color: #fff; box-shadow: inset 0 3px 0 #4e342e; }
+.footer-nav button[data-hal="halPenjualan"]:not(.aktif) { color: #795500; }
+.footer-nav button[data-hal="halJual"]:not(.aktif) { color: #2e7d32; }
+.footer-nav button[data-hal="halProduksi"]:not(.aktif) { color: #0d47a1; }
+.footer-nav button[data-hal="halPengeluaran"]:not(.aktif) { color: #b71c1c; }
+.footer-nav button[data-hal="halBackup"]:not(.aktif) { color: #424242; }
+.footer-nav button[data-hal="halJurnal"]:not(.aktif) { color: #4e342e; }
 .notif { border-radius: 999px; box-shadow: 0 4px 14px rgba(0,0,0,.3); }
 .nota { border: 1px dashed #aab5ad; border-radius: 12px; background: #fffef9; box-shadow: 0 2px 8px rgba(0,0,0,.07); }
 .kepala-nota { font-size: 6vw !important; color: var(--hijau); letter-spacing: .03em; padding-bottom: 6px; border-bottom: 2px solid var(--hijau-muda); }
@@ -416,8 +428,8 @@ tr.nitip { background: #fff3b0 !important; box-shadow: inset 5px 0 0 #f9a825; }
 #halPenjualan tbody tr:not(.form-row) > td:first-child { padding: 6px 8px; }
 #halPenjualan .nama-teks {
     display: block;
-    background: var(--hijau-muda);
-    border: 1px solid #a5d6a7;
+    background: var(--tema-muda);
+    border: 1px solid var(--tema-garis);
     border-radius: 14px;
     padding: 6px 12px;
     overflow: hidden;
@@ -435,12 +447,21 @@ tr.nitip { background: #fff3b0 !important; box-shadow: inset 5px 0 0 #f9a825; }
 }
 .kepala-halaman .sort-btn { margin-right: 0; }
 
-/* Warna header mengikuti menu */
-#halPenjualan .kepala-halaman { background: linear-gradient(135deg, #b8860b, #795500); }
-#halJual .kepala-halaman { background: linear-gradient(135deg, #43a047, #2e7d32); }
-#halProduksi .kepala-halaman { background: linear-gradient(135deg, #1e88e5, #0d47a1); }
-#halPengeluaran .kepala-halaman { background: linear-gradient(135deg, #e53935, #b71c1c); }
-#halBackup .kepala-halaman { background: linear-gradient(135deg, #757575, #424242); }
+/* Tema warna mengikuti kategori masing-masing menu */
+#halPenjualan { --tema: #b8860b; --tema-tua: #795500; --tema-muda: #fff3c4; --tema-garis: #d7b96a; }
+#halJual { --tema: #43a047; --tema-tua: #2e7d32; --tema-muda: #e8f5e9; --tema-garis: #cfe3d1; }
+#halProduksi { --tema: #1e88e5; --tema-tua: #0d47a1; --tema-muda: #dbe9f7; --tema-garis: #b3cde8; }
+#halPengeluaran { --tema: #e53935; --tema-tua: #b71c1c; --tema-muda: #ffebee; --tema-garis: #ef9a9a; }
+#halBackup { --tema: #757575; --tema-tua: #424242; --tema-muda: #eeeeee; --tema-garis: #bdbdbd; }
+#halJurnal { --tema: #8d6e63; --tema-tua: #4e342e; --tema-muda: #efebe9; --tema-garis: #bcaaa4; }
+
+#halPenjualan .kepala-halaman,
+#halJual .kepala-halaman,
+#halProduksi .kepala-halaman,
+#halPengeluaran .kepala-halaman,
+#halBackup .kepala-halaman {
+    background: linear-gradient(135deg, var(--tema), var(--tema-tua));
+}
 
 /* Garis pemisah baris: abu-abu, agak tebal */
 #halPenjualan tbody tr:not(.form-row) > td { border-bottom: 2px solid #bdbdbd; }
@@ -464,5 +485,14 @@ tr.nitip { background: #fff3b0 !important; box-shadow: inset 5px 0 0 #f9a825; }
 
 /* Form data produk: latar sedikit lebih gelap */
 .tabel-produk tr.form-row > td { background-color: #dbe9f7; }
+#halProduksi .tabel-produk th { background: var(--tema-muda); color: var(--tema-tua); border-color: var(--tema-garis); }
+#halProduksi .btn-simpan { background: linear-gradient(135deg, var(--tema), var(--tema-tua)); }
+#halProduksi .input-mitra:focus { border-color: var(--tema); box-shadow: 0 0 0 3px rgba(30,136,229,.2); }
+#halBackup .halaman-backup .btn-simpan { background: linear-gradient(135deg, var(--tema), var(--tema-tua)); color: #fff; }
+#halPenjualan .btn-simpan { background: linear-gradient(135deg, var(--tema), var(--tema-tua)); }
+#halPenjualan .input-mitra:focus,
+#halPenjualan .titipan-item input:focus,
+#halPenjualan .titipan-item select:focus { border-color: var(--tema); box-shadow: 0 0 0 3px rgba(184,134,11,.2); }
+#halPenjualan .sort-btn.active { color: var(--tema-tua); }
 
 @media print { .footer-nav { display: none !important; } }
