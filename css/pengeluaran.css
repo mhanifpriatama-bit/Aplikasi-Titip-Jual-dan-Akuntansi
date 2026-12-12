@@ -11,40 +11,40 @@
 #halPengeluaran td.d{color:var(--mute);white-space:nowrap}
 #halPengeluaran tr:not(.menu):active td{background:var(--tint)}
 #halPengeluaran tr.open td{background:var(--tint)}
-#halPengeluaran #pgForm{background:var(--brown);color:#fff;border-bottom:1px solid var(--brown-d)}
+#halPengeluaran #pgForm{background:#fff;color:var(--fg);border-bottom:1px solid var(--line)}
 #halPengeluaran .cd{display:inline-block;width:1.35em;margin-right:.4em;border-radius:.3em;text-align:center;font-size:.8em!important;font-weight:700;line-height:1.4;color:#fff;vertical-align:.1em}
 #halPengeluaran .cC{background:#8d6e63} #halPengeluaran .cB{background:#5b8a72} #halPengeluaran .cA{background:#5b78a3}
-#halPengeluaran tr.menu td{padding:0;background:var(--brown);color:#fff;border-bottom:1px solid var(--brown-d)}
+#halPengeluaran tr.menu td{padding:0;background:#fff;color:var(--fg);border-bottom:1px solid var(--line)}
 #halPengeluaran tr.menu{animation:pgin .16s ease-out}
 @keyframes pgin{from{opacity:0}to{opacity:1}}
-#halPengeluaran .mb button{flex:1;font:inherit;font-weight:600;padding:2.6vw 0;border:1px solid rgba(255,255,255,.35);border-radius:2vw;background:transparent;color:#fff;box-shadow:none}
-#halPengeluaran .mb button:active{background:rgba(255,255,255,.2)}
-#halPengeluaran .mb button.del{color:#ffd2cc;border-color:rgba(255,201,193,.5)}
-#halPengeluaran .mb button.ok{background:#fff;color:var(--brown);border-color:#fff}
+#halPengeluaran .mb button{flex:1;font:inherit;font-weight:600;padding:2.6vw 0;border:1px solid var(--line);border-radius:2vw;background:#fff;color:var(--brown-d);box-shadow:none}
+#halPengeluaran .mb button:active{background:var(--tint)}
+#halPengeluaran .mb button.del{color:var(--brown-d);border-color:#ef9a9a}
+#halPengeluaran .mb button.ok{background:var(--brown);color:#fff;border-color:var(--brown)}
 #halPengeluaran .fm{padding:3.5vw 3vw 1vw}
 #halPengeluaran .ft{font-weight:700;font-size:1.1em!important;margin:0 0 3vw}
 #halPengeluaran .fd{min-width:0;margin-bottom:2.8vw}
-#halPengeluaran .lb{display:block;margin:0 0 1vw 1vw;font-size:.7em!important;font-weight:600;letter-spacing:.02em;color:rgba(255,255,255,.72)}
-#halPengeluaran .fm input,#halPengeluaran .fm select{display:block;width:100%;margin:0;padding:2.8vw 3vw;border:0;border-radius:2.4vw;background:rgba(90,10,10,.28);color:#fff;font:inherit;outline:0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
-#halPengeluaran .fm select option{background:var(--brown-d);color:#fff}
-#halPengeluaran .fm input:focus,#halPengeluaran .fm select:focus{background:rgba(90,10,10,.5);box-shadow:0 0 0 2px #fff}
-#halPengeluaran .fm input.bad,#halPengeluaran .fm select.bad{background:var(--bad);box-shadow:0 0 0 2px #ffb4a9}
+#halPengeluaran .lb{display:block;margin:0 0 1vw 1vw;font-size:.7em!important;font-weight:600;letter-spacing:.02em;color:var(--mute)}
+#halPengeluaran .fm input,#halPengeluaran .fm select{display:block;width:100%;margin:0;padding:2.8vw 3vw;border:1px solid var(--line);border-radius:2.4vw;background:#fff;color:var(--fg);font:inherit;outline:0}
+#halPengeluaran .fm select option{background:#fff;color:var(--fg)}
+#halPengeluaran .fm input:focus,#halPengeluaran .fm select:focus{border-color:var(--brown);box-shadow:0 0 0 2px rgba(229,57,53,.2)}
+#halPengeluaran .fm input.bad,#halPengeluaran .fm select.bad{background:#ffebee;border-color:var(--bad);box-shadow:0 0 0 2px #ffcdd2}
 #halPengeluaran .fm .rw{display:flex;gap:2.2vw;align-items:flex-end}
 #halPengeluaran .fm .rw input,#halPengeluaran .fm .rw select{padding-left:2.4vw;padding-right:2.4vw}
 #halPengeluaran .ib{position:relative}
-#halPengeluaran .ib .rp{position:absolute;left:3vw;top:50%;transform:translateY(-50%);font-weight:600;color:rgba(255,255,255,.7);pointer-events:none}
+#halPengeluaran .ib .rp{position:absolute;left:3vw;top:50%;transform:translateY(-50%);font-weight:600;color:var(--mute);pointer-events:none}
 #halPengeluaran .fd.nom input{padding-left:13vw;font-size:1.3em!important;font-weight:700}
 #halPengeluaran .fd.nom .rp{font-size:1.3em!important}
 #halPengeluaran .rw .fd.nom input{padding-left:11vw;font-size:1em!important}
 #halPengeluaran .rw .fd.nom .rp{font-size:1em!important}
 #halPengeluaran .mb{display:flex;gap:2.4vw;padding:2vw 3vw 3.5vw}
 #halPengeluaran .fm .mb{padding:0}
-#halPengeluaran .mb.cats{gap:0;margin-bottom:3vw;border-radius:2.6vw;overflow:hidden;background:rgba(90,10,10,.28)}
-#halPengeluaran .mb.cats button{border:0;border-radius:0;border-right:1px solid rgba(255,255,255,.14);padding:2.8vw 0}
+#halPengeluaran .mb.cats{gap:0;margin-bottom:3vw;border:1px solid var(--line);border-radius:2.6vw;overflow:hidden;background:#f5f5f5}
+#halPengeluaran .mb.cats button{border:0;border-radius:0;border-right:1px solid var(--line);padding:2.8vw 0;background:transparent;color:var(--fg)}
 #halPengeluaran .mb.cats button:last-child{border-right:0}
 #halPengeluaran .mb.cats button::before{content:"";display:inline-block;width:2.2vw;height:2.2vw;margin-right:1.8vw;border-radius:50%;background:var(--dot);vertical-align:.12em}
 #halPengeluaran .kC{--dot:#d7ccc8} #halPengeluaran .kB{--dot:#9fd3b5} #halPengeluaran .kA{--dot:#a9c1ea}
-#halPengeluaran .mb.cats button.on{background:#fff;color:var(--brown)}
+#halPengeluaran .mb.cats button.on{background:#fff;color:var(--brown-d);box-shadow:inset 0 -2px 0 var(--brown)}
 #halPengeluaran .mb.cats button.on.kC::before{background:#8d6e63}
 #halPengeluaran .mb.cats button.on.kB::before{background:#5b8a72}
 #halPengeluaran .mb.cats button.on.kA::before{background:#5b78a3}
