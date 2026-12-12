@@ -21,7 +21,7 @@ Aplikasi pencatatan usaha **titip jual** (consignment) milik "Wirahasta Hasil Bu
 | Jual | `halJual` | `js/jual.js` | Nota penjualan langsung |
 | Item | `halProduksi` | `js/produksi.js` | Produk, bahan (lini), batch, harga |
 | Beli | `halPengeluaran` | `js/pengeluaran.js` | Pengeluaran A/B/C |
-| Backup | `halBackup` | `js/backup.js` | Backup/pulihkan JSON |
+| Backup | `halBackup` | `js/backup.js` | Backup/pulihkan JSON, Tutup bulan |
 | Jurnal | `halJurnal` | `js/jurnal/` | Jurnal double entry dan laporan, dihitung dari data aplikasi |
 
 JavaScript biasa (vanilla), tanpa framework, tanpa npm. Bahasa antarmuka dan nama variabel adalah **Bahasa Indonesia**. Pertahankan.
@@ -53,15 +53,16 @@ js/riwayat.js           riwayat nota, pelunasan utang/deposit, kirim WhatsApp
 js/produksi.js          halaman Produk: produk, bahan (lini), batch, harga
 js/jual.js              halaman Jual: kasir/nota penjualan langsung
 js/pengeluaran.js       halaman Pengeluaran: kategori A/B/C
-js/backup.js            backup/pulihkan JSON
+js/backup.js            backup/pulihkan JSON, tombol Tutup bulan
 js/app.js               navigasi antar halaman dan inisialisasi
 js/jurnal/util.js      format Rupiah/tanggal, normalisasi batch
 js/jurnal/akun.js      daftar akun tetap
 js/jurnal/mesin.js     hitung(): data -> jurnal, tanpa DOM (INTI)
 js/jurnal/rekap.js     ringkasan jurnal per bulan (tampilan)
 js/jurnal/laporan.js   tab laporan (objek V)
-js/jurnal/tutup.js     tutup bulan: meringkas data lama (TANPA tampilan, lihat bagian Tutup bulan)
-js/jurnal/ui.js        halaman Jurnal: pasang ke Shadow DOM, baca/tulis DB, event; ekspor window.Jurnal
+js/jurnal/tutup.js     tutup bulan: meringkas data lama (ringkas(), sidik(); tanpa DOM/DB)
+js/jurnal/ui.js        halaman Jurnal: pasang ke Shadow DOM, bacaDB(), event; ekspor window.Jurnal.buka
+js/jurnal/tutupdb.js   Tutup bulan: arsipTutup(), rencanaTutup(), tulisDB(); ekspor window.Jurnal.tutupBulan
 tests/uji_mesin.cjs    uji mesin; tests/database-contoh.json = data contoh
 build.py               menggabungkan index.html, css/, js/ menjadi satu file
 RancanganJurnalOtomatis.md   alasan dan keputusan rancangan jurnal (baca untuk "kenapa")
@@ -69,9 +70,9 @@ RancanganJurnalOtomatis.md   alasan dan keputusan rancangan jurnal (baca untuk "
 
 Di `index.html`, halaman Jurnal terdiri dari `<div id="halJurnal">` (kosong, jadi tuan rumah Shadow DOM) dan `<template id="tplJurnal">` (berisi `<style>` dan markup jurnal).
 
-Urutan muat skrip (di `index.html`): state, utils, db, titipan, riwayat, produksi, jual, pengeluaran, backup, lalu modul jurnal (util, akun, mesin, rekap, laporan, tutup, ui), terakhir app. Modul aplikasi menempel ke objek global `App` (`App.state`, `App.utils`, `App.db`, `App.titipan`, `App.riwayat`, `App.produksi`, `App.jual`, `App.pengeluaran`).
+Urutan muat skrip (di `index.html`): state, utils, db, titipan, riwayat, produksi, jual, pengeluaran, backup, lalu modul jurnal (util, akun, mesin, rekap, laporan, tutup, ui, tutupdb), terakhir app. Modul aplikasi menempel ke objek global `App` (`App.state`, `App.utils`, `App.db`, `App.titipan`, `App.riwayat`, `App.produksi`, `App.jual`, `App.pengeluaran`).
 
-**Modul jurnal berbeda gaya.** Isinya deklarasi tingkat atas (bukan IIFE) dan memakai nama global pendek seperti `R`, `esc`, `fd`, `wib`, `nb`, `H`, `V`, `$`, `render`. Urutan muatnya penting (`ui.js` terakhir di antara modul jurnal), dan `tests/uji_mesin.cjs` menggabungkan berkasnya dengan cara yang sama. Karena itu jangan membungkusnya IIFE per berkas, jangan memakai nama global itu di modul aplikasi, dan jangan memformat ulang gaya padatnya tanpa diminta. Satu-satunya yang sengaja diekspor: `window.Jurnal.buka()`.
+**Modul jurnal berbeda gaya.** Isinya deklarasi tingkat atas (bukan IIFE) dan memakai nama global pendek seperti `R`, `esc`, `fd`, `wib`, `nb`, `H`, `V`, `$`, `render`. Urutan muatnya penting (`ui.js` terakhir di antara modul jurnal), dan `tests/uji_mesin.cjs` menggabungkan berkasnya dengan cara yang sama. Karena itu jangan membungkusnya IIFE per berkas, jangan memakai nama global itu di modul aplikasi, dan jangan memformat ulang gaya padatnya tanpa diminta. Yang sengaja diekspor ke luar: `window.Jurnal.buka()` (halaman Jurnal) dan `window.Jurnal.tutupBulan` (dipakai `js/backup.js`).
 
 ### Halaman Jurnal di dalam aplikasi
 
@@ -116,7 +117,7 @@ Bila `IndexedDB` gagal dibuka, aplikasi utama jatuh ke penyimpanan memori (`useM
 - **Riwayat** (`riwayat.js`): daftar nota (terpisah untuk Titip dan Jual), status lunas/utang/deposit, pelunasan utang atau pengembalian deposit yang dicatat sebagai riwayat baru.
 - **Produk** (`produksi.js`): nama produk yang sudah dipakai transaksi tidak boleh diganti, dan produk tidak bisa dihapus. Kolom **Bahan** dipilih dari data Pengeluaran kategori B. Bila ada batch di Pengeluaran yang lebih baru daripada batch produk, muncul tanda `!` dan ditawarkan memulai batch baru. Harga tiap batch disimpan di `daftarBatch`.
 - **Pengeluaran** (`pengeluaran.js`): kategori A/B/C, format tanggal dinormalkan ke `dd-mm-yy`. Daftar lini diambil dari bahan kategori B yang pernah dicatat.
-- **Backup** (`backup.js`): unduh/pulihkan JSON. Setelah pulihkan, halaman dimuat ulang.
+- **Backup** (`backup.js`): unduh/pulihkan JSON. Setelah pulihkan, halaman dimuat ulang. Di bawahnya ada bagian **Tutup bulan** (lihat bagian Tutup bulan).
 
 ## Mesin jurnal (`js/jurnal/mesin.js`, fungsi `hitung(db, dep)`)
 
@@ -153,14 +154,18 @@ Aturan yang gampang terlewat:
 
 Laporan (`laporan.js`, tab): Jurnal, Buku besar, Neraca saldo, Buku kas, Laba rugi per lini, Laba per batch, Neraca. Ada ekspor CSV dan cetak. Tampilan Jurnal bisa Rekap bulanan (`rekap.js`) atau Rinci.
 
-## Tutup bulan (`tutup.js`): tanpa tampilan
+## Tutup bulan (di halaman Backup)
 
-Sejak 2026-12-12 **tidak ada tombol atau layar Tutup bulan** di aplikasi (dihapus atas permintaan pemilik, bersama pemilih file backup di halaman Jurnal). Yang tersisa:
+Tujuan: mengecilkan data lama tanpa mengubah angka jurnal. **Ini bukan tutup buku akuntansi** (tidak ada jurnal penutup, Laba Ditahan, atau penguncian periode).
 
-- `js/jurnal/tutup.js` (`ringkas()`, `sidik()`) masih ada dan masih diuji di `tests/uji_mesin.cjs`, tetapi tidak dipanggil dari tampilan. Kode pembungkus (unduh arsip, tulis ke database) sudah dihapus dari `ui.js`.
-- Store `rekap` tetap ada di database dan backup, dan `hitung()` di `mesin.js` tetap memakai isinya bila ada (jurnal tersimpan dipakai apa adanya, `batas` = tanggal terakhir yang sudah diringkas). Saat ini tidak ada cara membuat isi `rekap` dari aplikasi.
-- Gagasan aslinya: pengguna mengunduh arsip lengkap, lalu rincian nota penjualan/pelunasan dan biaya (C) sampai akhir bulan tertentu diganti satu jurnal ringkas di `rekap`, dengan `sidik()` memastikan angka per bulan dan kas tidak berubah. Bahan (B), alat (A), dan nota terakhir mitra yang masih punya utang/deposit tetap rinci.
-- Bila ingin menghidupkannya lagi, lihat riwayat git sebelum commit bertanggal 2026-12-12 ("Jurnal: hapus tombol Muat ulang"), tempat `ui.js` masih berisi alurnya. Bila tidak akan dipakai lagi, `tutup.js`, ujinya, dan dukungan `rekap` di `mesin.js` bisa dihapus.
+Tampilan ada di halaman **Backup** (`index.html` `.tutup-bulan`, logika klik di `js/backup.js`). Bukan di halaman Jurnal (permintaan pemilik). Logika database ada di `js/jurnal/tutupdb.js`, penghitungnya di `tutup.js`.
+
+1. Pilih bulan (bawaan: bulan lalu; bulan berjalan tidak boleh), tekan **1. Unduh arsip**: seluruh data diunduh sebagai `arsip-YYYY-MM.json`. Tombol 2 baru aktif setelah ini.
+2. **2. Ringkas data**: `rencanaTutup()` membaca ulang data dan menolak bila berubah sejak arsip diunduh, bila tidak ada yang bisa diringkas, atau bila `sidik()` menunjukkan angka per bulan/kas berbeda. Lolos: muncul konfirmasi, lalu `tulisDB()` mengganti dalam satu transaksi (batal seluruhnya bila ada yang gagal atau data berubah).
+3. Yang diringkas: nota penjualan/pelunasan dan biaya (C) sampai akhir bulan itu, diganti satu jurnal ringkas di store `rekap`. Bahan (B), alat (A), dan nota terakhir mitra yang masih punya utang/deposit tetap rinci (supaya bisa dilunasi dari Riwayat).
+4. Setelah itu `hitung()` memakai jurnal dari `rekap` apa adanya, dan setoran modal sebelum `batas` tidak dihitung ulang. Penyusutan memakai pilihan `next` saat meringkas (tidak memengaruhi isi `rekap`, karena penyusutan bukan bagian yang diringkas).
+5. Rincian yang sudah diringkas **tidak bisa dilihat lagi di aplikasi**. Satu-satunya salinannya adalah arsip yang diunduh. Aplikasi tidak lagi punya cara membuka arsip (pemilih file backup di Jurnal sudah dihapus). Memulihkannya lewat "Pulihkan dari file" mengganti seluruh data.
+6. Pesan galat memakai `alert()`, konfirmasi memakai `App.utils.konfirmasi`.
 
 ## Hal yang harus dijaga saat mengubah kode
 
@@ -177,6 +182,7 @@ Sejak 2026-12-12 **tidak ada tombol atau layar Tutup bulan** di aplikasi (dihapu
 
 Entri terbaru di paling atas.
 
+- 2026-12-12: **Tutup bulan dihidupkan lagi, di halaman Backup** (bukan di Jurnal). Berkas baru `js/jurnal/tutupdb.js` (arsipTutup, rencanaTutup, tulisDB, ekspor `Jurnal.tutupBulan`), bagian `.tutup-bulan` di `index.html`, gaya di `css/style.css`, pengikat klik di `js/backup.js`. Memakai konfirmasi bawaan aplikasi. Diuji di Chromium dengan jam diset ke Januari 2027: arsip terunduh, 3 nota dan 4 biaya diringkas, 1 rekap tersimpan, kas jurnal tetap 84.000, tidak ada galat. Belum diuji di HP. Perhatian: rincian yang diringkas hanya ada di arsip dan belum ada fitur melihat arsip.
 - 2026-12-12: Form di menu Pengeluaran diubah dari dominan merah menjadi dominan putih; teks dan isian kini gelap di atas permukaan putih, dengan merah dipertahankan sebagai aksen tombol, fokus, dan validasi. `css/pengeluaran.css`.
 - 2026-12-12: Tema warna disamakan di seluruh menu: header, navigasi bawah aktif/tidak aktif, form, tabel, dan kontrol mengikuti warna kategori masing-masing (Mitra kuning tua, Jual hijau, Produk biru, Pengeluaran merah, Data abu-abu, Jurnal coklat). Pengeluaran memakai tema merah di `css/pengeluaran.css`; warna jurnal dalam Shadow DOM disesuaikan menjadi coklat di `index.html`. `css/style.css`, `css/pengeluaran.css`, `index.html`.
 - 2026-12-12: Warna header menu dibedakan sesuai kategori (Mitra kuning tua, Jual hijau, Produk biru, Pengeluaran merah, Data abu-abu, Jurnal coklat); menambahkan header Data yang sebelumnya belum ada. `index.html`, `css/style.css`.

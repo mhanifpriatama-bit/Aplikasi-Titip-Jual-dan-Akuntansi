@@ -12,7 +12,7 @@ Satu aplikasi dengan enam halaman di menu bawah: **Titip, Jual, Item, Beli, Back
 - **Produk**: produk, bahan (lini produksi), batch, dan harga per batch.
 - **Pengeluaran**: biaya (C), bahan (B), dan alat (A).
 - **Riwayat**: daftar nota, pelunasan utang, pengembalian deposit.
-- **Backup**: unduh dan pulihkan data dalam format JSON.
+- **Backup**: unduh dan pulihkan data dalam format JSON. Ada juga **Tutup bulan**: meringkas rincian nota dan biaya yang lama supaya data lebih kecil, tanpa mengubah angka jurnal (arsip diunduh dulu).
 
 **Jurnal otomatis (menu Jurnal)**
 - Jurnal, buku besar, neraca saldo, buku kas, laba rugi per lini, laba per batch, dan neraca.
@@ -41,7 +41,7 @@ Setiap push ke `main` membangun dan menerbitkan `dist/` ke GitHub Pages lewat `.
 
 ```
 index.html, css/, js/   aplikasi (JavaScript biasa, objek global App)
-js/jurnal/              halaman Jurnal (mesin, laporan, tampilan)
+js/jurnal/              halaman Jurnal (mesin, laporan, tampilan) dan logika Tutup bulan
 build.py                menggabungkan semuanya menjadi satu file
 tests/                  uji mesin jurnal dan data contoh
 ```

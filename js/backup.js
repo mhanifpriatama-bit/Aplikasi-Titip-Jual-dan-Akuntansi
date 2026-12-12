@@ -52,4 +52,40 @@
             setTimeout(function () { location.reload(); }, 900);
         } catch (err) { console.error(err); u.showNotif('Gagal memulihkan, file tidak valid'); }
     });
+    /* ---------- Tutup bulan (logika di js/jurnal/tutupdb.js) ---------- */
+    const bulanTutup = document.getElementById('bulanTutup');
+    const btnArsip = document.getElementById('btnArsip');
+    const btnRingkas = document.getElementById('btnRingkas');
+    let arsip = null;
+    function siapRingkas(a) { arsip = a; btnRingkas.disabled = !a; }
+    // Jurnal.* baru tersedia setelah semua skrip dimuat
+    window.addEventListener('load', function () {
+        const akhir = Jurnal.tutupBulan.bulanAkhir();
+        bulanTutup.max = bulanTutup.value = akhir;
+    });
+    bulanTutup.addEventListener('change', function () { siapRingkas(null); });
+    btnArsip.addEventListener('click', async function () {
+        try {
+            const a = await Jurnal.tutupBulan.arsip(bulanTutup.value);
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(new Blob([a.teks], { type: 'application/json' }));
+            link.download = a.nama;
+            link.click();
+            setTimeout(function () { URL.revokeObjectURL(link.href); }, 10000);
+            siapRingkas(a);
+            u.showNotif('Arsip diunduh. Simpan, lalu tekan Ringkas data.');
+        } catch (err) { siapRingkas(null); alert(err.message); }
+    });
+    btnRingkas.addEventListener('click', async function () {
+        if (!arsip) return;
+        try {
+            const p = await Jurnal.tutupBulan.rencana(arsip);
+            const ya = await u.konfirmasi('Pastikan ' + p.nama + ' sudah tersimpan. ' + p.nota + ' nota dan ' + p.biaya +
+                ' biaya sampai ' + p.sampai + ' akan diganti rekap dan tidak bisa diedit lagi. Lanjutkan?');
+            if (!ya) return;
+            await p.tulis();
+            siapRingkas(null);
+            u.showNotif('Tutup bulan selesai.');
+        } catch (err) { siapRingkas(null); alert(err.message); }
+    });
 })();

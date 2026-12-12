@@ -61,6 +61,13 @@
             <div>Simpan file backup di luar HP, misalnya Google Drive.</div>
             <button class="btn-batal" id="btnPulihkan">Pulihkan dari file</button>
             <input type="file" id="fileBackup" accept=".json,application/json" hidden>
+            <div class="tutup-bulan">
+                <div class="judul-tutup">Tutup bulan</div>
+                <div>Meringkas rincian nota dan biaya yang lama supaya data lebih kecil. Angka jurnal tidak berubah. Unduh arsip dulu dan simpan di luar HP. Rincian lama hanya bisa dilihat dari arsip.</div>
+                <label>Sampai akhir bulan <input type="month" id="bulanTutup"></label>
+                <button class="btn-batal" id="btnArsip">1. Unduh arsip</button>
+                <button class="btn-simpan" id="btnRingkas" disabled>2. Ringkas data</button>
+            </div>
         </div>
     </div>
 
@@ -141,6 +148,7 @@ th{background:var(--ac2);font-weight:600;position:sticky;top:0}
     <script src="js/jurnal/laporan.js"></script>
     <script src="js/jurnal/tutup.js"></script>
     <script src="js/jurnal/ui.js"></script>
+    <script src="js/jurnal/tutupdb.js"></script>
     <script src="js/app.js"></script>
 </body>
 </html>

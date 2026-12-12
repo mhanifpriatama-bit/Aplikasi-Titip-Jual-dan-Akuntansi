@@ -496,3 +496,9 @@ tr.nitip { background: #fff3b0 !important; box-shadow: inset 5px 0 0 #f9a825; }
 #halPenjualan .sort-btn.active { color: var(--tema-tua); }
 
 @media print { .footer-nav { display: none !important; } }
+
+/* Tutup bulan di halaman Backup */
+.tutup-bulan { display: flex; flex-direction: column; gap: 12px; margin-top: 8px; padding-top: 18px; border-top: 1px solid #ddd; }
+.tutup-bulan .judul-tutup { font-weight: bold; }
+.tutup-bulan input[type=month] { width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; background: #fff; margin-top: 6px; }
+.halaman-backup button:disabled { opacity: .45; }
