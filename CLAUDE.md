@@ -177,6 +177,7 @@ Sejak 2026-12-12 **tidak ada tombol atau layar Tutup bulan** di aplikasi (dihapu
 
 Entri terbaru di paling atas.
 
+- 2026-12-12: Form di menu Pengeluaran diubah dari dominan merah menjadi dominan putih; teks dan isian kini gelap di atas permukaan putih, dengan merah dipertahankan sebagai aksen tombol, fokus, dan validasi. `css/pengeluaran.css`.
 - 2026-12-12: Tema warna disamakan di seluruh menu: header, navigasi bawah aktif/tidak aktif, form, tabel, dan kontrol mengikuti warna kategori masing-masing (Mitra kuning tua, Jual hijau, Produk biru, Pengeluaran merah, Data abu-abu, Jurnal coklat). Pengeluaran memakai tema merah di `css/pengeluaran.css`; warna jurnal dalam Shadow DOM disesuaikan menjadi coklat di `index.html`. `css/style.css`, `css/pengeluaran.css`, `index.html`.
 - 2026-12-12: Warna header menu dibedakan sesuai kategori (Mitra kuning tua, Jual hijau, Produk biru, Pengeluaran merah, Data abu-abu, Jurnal coklat); menambahkan header Data yang sebelumnya belum ada. `index.html`, `css/style.css`.
 - 2026-12-12: Dihapus dari halaman Jurnal: tombol "Pilih file backup (.json)" dan seluruh bar Tutup bulan (Unduh arsip, Ringkas data, keterangannya) beserta kode pembungkusnya di `js/jurnal/ui.js` (`tulisDB`, `siapTutup`, dsb). `tutup.js` dan dukungan `rekap` di mesin sengaja dibiarkan (masih diuji, tanpa tampilan). Jurnal kini hanya membaca data aplikasi. `index.html`, `js/jurnal/ui.js`.
