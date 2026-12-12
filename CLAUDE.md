@@ -13,26 +13,29 @@ Panduan untuk Claude. Baca berkas ini dulu, supaya tidak perlu membaca seluruh k
 
 ## Gambaran singkat
 
-Aplikasi pencatatan usaha **titip jual** (consignment) milik "Wirahasta Hasil Bumi", berjalan **offline di HP** dan hanya di sisi browser. Tidak ada server dan tidak ada database eksternal. Ada dua halaman web terpisah:
+Aplikasi pencatatan usaha **titip jual** (consignment) milik "Wirahasta Hasil Bumi", berjalan **offline di HP** dan hanya di sisi browser. Tidak ada server dan tidak ada database eksternal. **Satu aplikasi, satu berkas hasil build** (`dist/index.html`), dengan enam halaman yang dipilih lewat menu bawah:
 
-| Halaman | Sumber | Hasil build | Fungsi |
+| Menu | Halaman | Sumber | Fungsi |
 |---|---|---|---|
-| Aplikasi utama (CatatTitipan / DaftarMitra) | `index.html`, `js/`, `css/` | `dist/index.html` | Mencatat titipan mitra, penjualan, produksi (batch), pengeluaran, backup |
-| Jurnal otomatis | `src/` | `dist/jurnal.html` | Membaca data aplikasi utama, lalu menghitung jurnal double entry dan laporan |
+| Titip | `halPenjualan` (+ `halRiwayat`) | `js/titipan.js`, `js/riwayat.js` | Mitra, titipan, ambil titipan, riwayat nota |
+| Jual | `halJual` | `js/jual.js` | Nota penjualan langsung |
+| Item | `halProduksi` | `js/produksi.js` | Produk, bahan (lini), batch, harga |
+| Beli | `halPengeluaran` | `js/pengeluaran.js` | Pengeluaran A/B/C |
+| Backup | `halBackup` | `js/backup.js` | Backup/pulihkan JSON |
+| Jurnal | `halJurnal` | `js/jurnal/` | Jurnal double entry dan laporan, dihitung dari data aplikasi |
 
-Keduanya JavaScript biasa (vanilla), tanpa framework, tanpa npm. Bahasa antarmuka dan nama variabel adalah **Bahasa Indonesia**. Pertahankan.
+JavaScript biasa (vanilla), tanpa framework, tanpa npm. Bahasa antarmuka dan nama variabel adalah **Bahasa Indonesia**. Pertahankan.
 
-Aplikasi diterbitkan ke **GitHub Pages**. Alamat web yang sama dipakai kedua halaman, dan itu yang membuat jurnal bisa membaca IndexedDB milik aplikasi utama.
+Aplikasi diterbitkan ke **GitHub Pages**. Sebelum 2026-12-12 jurnal adalah halaman terpisah (`jurnal.html`, dibangun dari `src/`). Sekarang sudah digabung, dan `jurnal.html` tidak ada lagi.
 
 ## Perintah
 
 ```
-python3 build.py              # -> dist/index.html (aplikasi utama, satu file)
-python3 build_jurnal.py       # -> dist/jurnal.html (jurnal, satu file)
+python3 build.py              # -> dist/index.html (seluruh aplikasi, satu file)
 node tests/uji_mesin.cjs      # uji mesin jurnal (Node saja, tanpa paket)
 ```
 
-Deploy: `.github/workflows/build.yml` menjalankan kedua build lalu menerbitkan `dist/` ke GitHub Pages setiap push ke `main`. `dist/` ada di `.gitignore`.
+Deploy: `.github/workflows/build.yml` menjalankan `build.py` lalu menerbitkan `dist/` ke GitHub Pages setiap push ke `main`. `dist/` ada di `.gitignore`.
 
 Tidak ada `package.json`. Sisa template AI Studio (Vite, React, TypeScript) sudah dihapus pada 2026-12-12. Jangan menambahkannya kembali.
 
@@ -52,23 +55,31 @@ js/jual.js              halaman Jual: kasir/nota penjualan langsung
 js/pengeluaran.js       halaman Pengeluaran: kategori A/B/C
 js/backup.js            backup/pulihkan JSON, tombol buka jurnal
 js/app.js               navigasi antar halaman dan inisialisasi
-src/template.html       kerangka halaman jurnal ({{CSS}} dan {{JS}})
-src/js/util.js          format Rupiah/tanggal, normalisasi batch
-src/js/akun.js          daftar akun tetap
-src/js/mesin.js         hitung(): backup -> jurnal, tanpa DOM (INTI)
-src/js/rekap.js         ringkasan jurnal per bulan (tampilan)
-src/js/laporan.js       tab laporan (objek V)
-src/js/tutup.js         tutup bulan: meringkas data lama
-src/js/ui.js            status, render, baca IndexedDB, event
-tests/uji_mesin.cjs     uji mesin; tests/database-contoh.json = data contoh
-build.py / build_jurnal.py   penggabung satu file
+js/jurnal/util.js      format Rupiah/tanggal, normalisasi batch
+js/jurnal/akun.js      daftar akun tetap
+js/jurnal/mesin.js     hitung(): data -> jurnal, tanpa DOM (INTI)
+js/jurnal/rekap.js     ringkasan jurnal per bulan (tampilan)
+js/jurnal/laporan.js   tab laporan (objek V)
+js/jurnal/tutup.js     tutup bulan: meringkas data lama
+js/jurnal/ui.js        halaman Jurnal: pasang ke Shadow DOM, baca/tulis DB, event; ekspor window.Jurnal
+tests/uji_mesin.cjs    uji mesin; tests/database-contoh.json = data contoh
+build.py               menggabungkan index.html, css/, js/ menjadi satu file
 RancanganJurnalOtomatis.md   alasan dan keputusan rancangan jurnal (baca untuk "kenapa")
-README.jurnal.md        catatan singkat modul jurnal
 ```
 
-Urutan muat skrip aplikasi utama (di `index.html`): state, utils, db, titipan, riwayat, produksi, jual, pengeluaran, backup, app. Semua modul menempel ke objek global `App` (`App.state`, `App.utils`, `App.db`, `App.titipan`, `App.riwayat`, `App.produksi`, `App.jual`, `App.pengeluaran`). Urutan modul jurnal ada di `JS_ORDER` di `build_jurnal.py` (`ui.js` harus terakhir). Semuanya satu `<script>` berlingkup global.
+Di `index.html`, halaman Jurnal terdiri dari `<div id="halJurnal">` (kosong, jadi tuan rumah Shadow DOM) dan `<template id="tplJurnal">` (berisi `<style>` dan markup jurnal).
 
-Modul jurnal ditulis **padat** (banyak singkatan satu huruf). Itu gaya sengaja di sana. Jangan memformat ulang tanpa diminta.
+Urutan muat skrip (di `index.html`): state, utils, db, titipan, riwayat, produksi, jual, pengeluaran, backup, lalu modul jurnal (util, akun, mesin, rekap, laporan, tutup, ui), terakhir app. Modul aplikasi menempel ke objek global `App` (`App.state`, `App.utils`, `App.db`, `App.titipan`, `App.riwayat`, `App.produksi`, `App.jual`, `App.pengeluaran`).
+
+**Modul jurnal berbeda gaya.** Isinya deklarasi tingkat atas (bukan IIFE) dan memakai nama global pendek seperti `R`, `esc`, `fd`, `wib`, `nb`, `H`, `V`, `$`, `render`. Urutan muatnya penting (`ui.js` terakhir di antara modul jurnal), dan `tests/uji_mesin.cjs` menggabungkan berkasnya dengan cara yang sama. Karena itu jangan membungkusnya IIFE per berkas, jangan memakai nama global itu di modul aplikasi, dan jangan memformat ulang gaya padatnya tanpa diminta. Satu-satunya yang sengaja diekspor: `window.Jurnal.buka()`.
+
+### Halaman Jurnal di dalam aplikasi
+
+- Dibuka dari tombol Jurnal di menu bawah: `js/app.js` memanggil `Jurnal.buka()`. Pertama kali, `ui.js` memasang `<template id="tplJurnal">` ke **Shadow DOM** milik `#halJurnal`. Setiap kali dibuka, data dibaca ulang.
+- **Shadow DOM dipakai karena CSS aplikasi utama bersifat global** (mis. `body *:not(.nama-teks){font-size:5vw !important}`, gaya `table`, `th`, `td`, `td:first-child`), yang akan merusak tabel jurnal. Sebaliknya, CSS jurnal tidak bocor keluar. Jangan memindahkan markup jurnal ke luar shadow tanpa menangani itu.
+- CSS jurnal ada di `<style>` di dalam template di `index.html`, bukan di `css/`. Berkas `css/*.css` tidak berlaku di dalam shadow. Hanya aturan cetak `.footer-nav` yang ada di `css/style.css`.
+- Semua pencarian elemen jurnal lewat `$()` (membaca dari `akar`, yaitu shadow root). Jangan memakai `document.querySelector` untuk elemen jurnal.
+- Data dibaca dan ditulis lewat koneksi yang sudah dibuka aplikasi (`App.state.db`), jadi jurnal tidak membuka database sendiri dan tidak lagi bergantung pada `http(s)`. Bila penyimpanan gagal dibuka (mode memori), jurnal hanya bisa memakai file backup.
 
 ## Istilah usaha
 
@@ -105,7 +116,7 @@ Bila `IndexedDB` gagal dibuka, aplikasi utama jatuh ke penyimpanan memori (`useM
 - **Riwayat** (`riwayat.js`): daftar nota (terpisah untuk Titip dan Jual), status lunas/utang/deposit, pelunasan utang atau pengembalian deposit yang dicatat sebagai riwayat baru.
 - **Produk** (`produksi.js`): nama produk yang sudah dipakai transaksi tidak boleh diganti, dan produk tidak bisa dihapus. Kolom **Bahan** dipilih dari data Pengeluaran kategori B. Bila ada batch di Pengeluaran yang lebih baru daripada batch produk, muncul tanda `!` dan ditawarkan memulai batch baru. Harga tiap batch disimpan di `daftarBatch`.
 - **Pengeluaran** (`pengeluaran.js`): kategori A/B/C, format tanggal dinormalkan ke `dd-mm-yy`. Daftar lini diambil dari bahan kategori B yang pernah dicatat.
-- **Backup** (`backup.js`): unduh/pulihkan JSON. Tombol "Buka jurnal" hanya berfungsi lewat `http(s)` (bukan `file://`).
+- **Backup** (`backup.js`): unduh/pulihkan JSON. Setelah pulihkan, halaman dimuat ulang.
 
 ## Mesin jurnal (`src/js/mesin.js`, fungsi `hitung(db, dep)`)
 
@@ -156,10 +167,10 @@ Tombol tutup bulan hanya muncul bila data dibaca langsung dari aplikasi (bukan d
 ## Hal yang harus dijaga saat mengubah kode
 
 - **Skema data dipakai dua halaman.** Mengubah nama field atau arti data di aplikasi utama (terutama `penjualan`, `kas`, `pengeluaran`, `produk`, `mitra`) bisa merusak mesin jurnal. Ubah keduanya bersamaan, jalankan uji, dan catat di log.
-- Menaikkan `DB_VERSION` di `js/state.js` butuh `onupgradeneeded` baru di `js/db.js`, dan `ui.js` jurnal memeriksa store apa saja yang harus ada.
-- `jurnal.html` membuka database `DaftarMitraDB2` dengan nama yang tertulis langsung di `ui.js`. Samakan bila nama berubah.
+- Menaikkan `DB_VERSION` di `js/state.js` butuh `onupgradeneeded` baru di `js/db.js`, dan `js/jurnal/ui.js` memeriksa store apa saja yang harus ada.
+- Jurnal memakai `App.state.db`, jadi nama database tidak ditulis di `js/jurnal/ui.js`. Tetapi daftar store yang dibaca/ditulis (`mitra, produk, penjualan, kas, pengeluaran, rekap`) tertulis di `bacaDB` dan `tulisDB`. Samakan bila store berubah.
 - Jurnal **selalu mode terang** (keputusan pemilik). Jangan menambah `prefers-color-scheme:dark`.
-- Tombol dan layar dirancang untuk **HP** (sentuh, swipe, tekan lama). Cek juga tampilan sempit.
+- Menu bawah kini punya enam tombol; bila menambah halaman lagi, cek lebarnya di layar sempit. Tombol dan layar dirancang untuk **HP** (sentuh, swipe, tekan lama). Cek juga tampilan sempit.
 - Jangan menambah dependensi atau langkah build berat. Targetnya tetap satu berkas HTML yang jalan offline.
 - Jalankan `node tests/uji_mesin.cjs` setelah menyentuh `src/js/`. Data contoh menghasilkan 29 jurnal dan kas akhir 84.000. Bila angka itu memang harus berubah, perbarui ujinya dan catat alasannya.
 - `RancanganJurnalOtomatis.md` adalah catatan rancangan. Bagian "Keputusan yang masih terbuka" di sana belum diputuskan: kas dan bank terpisah, fitur Cocokkan kas, pajak, cara bayar pengeluaran, Kunci periode.
@@ -168,6 +179,7 @@ Tombol tutup bulan hanya muncul bila data dibaca langsung dari aplikasi (bukan d
 
 Entri terbaru di paling atas.
 
+- 2026-12-12: **Jurnal digabung ke aplikasi utama.** `src/` dipindah ke `js/jurnal/` (CSS dan markup masuk `<template id="tplJurnal">` di `index.html`, tampil di Shadow DOM); halaman baru `halJurnal` dengan tombol keenam di menu bawah; tombol "Buka jurnal" di halaman Backup dihapus; `ui.js` memakai `App.state.db` (tanpa buka DB sendiri); `build_jurnal.py`, `src/template.html`, `README.jurnal.md` dihapus; workflow dan `tests/uji_mesin.cjs` disesuaikan. Hasil build kini satu berkas `dist/index.html` (tanpa `jurnal.html`, jadi alamat lama `jurnal.html` akan 404). Diuji di browser (Chromium) dengan data contoh: semua tab laporan terisi, saldo kas 84.000, Tutup bulan berhasil (3 nota, 4 biaya) dan angka tetap. Belum diuji di HP sungguhan.
 - 2026-12-12: Tampilan jurnal dipaksa mode terang: aturan `prefers-color-scheme:dark` dihapus dari `src/css/style.css`, ditambah `color-scheme:light` dan meta `color-scheme` di `src/template.html`. Aplikasi utama tidak disentuh (belum ada mode gelap di sana).
 - 2026-12-12: Menambah `README.md` dan `CLAUDE.md` (dokumen ini) berdasarkan pembacaan kode; memperbarui status di `RancanganJurnalOtomatis.md` (jurnal sudah dibuat, bukan lagi rancangan).
 - 2026-12-12: Menghapus sisa template AI Studio yang tidak dipakai: `package.json`, `vite.config.ts`, `tsconfig.json`, `src/App.tsx`, `src/main.tsx`, `src/index.css`, `.env.example`, `metadata.json`. Build dan uji tetap lulus. Digabung ke `main` (commit 559341d).

@@ -2,7 +2,7 @@
 
 Tujuan: mampu menghasilkan pencatatan akuntansi **double entry** dari data aplikasi titip jual.
 
-Status: sudah diimplementasikan (`src/`, dibangun oleh `build_jurnal.py` menjadi `dist/jurnal.html`), termasuk fitur Tutup bulan yang belum ada di rancangan ini. Dokumen ini dipertahankan sebagai catatan alasan dan keputusan; gambaran terkini ada di `CLAUDE.md`.
+Status: sudah diimplementasikan (`src/`, dibangun oleh `build_jurnal.py` menjadi `dist/jurnal.html`), termasuk fitur Tutup bulan yang belum ada di rancangan ini. Sejak 2026-12-12 jurnal digabung ke aplikasi utama sebagai halaman Jurnal, jadi bagian yang menyebut aplikasi jurnal "terpisah" atau `jurnal.html` sudah usang. Dokumen ini dipertahankan sebagai catatan alasan dan keputusan; gambaran terkini ada di `CLAUDE.md`.
 
 ## 1. Bentuk
 

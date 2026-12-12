@@ -1,6 +1,6 @@
 // Jalankan: node tests/uji_mesin.cjs   (butuh Node, tanpa paket tambahan)
 const fs=require('fs'),path=require('path'),root=path.join(__dirname,'..');
-const mod=['util.js','akun.js','mesin.js','rekap.js','laporan.js','tutup.js'].map(f=>fs.readFileSync(path.join(root,'src/js',f),'utf8')).join('\n');
+const mod=['util.js','akun.js','mesin.js','rekap.js','laporan.js','tutup.js'].map(f=>fs.readFileSync(path.join(root,'js/jurnal',f),'utf8')).join('\n');
 const db=JSON.parse(fs.readFileSync(path.join(__dirname,'database-contoh.json'),'utf8'));
 const mod2='let mode="rekap";'+mod.replace(/\bH\b/g,'G.H');
 const G={H:null};

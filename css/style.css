@@ -457,3 +457,5 @@ tr.nitip { background: #fff3b0 !important; box-shadow: inset 5px 0 0 #f9a825; }
 
 /* Form data produk: latar sedikit lebih gelap */
 .tabel-produk tr.form-row > td { background-color: #dbe9f7; }
+
+@media print { .footer-nav { display: none !important; } }

@@ -8,7 +8,7 @@
     async function bukaHalaman(hal) {
         // Riwayat tampil di dalam halaman Titip: header tetap, daftar mitra diganti riwayat
         const menu = hal === 'halRiwayat' ? 'halPenjualan' : hal;
-        ['halPenjualan', 'halJual', 'halProduksi', 'halPengeluaran', 'halBackup'].forEach(function (id) {
+        ['halPenjualan', 'halJual', 'halProduksi', 'halPengeluaran', 'halBackup', 'halJurnal'].forEach(function (id) {
             document.getElementById(id).hidden = id !== menu;
         });
         document.getElementById('halRiwayat').hidden = hal !== 'halRiwayat';
@@ -19,6 +19,7 @@
         });
         if (hal === 'halProduksi') App.produksi.renderProduksi();
         if (hal === 'halPengeluaran') App.pengeluaran.muat();
+        if (hal === 'halJurnal') Jurnal.buka();
         if (hal === 'halRiwayat') {
             try { await App.riwayat.tampilRiwayat(); }
             catch (err) { console.error(err); u.showNotif('Gagal memuat riwayat'); }
