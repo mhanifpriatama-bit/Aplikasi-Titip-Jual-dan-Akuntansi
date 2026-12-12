@@ -118,7 +118,7 @@ Bila `IndexedDB` gagal dibuka, aplikasi utama jatuh ke penyimpanan memori (`useM
 - **Pengeluaran** (`pengeluaran.js`): kategori A/B/C, format tanggal dinormalkan ke `dd-mm-yy`. Daftar lini diambil dari bahan kategori B yang pernah dicatat.
 - **Backup** (`backup.js`): unduh/pulihkan JSON. Setelah pulihkan, halaman dimuat ulang.
 
-## Mesin jurnal (`src/js/mesin.js`, fungsi `hitung(db, dep)`)
+## Mesin jurnal (`js/jurnal/mesin.js`, fungsi `hitung(db, dep)`)
 
 Jurnal **tidak disimpan**. Setiap dibuka, jurnal dihitung ulang dari data transaksi. Karena itu jurnal selalu cocok dengan transaksi. Mengedit atau menghapus transaksi di aplikasi utama otomatis mengubah jurnal.
 
@@ -169,10 +169,10 @@ Tombol tutup bulan hanya muncul bila data dibaca langsung dari aplikasi (bukan d
 - **Skema data dipakai dua halaman.** Mengubah nama field atau arti data di aplikasi utama (terutama `penjualan`, `kas`, `pengeluaran`, `produk`, `mitra`) bisa merusak mesin jurnal. Ubah keduanya bersamaan, jalankan uji, dan catat di log.
 - Menaikkan `DB_VERSION` di `js/state.js` butuh `onupgradeneeded` baru di `js/db.js`, dan `js/jurnal/ui.js` memeriksa store apa saja yang harus ada.
 - Jurnal memakai `App.state.db`, jadi nama database tidak ditulis di `js/jurnal/ui.js`. Tetapi daftar store yang dibaca/ditulis (`mitra, produk, penjualan, kas, pengeluaran, rekap`) tertulis di `bacaDB` dan `tulisDB`. Samakan bila store berubah.
-- Jurnal **selalu mode terang** (keputusan pemilik). Jangan menambah `prefers-color-scheme:dark`.
+- Jurnal **selalu mode terang** (keputusan pemilik): `:host{color-scheme:light}` di `<style>` template jurnal. Jangan menambah `prefers-color-scheme:dark`.
 - Menu bawah kini punya enam tombol; bila menambah halaman lagi, cek lebarnya di layar sempit. Tombol dan layar dirancang untuk **HP** (sentuh, swipe, tekan lama). Cek juga tampilan sempit.
 - Jangan menambah dependensi atau langkah build berat. Targetnya tetap satu berkas HTML yang jalan offline.
-- Jalankan `node tests/uji_mesin.cjs` setelah menyentuh `src/js/`. Data contoh menghasilkan 29 jurnal dan kas akhir 84.000. Bila angka itu memang harus berubah, perbarui ujinya dan catat alasannya.
+- Jalankan `node tests/uji_mesin.cjs` setelah menyentuh `js/jurnal/`. Data contoh menghasilkan 29 jurnal dan kas akhir 84.000. Bila angka itu memang harus berubah, perbarui ujinya dan catat alasannya.
 - `RancanganJurnalOtomatis.md` adalah catatan rancangan. Bagian "Keputusan yang masih terbuka" di sana belum diputuskan: kas dan bank terpisah, fitur Cocokkan kas, pajak, cara bayar pengeluaran, Kunci periode.
 
 ## Catatan perubahan
