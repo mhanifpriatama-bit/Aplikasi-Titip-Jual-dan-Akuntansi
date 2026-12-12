@@ -435,6 +435,13 @@ tr.nitip { background: #fff3b0 !important; box-shadow: inset 5px 0 0 #f9a825; }
 }
 .kepala-halaman .sort-btn { margin-right: 0; }
 
+/* Warna header mengikuti menu */
+#halPenjualan .kepala-halaman { background: linear-gradient(135deg, #b8860b, #795500); }
+#halJual .kepala-halaman { background: linear-gradient(135deg, #43a047, #2e7d32); }
+#halProduksi .kepala-halaman { background: linear-gradient(135deg, #1e88e5, #0d47a1); }
+#halPengeluaran .kepala-halaman { background: linear-gradient(135deg, #e53935, #b71c1c); }
+#halBackup .kepala-halaman { background: linear-gradient(135deg, #757575, #424242); }
+
 /* Garis pemisah baris: abu-abu, agak tebal */
 #halPenjualan tbody tr:not(.form-row) > td { border-bottom: 2px solid #bdbdbd; }
 
