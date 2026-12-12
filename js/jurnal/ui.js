@@ -24,7 +24,6 @@ function bacaDB(){return new Promise((ok,no)=>{
  tx.onerror=()=>no(tx.error)})}
 function dariDB(){bacaDB().then(r=>{raw=r;dariApp=true;muat()}).catch(e=>{dariApp=false;$('#tutup').classList.add('hide');H=null;render();$('#info').innerHTML='<div class="warn">'+esc(e.message)+' Pilih file backup sebagai gantinya.</div>'})}
 function pasang(){
-$('#db').onclick=dariDB;
 $('#f').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();dariApp=false;$('#tutup').classList.add('hide');e.target.value='';
  r.onload=()=>{try{raw=JSON.parse(r.result);if(raw.aplikasi!=='CatatTitipan')throw Error('Bukan file backup CatatTitipan.');muat()}
   catch(x){raw=null;H=null;render();$('#info').innerHTML='<div class="warn">File tidak bisa dibaca: '+esc(x.message)+'</div>'}};r.readAsText(f)};

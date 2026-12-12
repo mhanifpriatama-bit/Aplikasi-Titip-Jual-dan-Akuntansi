@@ -24,7 +24,7 @@ Satu aplikasi dengan enam halaman di menu bawah: **Titip, Jual, Item, Beli, Back
 
 Aplikasi ini diterbitkan ke GitHub Pages. Buka alamat Pages repo ini di HP, lalu pakai seperti aplikasi biasa (bisa ditambahkan ke layar utama).
 
-- Menu **Jurnal** menghitung jurnal dari data di aplikasi setiap kali dibuka. Tombol "Muat ulang" membaca ulang data.
+- Menu **Jurnal** menghitung jurnal dari data di aplikasi setiap kali dibuka.
 - Jurnal juga bisa membaca **file backup** (.json) lewat tombol "Pilih file backup".
 - Backup rutin dan simpan di luar HP, misalnya Google Drive. Data hanya ada di browser perangkat itu.
 

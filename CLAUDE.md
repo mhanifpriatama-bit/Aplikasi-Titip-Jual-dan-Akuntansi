@@ -53,7 +53,7 @@ js/riwayat.js           riwayat nota, pelunasan utang/deposit, kirim WhatsApp
 js/produksi.js          halaman Produk: produk, bahan (lini), batch, harga
 js/jual.js              halaman Jual: kasir/nota penjualan langsung
 js/pengeluaran.js       halaman Pengeluaran: kategori A/B/C
-js/backup.js            backup/pulihkan JSON, tombol buka jurnal
+js/backup.js            backup/pulihkan JSON
 js/app.js               navigasi antar halaman dan inisialisasi
 js/jurnal/util.js      format Rupiah/tanggal, normalisasi batch
 js/jurnal/akun.js      daftar akun tetap
@@ -75,7 +75,7 @@ Urutan muat skrip (di `index.html`): state, utils, db, titipan, riwayat, produks
 
 ### Halaman Jurnal di dalam aplikasi
 
-- Dibuka dari tombol Jurnal di menu bawah: `js/app.js` memanggil `Jurnal.buka()`. Pertama kali, `ui.js` memasang `<template id="tplJurnal">` ke **Shadow DOM** milik `#halJurnal`. Setiap kali dibuka, data dibaca ulang.
+- Dibuka dari tombol Jurnal di menu bawah: `js/app.js` memanggil `Jurnal.buka()`. Pertama kali, `ui.js` memasang `<template id="tplJurnal">` ke **Shadow DOM** milik `#halJurnal`. Setiap kali dibuka, data dibaca ulang (tidak ada tombol muat ulang; untuk kembali dari tampilan file backup, pindah menu lalu kembali ke Jurnal).
 - **Shadow DOM dipakai karena CSS aplikasi utama bersifat global** (mis. `body *:not(.nama-teks){font-size:5vw !important}`, gaya `table`, `th`, `td`, `td:first-child`), yang akan merusak tabel jurnal. Sebaliknya, CSS jurnal tidak bocor keluar. Jangan memindahkan markup jurnal ke luar shadow tanpa menangani itu.
 - CSS jurnal ada di `<style>` di dalam template di `index.html`, bukan di `css/`. Berkas `css/*.css` tidak berlaku di dalam shadow. Hanya aturan cetak `.footer-nav` yang ada di `css/style.css`.
 - Semua pencarian elemen jurnal lewat `$()` (membaca dari `akar`, yaitu shadow root). Jangan memakai `document.querySelector` untuk elemen jurnal.
@@ -179,6 +179,7 @@ Tombol tutup bulan hanya muncul bila data dibaca langsung dari aplikasi (bukan d
 
 Entri terbaru di paling atas.
 
+- 2026-12-12: Tombol "Muat ulang" di halaman Jurnal dihapus (data sudah dibaca ulang tiap halaman dibuka); `index.html`, `js/jurnal/ui.js`. Juga memperbaiki deskripsi `js/backup.js` di struktur berkas.
 - 2026-12-12: **Jurnal digabung ke aplikasi utama.** `src/` dipindah ke `js/jurnal/` (CSS dan markup masuk `<template id="tplJurnal">` di `index.html`, tampil di Shadow DOM); halaman baru `halJurnal` dengan tombol keenam di menu bawah; tombol "Buka jurnal" di halaman Backup dihapus; `ui.js` memakai `App.state.db` (tanpa buka DB sendiri); `build_jurnal.py`, `src/template.html`, `README.jurnal.md` dihapus; workflow dan `tests/uji_mesin.cjs` disesuaikan. Hasil build kini satu berkas `dist/index.html` (tanpa `jurnal.html`, jadi alamat lama `jurnal.html` akan 404). Diuji di browser (Chromium) dengan data contoh: semua tab laporan terisi, saldo kas 84.000, Tutup bulan berhasil (3 nota, 4 biaya) dan angka tetap. Belum diuji di HP sungguhan.
 - 2026-12-12: Tampilan jurnal dipaksa mode terang: aturan `prefers-color-scheme:dark` dihapus dari `src/css/style.css`, ditambah `color-scheme:light` dan meta `color-scheme` di `src/template.html`. Aplikasi utama tidak disentuh (belum ada mode gelap di sana).
 - 2026-12-12: Menambah `README.md` dan `CLAUDE.md` (dokumen ini) berdasarkan pembacaan kode; memperbarui status di `RancanganJurnalOtomatis.md` (jurnal sudah dibuat, bukan lagi rancangan).
