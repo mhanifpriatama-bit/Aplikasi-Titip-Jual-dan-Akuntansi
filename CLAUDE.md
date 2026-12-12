@@ -55,11 +55,11 @@ js/jual.js              halaman Jual: kasir/nota penjualan langsung
 js/pengeluaran.js       halaman Pengeluaran: kategori A/B/C
 js/backup.js            backup/pulihkan JSON, tombol Tutup bulan
 js/app.js               navigasi antar halaman dan inisialisasi
-js/jurnal/util.js      format Rupiah/tanggal, normalisasi batch
+js/jurnal/util.js      format Rupiah (`R`, dengan Rp) dan angka ringkas (`N`, tanpa Rp), tanggal, normalisasi batch
 js/jurnal/akun.js      daftar akun tetap
 js/jurnal/mesin.js     hitung(): data -> jurnal, tanpa DOM (INTI)
 js/jurnal/rekap.js     ringkasan jurnal per bulan (tampilan)
-js/jurnal/laporan.js   tab laporan (objek V)
+js/jurnal/laporan.js   tab laporan (objek V), dibuat sebagai kartu HTML
 js/jurnal/tutup.js     tutup bulan: meringkas data lama (ringkas(), sidik(); tanpa DOM/DB)
 js/jurnal/ui.js        halaman Jurnal: pasang ke Shadow DOM, bacaDB(), event; ekspor window.Jurnal.buka
 js/jurnal/tutupdb.js   Tutup bulan: arsipTutup(), rencanaTutup(), tulisDB(); ekspor window.Jurnal.tutupBulan
@@ -72,7 +72,7 @@ Di `index.html`, halaman Jurnal terdiri dari `<div id="halJurnal">` (kosong, jad
 
 Urutan muat skrip (di `index.html`): state, utils, db, titipan, riwayat, produksi, jual, pengeluaran, backup, lalu modul jurnal (util, akun, mesin, rekap, laporan, tutup, ui, tutupdb), terakhir app. Modul aplikasi menempel ke objek global `App` (`App.state`, `App.utils`, `App.db`, `App.titipan`, `App.riwayat`, `App.produksi`, `App.jual`, `App.pengeluaran`).
 
-**Modul jurnal berbeda gaya.** Isinya deklarasi tingkat atas (bukan IIFE) dan memakai nama global pendek seperti `R`, `esc`, `fd`, `wib`, `nb`, `H`, `V`, `$`, `render`. Urutan muatnya penting (`ui.js` terakhir di antara modul jurnal), dan `tests/uji_mesin.cjs` menggabungkan berkasnya dengan cara yang sama. Karena itu jangan membungkusnya IIFE per berkas, jangan memakai nama global itu di modul aplikasi, dan jangan memformat ulang gaya padatnya tanpa diminta. Yang sengaja diekspor ke luar: `window.Jurnal.buka()` (halaman Jurnal) dan `window.Jurnal.tutupBulan` (dipakai `js/backup.js`).
+**Modul jurnal berbeda gaya.** Isinya deklarasi tingkat atas (bukan IIFE) dan memakai nama global pendek seperti `R`, `N`, `esc`, `fd`, `wib`, `nb`, `H`, `V`, `$`, `render`. Urutan muatnya penting (`ui.js` terakhir di antara modul jurnal), dan `tests/uji_mesin.cjs` menggabungkan berkasnya dengan cara yang sama. Karena itu jangan membungkusnya IIFE per berkas, jangan memakai nama global itu di modul aplikasi, dan jangan memformat ulang gaya padatnya tanpa diminta. Yang sengaja diekspor ke luar: `window.Jurnal.buka()` (halaman Jurnal) dan `window.Jurnal.tutupBulan` (dipakai `js/backup.js`).
 
 ### Halaman Jurnal di dalam aplikasi
 
@@ -152,7 +152,14 @@ Aturan yang gampang terlewat:
 - Zona waktu: tanggal nota dihitung dalam WIB (UTC+7) lewat `wib()`.
 - `hitung()` mengembalikan `{J, W, maxD, kas, bt, aktif, batas}`: jurnal, peringatan, tanggal terakhir, kas akhir, daftar batch, batch aktif per lini, batas tutup bulan.
 
-Laporan (`laporan.js`, tab): Jurnal, Buku besar, Neraca saldo, Buku kas, Laba rugi per lini, Laba per batch, Neraca. Ada ekspor CSV dan cetak. Tampilan Jurnal bisa Rekap bulanan (`rekap.js`) atau Rinci.
+Laporan (`laporan.js`, tab): Jurnal, Buku besar, Neraca saldo, Buku kas, Laba rugi (per lini), Per batch (laba per batch), Neraca. Ada ekspor CSV dan cetak. Tampilan Jurnal bisa Rekap (bulanan, `rekap.js`) atau Rinci. Di atas tab ada tiga kartu ringkasan: saldo kas, laba sejak awal, jumlah jurnal.
+
+**Tampilan laporan dirancang untuk HP**: tiap laporan dibuat sebagai **kartu**, bukan tabel lebar (tabel lama memotong kolom Kredit dan Laba di layar 390px). Aturannya:
+- Jangan kembali ke `<table>` dengan `min-width`. Semua angka harus terlihat tanpa geser ke samping di lebar 360px.
+- Angka di dalam kartu memakai `N()` (tanpa "Rp"); "Rp" hanya di kartu ringkasan dan total (`R()`).
+- Tab berupa satu baris chip yang bisa digeser dan menempel di atas saat menggulir. Peringatan mesin (`H.W`) tampil sebagai `<details>` "Perlu dicek (n)". "Penyusutan mulai" ada di dalam `<details>` Pengaturan.
+- Helper tampilan di `laporan.js`: `kartu`, `kv`, `baris`, `ringkas1`, `kosong`. Gaya (`.k`, `.kh`, `.gl`, `.kv`, `.br`, `.kpi`, `.chip`, dst.) ada di `<style>` template di `index.html`.
+- `tests/uji_mesin.cjs` mencocokkan teks "Neraca seimbang" dari `V.neraca()`. Jangan ubah kata itu tanpa memperbarui uji.
 
 ## Tutup bulan (di halaman Backup)
 
@@ -182,6 +189,7 @@ Tampilan ada di halaman **Backup** (`index.html` `.tutup-bulan`, logika klik di 
 
 Entri terbaru di paling atas.
 
+- 2026-12-12: **Tampilan jurnal dirombak untuk HP.** Laporan diganti dari tabel lebar (kolom Kredit/Laba terpotong di 390px) menjadi kartu (`js/jurnal/laporan.js`), ditambah helper `N()` di `js/jurnal/util.js`. Ditambah kartu ringkasan (saldo kas, laba sejak awal, jumlah jurnal), tab satu baris yang bisa digeser dan tempel di atas, toolbar satu baris (Tampilan, Ekspor CSV, Cetak), "Penyusutan mulai" dipindah ke Pengaturan, peringatan jadi `<details>`. Tab "Laba rugi per lini" dan "Laba per batch" disingkat "Laba rugi" dan "Per batch". Menggantikan CSS responsif commit 28c9887. `js/jurnal/ui.js` (render), `index.html` (template). Diuji di Chromium pada 360, 390, dan 1000 px: tanpa geser samping, tanpa galat; uji mesin lulus. Belum dilihat di HP sungguhan.
 - 2026-12-12: Menu Jurnal dibuat lebih ramah ponsel: kontrol disusun satu kolom, tab laporan menjadi grid dua kolom dengan target sentuh minimum 44px, tabel tetap dapat digeser horizontal dengan font/padding yang lebih ringkas. Gaya ada di `<template id="tplJurnal">` pada `index.html`; mesin jurnal dan laporan tidak berubah. Sudah diperiksa lewat Chromium dengan viewport 390x844; belum diuji di HP sungguhan.
 - 2026-12-12: **Tutup bulan dihidupkan lagi, di halaman Backup** (bukan di Jurnal). Berkas baru `js/jurnal/tutupdb.js` (arsipTutup, rencanaTutup, tulisDB, ekspor `Jurnal.tutupBulan`), bagian `.tutup-bulan` di `index.html`, gaya di `css/style.css`, pengikat klik di `js/backup.js`. Memakai konfirmasi bawaan aplikasi. Diuji di Chromium dengan jam diset ke Januari 2027: arsip terunduh, 3 nota dan 4 biaya diringkas, 1 rekap tersimpan, kas jurnal tetap 84.000, tidak ada galat. Belum diuji di HP. Perhatian: rincian yang diringkas hanya ada di arsip dan belum ada fitur melihat arsip.
 - 2026-12-12: Form di menu Pengeluaran diubah dari dominan merah menjadi dominan putih; teks dan isian kini gelap di atas permukaan putih, dengan merah dipertahankan sebagai aksen tombol, fokus, dan validasi. `css/pengeluaran.css`.

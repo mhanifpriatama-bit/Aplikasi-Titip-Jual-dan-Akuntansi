@@ -1,5 +1,6 @@
 // util.js: Fungsi bantu: format, tanggal, normalisasi batch.
 const R=n=>(n<0?'-':'')+'Rp'+Math.abs(Math.round(n)).toLocaleString('id-ID'),
+N=n=>(n<0?'-':'')+Math.abs(Math.round(n)).toLocaleString('id-ID'),
 esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),
 num=v=>parseFloat(v)||0,fd=d=>d.split('-').reverse().join('/'),
 wib=w=>new Date(new Date(w).getTime()+7*36e5).toISOString().slice(0,10),

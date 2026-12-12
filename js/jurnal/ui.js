@@ -4,8 +4,11 @@ function render(){
  const t=$('#tabs');t.classList.toggle('hide',!H);
  if(!H){$('#out').innerHTML='';return}
  t.innerHTML=TB.map(([k,n])=>`<button data-t="${k}" class="${k===tab?'on':''}">${n}</button>`).join('');
- $('#info').innerHTML=(H.W.length?`<div class="warn"><b>Perlu dicek:</b><br>${H.W.map(esc).join('<br>')}</div>`:'')+
-  `<p class="s">${JT().length} jurnal sampai ${fd(H.maxD)}. Saldo kas menurut buku ${R(H.kas)}.</p>`;
+ const on=t.querySelector('.on');if(on)t.scrollLeft=on.offsetLeft-(t.clientWidth-on.offsetWidth)/2;
+ const lb=laba();
+ $('#info').innerHTML=(H.W.length?`<details class="warn"><summary>Perlu dicek (${H.W.length})</summary>${H.W.map(esc).join('<br>')}</details>`:'')+
+  `<div class="kpi"><div class="kp"><span>Saldo kas</span><b>${R(H.kas)}</b></div><div class="kp"><span>Laba sejak awal</span><b class="${lb<0?'bad':'ok'}">${R(lb)}</b></div>`+
+  `<div class="kp"><span>Jurnal</span><b>${JT().length}</b><small>s.d. ${fd(H.maxD).replace(/\/20(\d\d)$/,'/$1')}</small></div></div>`;
  $('#out').innerHTML=V[tab]()}
 function $(s){return akar.querySelector(s)}
 function muat(){if(!raw)return;try{H=hitung(raw,$('#dep').value)}catch(e){H=null;$('#info').innerHTML='<div class="warn">Gagal menghitung jurnal: '+esc(e.message)+'</div>'}
