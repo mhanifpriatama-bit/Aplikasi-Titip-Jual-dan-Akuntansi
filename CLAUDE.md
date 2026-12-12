@@ -158,6 +158,7 @@ Tombol tutup bulan hanya muncul bila data dibaca langsung dari aplikasi (bukan d
 - **Skema data dipakai dua halaman.** Mengubah nama field atau arti data di aplikasi utama (terutama `penjualan`, `kas`, `pengeluaran`, `produk`, `mitra`) bisa merusak mesin jurnal. Ubah keduanya bersamaan, jalankan uji, dan catat di log.
 - Menaikkan `DB_VERSION` di `js/state.js` butuh `onupgradeneeded` baru di `js/db.js`, dan `ui.js` jurnal memeriksa store apa saja yang harus ada.
 - `jurnal.html` membuka database `DaftarMitraDB2` dengan nama yang tertulis langsung di `ui.js`. Samakan bila nama berubah.
+- Jurnal **selalu mode terang** (keputusan pemilik). Jangan menambah `prefers-color-scheme:dark`.
 - Tombol dan layar dirancang untuk **HP** (sentuh, swipe, tekan lama). Cek juga tampilan sempit.
 - Jangan menambah dependensi atau langkah build berat. Targetnya tetap satu berkas HTML yang jalan offline.
 - Jalankan `node tests/uji_mesin.cjs` setelah menyentuh `src/js/`. Data contoh menghasilkan 29 jurnal dan kas akhir 84.000. Bila angka itu memang harus berubah, perbarui ujinya dan catat alasannya.
@@ -167,6 +168,7 @@ Tombol tutup bulan hanya muncul bila data dibaca langsung dari aplikasi (bukan d
 
 Entri terbaru di paling atas.
 
+- 2026-12-12: Tampilan jurnal dipaksa mode terang: aturan `prefers-color-scheme:dark` dihapus dari `src/css/style.css`, ditambah `color-scheme:light` dan meta `color-scheme` di `src/template.html`. Aplikasi utama tidak disentuh (belum ada mode gelap di sana).
 - 2026-12-12: Menambah `README.md` dan `CLAUDE.md` (dokumen ini) berdasarkan pembacaan kode; memperbarui status di `RancanganJurnalOtomatis.md` (jurnal sudah dibuat, bukan lagi rancangan).
 - 2026-12-12: Menghapus sisa template AI Studio yang tidak dipakai: `package.json`, `vite.config.ts`, `tsconfig.json`, `src/App.tsx`, `src/main.tsx`, `src/index.css`, `.env.example`, `metadata.json`. Build dan uji tetap lulus. Digabung ke `main` (commit 559341d).
 - Sebelum 2026-12-12 (dari riwayat git, tanpa rincian): aplikasi utama, jurnal otomatis, dan fitur tutup bulan (PR #2) sudah ada.
