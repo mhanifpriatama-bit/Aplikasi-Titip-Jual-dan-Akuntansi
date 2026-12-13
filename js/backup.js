@@ -53,39 +53,30 @@
         } catch (err) { console.error(err); u.showNotif('Gagal memulihkan, file tidak valid'); }
     });
     /* ---------- Tutup bulan (logika di js/jurnal/tutupdb.js) ---------- */
+    // Satu tombol: periksa -> unduh arsip -> konfirmasi -> ringkas. Data baru berubah setelah jawaban Ya.
     const bulanTutup = document.getElementById('bulanTutup');
-    const btnArsip = document.getElementById('btnArsip');
-    const btnRingkas = document.getElementById('btnRingkas');
-    let arsip = null;
-    function siapRingkas(a) { arsip = a; btnRingkas.disabled = !a; }
+    const btnTutup = document.getElementById('btnTutup');
     // Jurnal.* baru tersedia setelah semua skrip dimuat
     window.addEventListener('load', function () {
-        const akhir = Jurnal.tutupBulan.bulanAkhir();
-        bulanTutup.max = bulanTutup.value = akhir;
+        bulanTutup.max = bulanTutup.value = Jurnal.tutupBulan.bulanAkhir();
     });
-    bulanTutup.addEventListener('change', function () { siapRingkas(null); });
-    btnArsip.addEventListener('click', async function () {
+    btnTutup.addEventListener('click', async function () {
+        btnTutup.disabled = true;
         try {
             const a = await Jurnal.tutupBulan.arsip(bulanTutup.value);
+            const p = await Jurnal.tutupBulan.rencana(a);   // menolak lebih dulu bila tidak ada yang bisa diringkas
             const link = document.createElement('a');
             link.href = URL.createObjectURL(new Blob([a.teks], { type: 'application/json' }));
             link.download = a.nama;
             link.click();
             setTimeout(function () { URL.revokeObjectURL(link.href); }, 10000);
-            siapRingkas(a);
-            u.showNotif('Arsip diunduh. Simpan, lalu tekan Ringkas data.');
-        } catch (err) { siapRingkas(null); alert(err.message); }
-    });
-    btnRingkas.addEventListener('click', async function () {
-        if (!arsip) return;
-        try {
-            const p = await Jurnal.tutupBulan.rencana(arsip);
-            const ya = await u.konfirmasi('Pastikan ' + p.nama + ' sudah tersimpan. ' + p.nota + ' nota dan ' + p.biaya +
-                ' biaya sampai ' + p.sampai + ' akan diganti rekap dan tidak bisa diedit lagi. Lanjutkan?');
-            if (!ya) return;
+            const ya = await u.konfirmasi('Arsip ' + a.nama + ' sudah diunduh. Pastikan file itu tersimpan. ' +
+                'Ringkas ' + p.nota + ' nota dan ' + p.biaya + ' biaya sampai ' + p.sampai +
+                '? Rinciannya tidak bisa dilihat lagi di aplikasi.');
+            if (!ya) { u.showNotif('Dibatalkan. Data tidak diubah.'); return; }
             await p.tulis();
-            siapRingkas(null);
             u.showNotif('Tutup bulan selesai.');
-        } catch (err) { siapRingkas(null); alert(err.message); }
+        } catch (err) { alert(err.message); }
+        finally { btnTutup.disabled = false; }
     });
 })();
