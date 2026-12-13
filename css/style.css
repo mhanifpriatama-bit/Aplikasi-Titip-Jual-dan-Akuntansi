@@ -300,7 +300,7 @@ tr.form-row.form-nitip > td { background-color: #EFE0D0; }
 tr.form-row.form-ambil > td { background-color: #DCF5DC; }
 #halPenjualan td:not([colspan]):first-child { width: 50%; }
 #halPenjualan td:not([colspan]):last-child  { width: 50%; }
-tr.form-row.form-mitra > td { background-color: #FCE4EC; }
+tr.form-row.form-mitra > td { background-color: #F3C6D3; }
 .input-mitra { min-width: 0; width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; }
 .baris-baru { cursor: pointer; }
 .sort-btn svg, .footer-nav svg { vertical-align: middle; }
@@ -484,7 +484,7 @@ tr.nitip { background: #fff3b0 !important; box-shadow: inset 5px 0 0 #f9a825; }
 .input-mitra[readonly] { background: #eee; }
 
 /* Form data produk: latar sedikit lebih gelap */
-.tabel-produk tr.form-row > td { background-color: #dbe9f7; }
+.tabel-produk tr.form-row > td { background-color: #c5dbef; }
 #halProduksi .tabel-produk th { background: var(--tema-muda); color: var(--tema-tua); border-color: var(--tema-garis); }
 #halProduksi .btn-simpan { background: linear-gradient(135deg, var(--tema), var(--tema-tua)); }
 #halProduksi .input-mitra:focus { border-color: var(--tema); box-shadow: 0 0 0 3px rgba(30,136,229,.2); }

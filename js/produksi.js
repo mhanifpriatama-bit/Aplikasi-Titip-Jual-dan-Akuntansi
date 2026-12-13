@@ -67,10 +67,11 @@
         st.dataProduk.concat(null).forEach(function (p) {
             const tr = document.createElement('tr');
             const baru = p && batchBaru(p, peta);
+            if (!p) tr.className = 'baris-baru';
             tr.innerHTML = p
                 ? '<td>' + u.escapeHtml(p.nama) + '</td><td>' + u.escapeHtml(p.bahan || '—') + '</td><td>' +
                     u.escapeHtml(formatBatch(p.batch)) + (baru ? '<span class="tanda-baru" role="button" aria-label="Ada batch baru">!</span>' : '') + '</td>'
-                : '<td>&nbsp;</td><td></td><td></td>';
+                : '<td>+</td><td></td><td></td>';
             tr.addEventListener('click', function () { bukaFormProduk(tr, p); });
             if (baru) tr.querySelector('.tanda-baru').addEventListener('click', function (e) {
                 e.stopPropagation();
@@ -149,7 +150,21 @@
             '<div class="form-actions"><button class="btn-batal">Batal</button>' +
             '<button class="btn-simpan">Simpan</button></div></div></div></td>';
         tr.after(f);
-        requestAnimationFrame(function () { f.classList.add('open'); });
+        requestAnimationFrame(function () {
+            f.classList.add('open');
+            if (!p) {
+                const wrapper = f.querySelector('.form-wrapper');
+                wrapper.addEventListener('transitionend', function aturGulir(e) {
+                    if (e.propertyName !== 'max-height') return;
+                    wrapper.removeEventListener('transitionend', aturGulir);
+                    const header = document.querySelector('#halProduksi .kepala-halaman');
+                    const top = window.scrollY + f.getBoundingClientRect().top - header.offsetHeight - 8;
+                    window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+                });
+                const isi = f.querySelector('.isi-produk');
+                if (isi) isi.focus({ preventScroll: true });
+            }
+        });
 
         const selBahan = f.querySelector('.isi-bahan');
         const selBatch = f.querySelector('.isi-batch');
