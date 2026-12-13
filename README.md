@@ -26,6 +26,7 @@ Aplikasi ini diterbitkan ke GitHub Pages. Buka alamat Pages repo ini di HP, lalu
 
 - Menu **Jurnal** menghitung jurnal dari data di aplikasi setiap kali dibuka.
 - Backup rutin dan simpan di luar HP, misalnya Google Drive. Data hanya ada di browser perangkat itu.
+- Aplikasi mendukung PWA: buka dari HTTPS, lalu gunakan opsi "Tambahkan ke layar utama" atau "Instal aplikasi" pada browser.
 
 ## Pengembangan
 

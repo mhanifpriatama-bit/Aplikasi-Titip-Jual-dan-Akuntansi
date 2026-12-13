@@ -11,7 +11,7 @@
 #halPengeluaran td.d{color:var(--mute);white-space:nowrap}
 #halPengeluaran tr:not(.menu):active td{background:var(--tint)}
 #halPengeluaran tr.open td{background:var(--tint)}
-#halPengeluaran #pgForm{background:#fff;color:var(--fg);border-bottom:1px solid var(--line)}
+#halPengeluaran #pgForm{background:var(--tint);color:var(--fg);border-bottom:1px solid var(--tema-garis)}
 #halPengeluaran .cd{display:inline-block;width:1.35em;margin-right:.4em;border-radius:.3em;text-align:center;font-size:.8em!important;font-weight:700;line-height:1.4;color:#fff;vertical-align:.1em}
 #halPengeluaran .cC{background:#8d6e63} #halPengeluaran .cB{background:#5b8a72} #halPengeluaran .cA{background:#5b78a3}
 #halPengeluaran tr.menu td{padding:0;background:#fff;color:var(--fg);border-bottom:1px solid var(--line)}

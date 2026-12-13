@@ -46,6 +46,14 @@
        INIT
        ========================================================= */
     (async function init() {
+        if ('serviceWorker' in navigator) {
+            try {
+                await navigator.serviceWorker.register('./sw.js');
+            } catch (err) {
+                console.warn('Pendaftaran service worker gagal:', err);
+            }
+        }
+
         try {
             await dbApi.bukaDB();
         } catch (err) {

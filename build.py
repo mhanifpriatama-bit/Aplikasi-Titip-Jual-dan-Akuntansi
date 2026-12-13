@@ -73,6 +73,9 @@ def main() -> None:
     (DIST / "index.html").write_text(html, encoding="utf-8")
     (DIST / ".nojekyll").touch()
 
+    for asset in ("manifest.webmanifest", "sw.js", "icon.svg"):
+        shutil.copy2(ROOT / asset, DIST / asset)
+
     size = (DIST / "index.html").stat().st_size
     print(f"Built dist/index.html: {size:,} B (single file)")
 
