@@ -45,26 +45,20 @@
         closeAllForms();
         const tr = tbody.querySelector('.baris-baru');
         if (!tr) return;
-        bukaFormMitra(tr);
-        const form = tr.nextElementSibling;
-        if (form) {
-            form.scrollIntoView({ block: 'center', behavior: 'smooth' });
-            const isi = form.querySelector('.isi-nama');
-            if (isi) isi.focus({ preventScroll: true });
-        }
+        bukaFormMitra(tr, null, true);
     }
 
     /* ===== Baris kosong: input mitra baru ===== */
     function tambahBarisBaru() {
         const tr = document.createElement('tr');
         tr.className = 'baris-baru';
-        tr.innerHTML = '<td>&nbsp;</td><td></td>';
-        tr.addEventListener('click', function () { bukaFormMitra(tr); });
+        tr.innerHTML = '<td>+</td><td></td>';
+        tr.addEventListener('click', function () { bukaFormMitra(tr, null, true); });
         tbody.appendChild(tr);
     }
 
     // Dipakai untuk tambah (mitra kosong) dan ubah data mitra
-    function bukaFormMitra(tr, mitra) {
+    function bukaFormMitra(tr, mitra, gulirKeForm) {
         const berikut = tr.nextElementSibling;
         const sudahTerbuka = berikut && berikut.classList.contains('form-mitra');
         closeAllForms();
@@ -88,7 +82,21 @@
             '<button class="btn-simpan">Simpan</button>' +
             '</div></div></div></td>';
         tr.after(formRow);
-        requestAnimationFrame(function () { formRow.classList.add('open'); });
+        requestAnimationFrame(function () {
+            formRow.classList.add('open');
+            if (gulirKeForm) {
+                const wrapper = formRow.querySelector('.form-wrapper');
+                wrapper.addEventListener('transitionend', function aturGulir(e) {
+                    if (e.propertyName !== 'max-height') return;
+                    wrapper.removeEventListener('transitionend', aturGulir);
+                    const header = document.querySelector('#halPenjualan .kepala-halaman');
+                    const top = window.scrollY + formRow.getBoundingClientRect().top - header.offsetHeight - 8;
+                    window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+                });
+                const isi = formRow.querySelector('.isi-nama');
+                if (isi) isi.focus({ preventScroll: true });
+            }
+        });
 
         formRow.querySelector('.btn-batal').addEventListener('click', function () { tutupForm(tr); });
 
