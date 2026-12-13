@@ -128,6 +128,11 @@
         A: function (v) { return 'A ' + v.alat; }
     };
     var LABEL = [['C', 'Biaya'], ['B', 'Bahan'], ['A', 'Alat']];
+    var INFO = {
+        C: ['Biaya', 'Gas, kemasan, upah, ongkir, dan biaya habis pakai lain. Masuk beban; pilih Lini bila khusus satu lini.', 'Nominal biaya'],
+        B: ['Bahan', 'Bahan baku untuk produksi. Masuk persediaan dan menjadi HPP saat batch ditutup.', 'Nominal pembelian bahan'],
+        A: ['Alat', 'Alat atau mesin yang dipakai lama. Dicatat sebagai peralatan lalu disusutkan tiap bulan.', 'Nominal harga alat']
+    };
 
     function buatSelectLini(label, nilai, parent) {
         var w = document.createElement('div'); w.className = 'fd';
@@ -164,7 +169,9 @@
         LABEL.forEach(function (p) {
             var b = btn(p[1], function () { setKat(p[0], true); }, 'k' + p[0]); catBtns[p[0]] = b; cats.appendChild(b);
         });
-        box.appendChild(cats);
+        var cl = document.createElement('div'); cl.className = 'sec'; cl.textContent = 'Jenis pengeluaran';
+        box.appendChild(cl); box.appendChild(cats);
+        var info = document.createElement('div'); info.className = 'info'; box.appendChild(info);
 
         var dl = document.createElement('datalist'); dl.id = 'dl-biaya';
         Object.keys(biayaMap).sort().forEach(function (k) { var o = document.createElement('option'); o.value = biayaMap[k]; dl.appendChild(o); });
@@ -198,6 +205,7 @@
             box.appendChild(g); groups[k] = g;
         });
 
+        var nl = document.createElement('div'); nl.className = 'sec'; nl.textContent = 'Nominal'; box.appendChild(nl);
         var nomRow = document.createElement('div'); nomRow.className = 'rw';
         var liniC = buatSelectLini('Lini', f.lini, nomRow);
         liniC.dataset.key = 'lini'; liniC.dataset.opt = '1';
@@ -206,7 +214,7 @@
         fields.C.push(liniC);
 
         var c = inp('Nominal', it ? rupiah(it.jumlah) : '', 'numeric', nomRow, 'done');
-        c.parentNode.style.flex = '1.3 1 0';
+        c.parentNode.style.flex = '1.3 1 0'; c.parentNode.querySelector('.lb').hidden = true;
         (function () {
             var w = c.parentNode, ib = document.createElement('div'), rp = document.createElement('span');
             ib.className = 'ib'; rp.className = 'rp'; rp.textContent = 'Rp'; w.className = 'fd nom';
@@ -217,6 +225,8 @@
 
         function setKat(k, focus) {
             kat = k; cats.classList.remove('bad');
+            info.className = 'info k' + k; info.textContent = INFO[k][1];
+            nl.textContent = INFO[k][2]; c.disabled = false; c.placeholder = '0';
             Object.keys(catBtns).forEach(function (x) { catBtns[x].classList.toggle('on', x === k); groups[x].hidden = (x !== k); });
             liniC.parentNode.hidden = (k !== 'C');
             nomRow.className = k === 'C' ? 'rw' : '';
@@ -224,6 +234,10 @@
         }
         nomRow.className = kat === 'C' ? 'rw' : '';
         if (kat) setKat(kat, false);
+        else {
+            info.className = 'info pilih'; info.textContent = 'Pilih dulu jenisnya: Biaya, Bahan, atau Alat.';
+            c.disabled = true; c.placeholder = 'Pilih jenis dulu';
+        }
 
         function simpan() {
             var t = normDate(a.value), j = parseInt(c.value.replace(/\D/g, ''), 10), ok = true, v = {};

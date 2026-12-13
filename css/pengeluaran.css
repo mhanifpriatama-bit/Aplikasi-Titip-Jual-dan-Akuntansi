@@ -49,3 +49,8 @@
 #halPengeluaran .mb.cats button.on.kB::before{background:#5b8a72}
 #halPengeluaran .mb.cats button.on.kA::before{background:#5b78a3}
 #halPengeluaran .mb.cats.bad{box-shadow:0 0 0 2px #ffb4a9}
+#halPengeluaran .sec{margin:0 0 1.6vw 1vw;font-size:.72em!important;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--brown-d)}
+#halPengeluaran .info{margin:-1vw 0 3.4vw;padding:2.6vw 3vw;border-radius:2.4vw;border-left:1.2vw solid var(--dot,#bbb);background:var(--tint);font-size:.8em!important;line-height:1.35;color:#5a4440}
+#halPengeluaran .info.pilih{--dot:var(--brown);font-weight:600;color:var(--brown-d)}
+#halPengeluaran .fm input:disabled{background:#f3f3f3;color:var(--mute);border-style:dashed}
+#halPengeluaran .info.kC{--dot:#8d6e63} #halPengeluaran .info.kB{--dot:#5b8a72} #halPengeluaran .info.kA{--dot:#5b78a3}
