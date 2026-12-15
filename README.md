@@ -12,7 +12,8 @@ Satu aplikasi dengan enam halaman di menu bawah: **Titip, Jual, Item, Beli, Back
 - **Produk**: produk, bahan (lini produksi), batch, dan harga per batch.
 - **Pengeluaran**: biaya (C), bahan (B), dan alat (A).
 - **Riwayat**: daftar nota, pelunasan utang, pengembalian deposit.
-- **Backup**: unduh dan pulihkan data dalam format JSON. Ada juga **Tutup bulan**: meringkas rincian nota dan biaya yang lama supaya data lebih kecil, tanpa mengubah angka jurnal (arsip diunduh dulu).
+- **Backup**: unduh dan pulihkan data dalam format JSON. Ada juga **Tutup bulan**: meringkas rincian nota dan biaya yang lama supaya data lebih kecil, tanpa mengubah angka jurnal (arsip diunduh dulu), serta opsi **Kosongkan data** untuk menghapus seluruh data aplikasi.
+- Pada menu **Jual**, ketuk nama usaha di nota untuk mengubahnya; nama tersimpan di perangkat dan ikut digunakan pada nota riwayat serta pesan WhatsApp.
 
 **Jurnal otomatis (menu Jurnal)**
 - Jurnal, buku besar, neraca saldo, buku kas, laba rugi per lini, laba per batch, dan neraca.

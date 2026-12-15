@@ -37,7 +37,7 @@
         function isiNota(n) {
             const i = n.info;
             const jam = new Date(i.waktu).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-            let h = '<div class="nota"><div class="kepala-nota">Wirahasta Hasil Bumi</div>' +
+            let h = '<div class="nota"><div class="kepala-nota">' + u.escapeHtml(App.namaUsaha.ambil()) + '</div>' +
                 baris('No', n.nomor) + baris('Tgl', u.tanggalDMY(i.waktu) + ' ' + jam) +
                 baris(i.sumber === 'jual' ? 'Pembeli' : 'Mitra', i.namaMitra) + '<hr>';
             n.jual.forEach(function (r) {

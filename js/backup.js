@@ -52,6 +52,34 @@
             setTimeout(function () { location.reload(); }, 900);
         } catch (err) { console.error(err); u.showNotif('Gagal memulihkan, file tidak valid'); }
     });
+
+    document.getElementById('btnKosongkanData').addEventListener('click', async function (e) {
+        const tombol = e.currentTarget;
+        if (st.useMemoryFallback) { u.showNotif('Penyimpanan tidak tersedia'); return; }
+        const setuju = await u.konfirmasi('Semua data aplikasi dan nama usaha akan dihapus permanen. Buat backup terlebih dahulu jika masih diperlukan. Lanjutkan?');
+        if (!setuju) return;
+        tombol.disabled = true;
+        const namaLama = App.namaUsaha.ambil();
+        try {
+            App.namaUsaha.reset();
+            await new Promise(function (resolve, reject) {
+                const tx = st.db.transaction(SEMUA_STORE, 'readwrite');
+                tx.oncomplete = resolve;
+                tx.onabort = function () { reject(tx.error || new Error('Transaksi dibatalkan')); };
+                try {
+                    SEMUA_STORE.forEach(function (n) { tx.objectStore(n).clear(); });
+                } catch (err) { tx.abort(); reject(err); }
+            });
+            u.showNotif('Semua data berhasil dikosongkan.');
+            setTimeout(function () { location.reload(); }, 900);
+        } catch (err) {
+            try { App.namaUsaha.simpan(namaLama); }
+            catch (errPulih) { console.error('Nama usaha gagal dipulihkan:', errPulih); }
+            console.error(err);
+            u.showNotif('Gagal mengosongkan data');
+        } finally { tombol.disabled = false; }
+    });
+
     /* ---------- Tutup bulan (logika di js/jurnal/tutupdb.js) ---------- */
     // Satu tombol: periksa -> unduh arsip -> konfirmasi -> ringkas. Data baru berubah setelah jawaban Ya.
     const bulanTutup = document.getElementById('bulanTutup');

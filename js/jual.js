@@ -43,7 +43,7 @@
         el.classList.remove('lihat-riwayat');
         el.innerHTML = '<div class="kepala-halaman"><span>Nota Penjualan</span>' +
             '<div class="aksi-kepala"><button class="sort-btn btn-riwayat-jual" title="Riwayat" aria-label="Riwayat">' + ICON_RIWAYAT + '</button></div></div>' +
-            '<div class="lipat lipat-nota"><div><div class="nota nota-jual"><div class="kepala-nota">Wirahasta Hasil Bumi</div>' +
+            '<div class="lipat lipat-nota"><div><div class="nota nota-jual"><button type="button" class="kepala-nota btn-nama-usaha" title="Ketuk untuk mengubah nama usaha" aria-label="Ubah nama usaha"></button>' +
             (teksWA ? '<a class="kirim-wa" target="_blank" rel="noopener" href="https://wa.me/' + nomorWA +
                 '?text=' + encodeURIComponent(teksWA) + '">Kirim WA nota tadi</a>' : '') +
             '<div class="baris-data"><span>No</span><span class="no-nota">' + nomor + '</span></div>' +
@@ -65,6 +65,20 @@
 
         const q = function (k) { return el.querySelector(k); };
         q('.btn-riwayat-jual').addEventListener('click', function () { lihatRiwayat(!el.classList.contains('lihat-riwayat')); });
+        const namaUsaha = q('.btn-nama-usaha');
+        namaUsaha.textContent = App.namaUsaha.ambil();
+        namaUsaha.addEventListener('click', function () {
+            const nama = prompt('Nama usaha:', App.namaUsaha.ambil());
+            if (nama === null) return;
+            try {
+                if (!App.namaUsaha.simpan(nama)) { u.showNotif('Nama usaha tidak boleh kosong'); return; }
+                namaUsaha.textContent = App.namaUsaha.ambil();
+                u.showNotif('Nama usaha disimpan');
+            } catch (err) {
+                console.error(err);
+                u.showNotif('Gagal menyimpan nama usaha');
+            }
+        });
         const daftar = q('.tabel-jual');
         let bayarManual = false;
 
@@ -195,7 +209,7 @@
             if (mitra) Object.assign(u.getMitraById(mitra.id), mitra);
             App.titipan.renderTable();
             const nomor = ((mitra && mitra.NomorWA) || '').replace(/\D/g, '').replace(/^0/, '62');
-            const teks = ['*Wirahasta Hasil Bumi*', 'No: ' + q('.no-nota').textContent, 'Tgl: ' + u.tanggalDMY(info.waktu),
+            const teks = ['*' + App.namaUsaha.ambil() + '*', 'No: ' + q('.no-nota').textContent, 'Tgl: ' + u.tanggalDMY(info.waktu),
                 'Pembeli: ' + info.namaMitra, '--------------------']
                 .concat(items.map(function (x) { return x.produk + '\n' + x.laku + ' × ' + u.format(x.hargaTitip) + ' = ' + u.format(x.subtotal); }),
                     ['--------------------', 'Total: ' + u.format(h.total)],
