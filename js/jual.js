@@ -35,6 +35,16 @@
         try { nomor = await nomorNota(); } catch (err) { console.error(err); }
         if (!baru && el.firstChild) {
             el.querySelector('.no-nota').textContent = nomor;
+            // produk dan pembeli yang baru dibuat sejak nota dibuka ikut masuk pilihan
+            el.querySelectorAll('select.produk').forEach(function (sel) {
+                const dipilih = sel.value;
+                sel.innerHTML = '<option value=""></option>' + st.DAFTAR_PRODUK.map(function (n) {
+                    return '<option value="' + u.escapeHtml(n) + '">' + u.escapeHtml(n) + '</option>'; }).join('');
+                sel.value = dipilih;
+            });
+            const dlPembeli = el.querySelector('#daftarPembeli');
+            if (dlPembeli) dlPembeli.innerHTML = st.dataMitra.concat(st.dataPelanggan).map(function (m) {
+                return '<option value="' + u.escapeHtml(m.NamaMitra) + '">'; }).join('');
             el.segarkan();
             await App.riwayat.tampilRiwayat(el.querySelector('.riwayat-jual'), 'jual');
             return;
