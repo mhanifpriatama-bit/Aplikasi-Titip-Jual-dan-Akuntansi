@@ -10,7 +10,7 @@ Satu aplikasi dengan enam halaman di menu bawah: **Titip, Jual, Item, Beli, Back
 - **Titip**: daftar mitra, catat barang yang dititip, lalu ambil titipan (hitung retur, tagihan, utang, dan deposit).
 - **Jual**: nota kasir untuk pelanggan atau umum, harga reseller, bayar utang lama, simpan kelebihan sebagai deposit, kirim nota lewat WhatsApp.
 - **Produk**: produk, bahan (lini produksi), batch, dan harga per batch.
-- **Pengeluaran**: biaya (C), bahan (B), dan alat (A).
+- **Pengeluaran**: biaya (C), bahan (B), alat (A), dan prive (P).
 - **Riwayat**: daftar nota, pelunasan utang, pengembalian deposit.
 - **Backup**: unduh dan pulihkan data dalam format JSON. Ada juga **Tutup bulan**: meringkas rincian nota dan biaya yang lama supaya data lebih kecil, tanpa mengubah angka jurnal (arsip diunduh dulu), serta opsi **Kosongkan data** untuk menghapus seluruh data aplikasi.
 - Pada menu **Jual**, ketuk nama usaha di nota untuk mengubahnya; nama tersimpan di perangkat dan ikut digunakan pada nota riwayat serta pesan WhatsApp.

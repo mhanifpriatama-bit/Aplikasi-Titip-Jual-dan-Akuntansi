@@ -34,10 +34,6 @@
     document.getElementById('btnRiwayat').addEventListener('click', function () {
         bukaHalaman(halRiwayat.hidden ? 'halRiwayat' : 'halPenjualan');
     });
-    document.getElementById('btnTambahMitra').addEventListener('click', async function () {
-        if (!halRiwayat.hidden) await bukaHalaman('halPenjualan');
-        titipan.tambahMitra();
-    });
 
     // Di layar riwayat, swipe kembali ke Daftar Mitra
     u.swipeHorizontal(halRiwayat, function () { return !halRiwayat.hidden; }, function () { bukaHalaman('halPenjualan'); });

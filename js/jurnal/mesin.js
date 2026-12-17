@@ -32,6 +32,7 @@ function hitung(db,dep){
   else if(e.kat==='C'){const l=f.lini&&f.lini.toLowerCase()!=='umum'?cl(f.lini):'';L.push(ln(l?'Beban Lini':'Beban Umum',j,0,l))}
   else if(e.kat==='A'){const l=f.lini&&f.lini.toLowerCase()!=='umum'?cl(f.lini):'';L.push(ln('Peralatan',j,0,l));
    As.push({d,j,l,ket:f.alat||e.ket,masa:num(f.masa)})}
+  else if(e.kat==='P')L.push(ln('Prive',j,0));
   else W.push('Kategori pengeluaran tidak dikenal: '+e.ket);
   L.push(ln('Kas',0,j));ev.push({t:e.kat,id:e.id,d,o:1,s:e.id||0,ket:e.ket,L})});
  Rk.forEach(r=>{(r.jurnal||[]).forEach(j=>ev.push({t:j.t,tetap:true,d:j.d,o:j.t==='modal'?-1:0,s:0,ket:j.ket,L:j.L.map(x=>({...x}))}));

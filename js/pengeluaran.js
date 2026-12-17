@@ -47,7 +47,7 @@
     function formatTgl(v) { return normDate(String(v || '')) || v || ''; }
     function cells(tr, it) {
         tr.textContent = ''; tr._it = it;
-        var k = ket(it), m = /^([CBA]) (.*)$/.exec(k);
+        var k = ket(it), m = /^([CBAP]) (.*)$/.exec(k);
         [formatTgl(it.tgl), k, rupiah(it.jumlah)].forEach(function (v, i) {
             var td = document.createElement('td');
             if (i === 0) td.className = 'd'; if (i === 2) td.className = 'j';
@@ -120,18 +120,21 @@
         C: [[['biaya', 'Biaya', 'text', 3], ['qty', 'Qty', 'decimal', 1.2, 1], ['satuan', 'Satuan', 'text', 1.5, 1]]],
         B: [[['produk', 'Lini', 'text', 3], ['batch', 'Batch (dd-mm-yy)', 'text', 2]],
             [['qty', 'Qty (opsional)', 'decimal', 1, 1], ['satuan', 'Satuan (opsional)', 'text', 1, 1]]],
-        A: [[['alat', 'Alat', 'text']], [['lini', 'Lini', 'select', 1.2, 1], ['masa', 'Masa pakai (bulan)', 'numeric', 1]]]
+        A: [[['alat', 'Alat', 'text']], [['lini', 'Lini', 'select', 1.2, 1], ['masa', 'Masa pakai (bulan)', 'numeric', 1]]],
+        P: [[['untuk', 'Keperluan', 'text']]]
     };
     var KET = {
         C: function (v) { return 'C ' + v.biaya; },
         B: function (v) { return 'B ' + v.produk + ' ' + v.batch; },
-        A: function (v) { return 'A ' + v.alat; }
+        A: function (v) { return 'A ' + v.alat; },
+        P: function (v) { return 'P ' + v.untuk; }
     };
-    var LABEL = [['C', 'Biaya'], ['B', 'Bahan'], ['A', 'Alat']];
+    var LABEL = [['C', 'Biaya'], ['B', 'Bahan'], ['A', 'Alat'], ['P', 'Prive']];
     var INFO = {
         C: ['Biaya', 'Gas, kemasan, upah, ongkir, dan biaya habis pakai lain. Masuk beban; pilih Lini bila khusus satu lini.', 'Nominal biaya'],
         B: ['Bahan', 'Bahan baku untuk produksi. Masuk persediaan dan menjadi HPP saat batch ditutup.', 'Nominal pembelian bahan'],
-        A: ['Alat', 'Alat atau mesin yang dipakai lama. Dicatat sebagai peralatan lalu disusutkan tiap bulan.', 'Nominal harga alat']
+        A: ['Alat', 'Alat atau mesin yang dipakai lama. Dicatat sebagai peralatan lalu disusutkan tiap bulan.', 'Nominal harga alat'],
+        P: ['Prive', 'Uang usaha yang diambil pemilik untuk keperluan pribadi. Mengurangi modal, bukan beban usaha.', 'Nominal prive']
     };
 
     function buatSelectLini(label, nilai, parent) {

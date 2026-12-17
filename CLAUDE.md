@@ -20,7 +20,7 @@ Aplikasi pencatatan usaha **titip jual** (consignment) milik "Wirahasta Hasil Bu
 | Titip | `halPenjualan` (+ `halRiwayat`) | `js/titipan.js`, `js/riwayat.js` | Mitra, titipan, ambil titipan, riwayat nota |
 | Jual | `halJual` | `js/jual.js` | Nota penjualan langsung |
 | Item | `halProduksi` | `js/produksi.js` | Produk, bahan (lini), batch, harga |
-| Beli | `halPengeluaran` | `js/pengeluaran.js` | Pengeluaran A/B/C |
+| Beli | `halPengeluaran` | `js/pengeluaran.js` | Pengeluaran A/B/C/P |
 | Backup | `halBackup` | `js/backup.js` | Backup/pulihkan JSON, Tutup bulan |
 | Jurnal | `halJurnal` | `js/jurnal/` | Jurnal double entry dan laporan, dihitung dari data aplikasi |
 
@@ -100,10 +100,11 @@ Semua store dibuat di `js/db.js`. Kunci `id` otomatis kecuali disebut lain.
 - **`produk`** (kunci `nama`): `kode`, `nama`, `bahan` (= lini), `batch` (batch berjalan), `hargaKulak`, `hargaTitip`, `hargaJual`, `satuan`, `daftarBatch` `[{batch, hargaKulak, hargaTitip, hargaJual, satuan}]` (riwayat batch beserta harganya).
 - **`penjualan`**: satu baris per produk per nota. `noTransaksi`, `waktu` (ISO), `mitraId`, `namaMitra`, `saldoSebelum`, `saldoSesudah`, `produk`, `batch`, `laku`, `hargaTitip` (di sini artinya harga satuan yang dipakai, termasuk untuk Jual), `subtotal`, `sumber` (`'jual'` bila dari halaman Jual; kosong bila dari ambil titipan).
 - **`kas`**: uang masuk/keluar per nota. Field nota yang sama ditambah `jenis` (`'masuk'`/`'keluar'`) dan `jumlah`.
-- **`pengeluaran`**: `tgl` (`dd-mm-yy`), `kat` (`A` alat, `B` bahan, `C` biaya), `ket` (mis. `"B Singkong 26-11-26"`), `jumlah`, dan `f` (rincian per kategori):
+- **`pengeluaran`**: `tgl` (`dd-mm-yy`), `kat` (`A` alat, `B` bahan, `C` biaya, `P` prive), `ket` (mis. `"B Singkong 26-11-26"`), `jumlah`, dan `f` (rincian per kategori):
   - A: `alat`, `lini`, `masa` (bulan masa pakai)
   - B: `produk` (nama lini/bahan), `batch`, `qty?`, `satuan?`
   - C: `biaya`, `qty`, `satuan`, `lini?` (`Umum` atau kosong = beban umum)
+  - P: `untuk` (keperluan)
 - **`rekap`** (kunci `id`): hasil **tutup bulan**: `{id, sampai, jurnal[], pertama[]}`. Lihat bagian tutup bulan.
 
 Backup JSON: `{ aplikasi: 'CatatTitipan', versi: 1, data: { mitra, produk, penjualan, kas, pengeluaran, rekap } }`. Pulihkan **mengganti seluruh data** setelah konfirmasi. `pengeluaran` dan `rekap` boleh tidak ada di backup lama.
@@ -116,7 +117,7 @@ Bila `IndexedDB` gagal dibuka, aplikasi utama jatuh ke penyimpanan memori (`useM
 - **Jual** (`jual.js`): nota kasir. Harga `hargaJual`, atau `hargaTitip` bila dicentang Reseller. Pembeli kosong/`Umum` harus bayar lunas. Pembeli baru otomatis menjadi `pelanggan`. Bisa membayar utang lama sekaligus, dan kelebihan bayar dapat disimpan sebagai deposit. Nomor nota tampilan: `ddmmyy-NNN`. Setelah simpan, ada tautan kirim nota ke WhatsApp (nomor `0...` diubah menjadi `62...`). Nama usaha di kepala nota dapat diketuk untuk diubah dan disimpan di `localStorage` (`App.namaUsaha`); dipakai juga pada nota riwayat dan pesan WhatsApp.
 - **Riwayat** (`riwayat.js`): daftar nota (terpisah untuk Titip dan Jual), status lunas/utang/deposit, pelunasan utang atau pengembalian deposit yang dicatat sebagai riwayat baru.
 - **Produk** (`produksi.js`): nama produk yang sudah dipakai transaksi tidak boleh diganti, dan produk tidak bisa dihapus. Kolom **Bahan** dipilih dari data Pengeluaran kategori B. Bila ada batch di Pengeluaran yang lebih baru daripada batch produk, muncul tanda `!` dan ditawarkan memulai batch baru. Harga tiap batch disimpan di `daftarBatch`.
-- **Pengeluaran** (`pengeluaran.js`): kategori A/B/C, format tanggal dinormalkan ke `dd-mm-yy`. Daftar lini diambil dari bahan kategori B yang pernah dicatat.
+- **Pengeluaran** (`pengeluaran.js`): kategori A/B/C/P (Prive); jenis harus dipilih dulu, Nominal terkunci sebelum itu, format tanggal dinormalkan ke `dd-mm-yy`. Daftar lini diambil dari bahan kategori B yang pernah dicatat.
 - **Backup** (`backup.js`): unduh/pulihkan JSON. Setelah pulihkan, halaman dimuat ulang. Di bawahnya ada bagian **Tutup bulan** (lihat bagian Tutup bulan) dan **Kosongkan data**, yang menghapus seluruh object store beserta nama usaha tersimpan setelah konfirmasi.
 
 ## Mesin jurnal (`js/jurnal/mesin.js`, fungsi `hitung(db, dep)`)
@@ -134,6 +135,7 @@ Pemetaan kejadian ke jurnal:
 | Pelunasan utang | Dr Kas, Cr Piutang Mitra |
 | Pengembalian deposit | Dr Deposit Mitra, Cr Kas |
 | Biaya (C) | Dr Beban Lini atau Beban Umum, Cr Kas |
+| Prive (P) | Dr Prive, Cr Kas (mengurangi modal, bukan beban, tidak memengaruhi laba) |
 | Alat (A) | Dr Peralatan, Cr Kas; lalu penyusutan bulanan Dr Beban Penyusutan, Cr Akumulasi Penyusutan |
 | Kas kurang saat uang keluar | Dr Kas, Cr Setoran Modal Pemilik (sebesar kekurangan), lalu jurnal pengeluaran |
 
@@ -189,6 +191,7 @@ Tampilan ada di halaman **Backup** (`index.html` `.tutup-bulan`, logika klik di 
 
 Entri terbaru di paling atas.
 
+- 2026-12-17: (1) Tombol "+" (tambah mitra) di header Titip dihapus: `index.html`, `js/app.js`. **Perhatian:** itu satu-satunya jalan menambah mitra; `titipan.tambahMitra()` masih ada dan diekspor, tinggal dipanggil dari tempat baru bila pemilik meminta. (2) Jenis pengeluaran baru **Prive** (`kat:'P'`, field `untuk`), sebaris dengan Biaya/Bahan/Alat, warna ungu: `js/pengeluaran.js`, `css/pengeluaran.css`. Mesin jurnal: `P` menjadi Dr Prive, Cr Kas (`js/jurnal/mesin.js`); akun Prive sudah ada dan sudah dipakai Neraca. Diuji di Chromium dengan data contoh: kas 84.000 menjadi 74.000 setelah prive 10.000, Neraca seimbang, tanpa galat; uji mesin lulus. Belum dilihat di HP sungguhan. Catatan: `tutup.js` hanya meringkas nota dan biaya C, jadi prive tetap rinci.
 - 2026-12-15: Nama usaha pada nota Jual dapat diketuk untuk diubah dan disimpan di perangkat; nama yang sama dipakai di nota riwayat dan WhatsApp. Menu Data mendapat opsi Kosongkan data dengan konfirmasi yang menghapus semua object store dan mengembalikan nama ke bawaan. `js/state.js`, `js/jual.js`, `js/riwayat.js`, `js/backup.js`, `index.html`, `css/style.css`.
 - 2026-12-13: Latar form menu Pengeluaran diubah menjadi merah muda. Aplikasi juga dilengkapi PWA dengan manifest, ikon, dan service worker agar dapat dipasang ke layar utama serta membuka cache aplikasi secara offline. `css/pengeluaran.css`, `index.html`, `js/app.js`, `manifest.webmanifest`, `sw.js`, `icon.svg`, `build.py`.
 - 2026-12-13: Baris terakhir pada menu Mitra dan Produk kini menampilkan "+". Mengetuknya membuka form dan menggulir agar form berada di bawah header; latar kedua form dibuat lebih gelap. `js/titipan.js`, `js/produksi.js`, `css/style.css`.
