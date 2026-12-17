@@ -5,7 +5,7 @@ const NAMA_USAHA_KEY = 'catatTitipan.namaUsaha';
 
 App.config = {
     DB_NAME: 'DaftarMitraDB2', // mulai data baru
-    DB_VERSION: 5,
+    DB_VERSION: 6,
     STORE_PRODUK: 'produk',
     STORE: 'mitra'
 };
@@ -32,7 +32,7 @@ App.state = {
     useMemoryFallback: false,
     memoryStore: [],
     memoryIdCounter: 1,
-    memoriRiwayat: { penjualan: [], kas: [], rekap: [] },
+    memoriRiwayat: { penjualan: [], kas: [], rekap: [], order: [] },
     dataMitra: [],
     dataPelanggan: [] // tabel sama dengan mitra, jenis: 'pelanggan'
 };

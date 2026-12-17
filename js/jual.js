@@ -69,7 +69,8 @@
             '<div class="isian"><span>Bayar</span><input class="bayar" inputmode="numeric"></div>' +
             '<div class="baris-data tebal"><span class="label-kembali"></span><span class="kembali"></span></div>' +
             '<label class="isian simpan-deposit"><input type="checkbox" class="cek-deposit"> Simpan sebagai deposit</label>' +
-            '<div class="tombol-nota"><button class="aksi btn-batal">Batal</button><button class="aksi btn-simpan">Simpan</button></div></div></div></div>' +
+            '<button type="button" class="hapus-order" hidden>Hapus order ini</button>' +
+            '<div class="tombol-nota"><button class="aksi btn-batal">Batal</button><button class="aksi btn-order">Order</button><button class="aksi btn-simpan">Simpan</button></div></div></div></div>' +
             '<div class="lipat lipat-riwayat tutup"><div><div class="riwayat-jual"></div></div></div>';
         App.riwayat.tampilRiwayat(el.querySelector('.riwayat-jual'), 'jual').catch(function (err) { console.error(err); });
 
@@ -91,6 +92,7 @@
         });
         const daftar = q('.tabel-jual');
         let bayarManual = false;
+        let ordId = null, ordWaktu = null;   // terisi bila nota ini berasal dari sebuah order
 
         function pembeli() {
             const nama = q('.pembeli').value.trim();
@@ -155,6 +157,56 @@
 
         el.segarkan = hitung;
         q('.btn-batal').addEventListener('click', function () { renderJual(true); });
+
+        // ---- Order: pesanan yang belum jadi nota. Tidak masuk penjualan/kas, jadi tidak masuk jurnal. ----
+        el.muatOrder = function (o) {
+            ordId = o.id; ordWaktu = o.waktu;
+            q('.pembeli').value = o.namaMitra === 'Umum' ? '' : o.namaMitra;
+            q('.cek-reseller').checked = !!o.reseller;
+            q('.pembeli').dispatchEvent(new Event('input'));
+            const hilang = [];
+            o.items.forEach(function (x) {
+                const baris = daftar.lastElementChild;
+                const sel = baris.querySelector('.produk');
+                sel.value = x.produk;
+                if (sel.value !== x.produk) { hilang.push(x.produk); return; }
+                sel.dispatchEvent(new Event('change'));
+                baris.querySelector('.jumlah-box').setNilai(x.qty);
+            });
+            q('.hapus-order').hidden = false;
+            hitung();
+            u.showNotif(hilang.length ? 'Produk tidak ditemukan: ' + hilang.join(', ') : 'Order dimuat. Ubah bila perlu, lalu Simpan.');
+        };
+        q('.btn-order').addEventListener('click', async function (e) {
+            const tombol = e.target;
+            const b = pembeli();
+            const items = Array.from(daftar.querySelectorAll('.item-jual:not(.kosong)')).map(function (it) {
+                return { produk: it.querySelector('.produk').value, qty: Number(it.querySelector('.jumlah-box').dataset.nilai) };
+            });
+            if (!items.length) { u.showNotif('Tambahkan produk dulu'); return; }
+            const rec = {
+                waktu: ordWaktu || new Date().toISOString(),
+                namaMitra: b.umum ? 'Umum' : (b.data ? b.data.NamaMitra : b.nama),
+                mitraId: b.data ? b.data.id : null,
+                reseller: q('.cek-reseller').checked,
+                items: items
+            };
+            if (ordId != null) rec.id = ordId;
+            tombol.disabled = true;
+            try { await dbApi.simpanOrder(rec); }
+            catch (err) { console.error(err); tombol.disabled = false; u.showNotif('Gagal menyimpan order'); return; }
+            u.showNotif('Order disimpan');
+            await renderJual(true);
+        });
+        q('.hapus-order').addEventListener('click', async function (e) {
+            if (ordId == null) return;
+            if (!await u.konfirmasi('Hapus order ini?')) return;
+            e.target.disabled = true;
+            try { await dbApi.hapusOrder(ordId); }
+            catch (err) { console.error(err); e.target.disabled = false; u.showNotif('Gagal menghapus order'); return; }
+            u.showNotif('Order dihapus');
+            await renderJual(true);
+        });
         u.kombo(q('.pembeli'));
         q('.pembeli').addEventListener('input', function () {
             q('.cek-utang').checked = false;
@@ -211,7 +263,7 @@
                     saldoSebelum: h.saldo, saldoSesudah: sesudah
                 };
                 const kas = diterima > 0 ? [Object.assign({ jenis: 'masuk', jumlah: diterima }, info)] : [];
-                await dbApi.simpanTransaksi(mitra, items.map(function (x) { return Object.assign({}, info, x); }), kas);
+                await dbApi.simpanTransaksi(mitra, items.map(function (x) { return Object.assign({}, info, x); }), kas, ordId);
             } catch (err) {
                 console.error(err);
                 tombol.disabled = false;
@@ -236,7 +288,14 @@
         tambahItem();
     }
 
+    // dari Riwayat: buka nota baru berisi order itu
+    async function bukaOrder(o) {
+        await renderJual(true);
+        document.getElementById('halJual').muatOrder(o);
+    }
+
     App.jual = {
-        renderJual: renderJual
+        renderJual: renderJual,
+        bukaOrder: bukaOrder
     };
 })();

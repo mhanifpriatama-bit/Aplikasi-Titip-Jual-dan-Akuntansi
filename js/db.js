@@ -21,6 +21,10 @@
                         database.createObjectStore(nama, { keyPath: 'id', autoIncrement: true });
                     }
                 });
+                // order: pesanan yang belum jadi nota; tidak masuk jurnal
+                if (!database.objectStoreNames.contains('order')) {
+                    database.createObjectStore('order', { keyPath: 'id', autoIncrement: true });
+                }
                 if (!database.objectStoreNames.contains('rekap')) {
                     database.createObjectStore('rekap', { keyPath: 'id' });
                 }
@@ -66,20 +70,23 @@
     }
 
     // Saldo mitra, penjualan, dan kas disimpan dalam satu transaksi
-    function simpanTransaksi(mitra, penjualan, kas) {
+    // hapusOrderId (opsional): order yang jadi nota ini ikut dihapus dalam transaksi yang sama
+    function simpanTransaksi(mitra, penjualan, kas, hapusOrderId) {
         if (st.useMemoryFallback) {
+            if (hapusOrderId != null) st.memoriRiwayat.order = st.memoriRiwayat.order.filter(function (o) { return o.id !== hapusOrderId; });
             st.memoriRiwayat.penjualan.push.apply(st.memoriRiwayat.penjualan, penjualan);
             st.memoriRiwayat.kas.push.apply(st.memoriRiwayat.kas, kas);
             return mitra ? dbPut(mitra) : Promise.resolve();
         }
         return new Promise(function (resolve, reject) {
             try {
-                const tx = st.db.transaction([cfg.STORE, 'penjualan', 'kas'], 'readwrite');
+                const tx = st.db.transaction([cfg.STORE, 'penjualan', 'kas', 'order'], 'readwrite');
                 tx.oncomplete = function () { resolve(); };
                 tx.onabort = function () { reject(tx.error || new Error('Transaksi dibatalkan')); };
                 if (mitra) tx.objectStore(cfg.STORE).put(mitra);
                 penjualan.forEach(function (r) { tx.objectStore('penjualan').add(r); });
                 kas.forEach(function (r) { tx.objectStore('kas').add(r); });
+                if (hapusOrderId != null) tx.objectStore('order').delete(hapusOrderId);
             } catch (err) { reject(err); }
         });
     }
@@ -145,6 +152,39 @@
         });
     }
 
+    // order baru (tanpa id) atau pembaruan order lama (dengan id); mengembalikan id
+    function simpanOrder(rec) {
+        if (st.useMemoryFallback) {
+            const m = st.memoriRiwayat.order;
+            if (rec.id == null) rec.id = Date.now();
+            const i = m.findIndex(function (o) { return o.id === rec.id; });
+            if (i >= 0) m[i] = rec; else m.push(rec);
+            return Promise.resolve(rec.id);
+        }
+        return new Promise(function (resolve, reject) {
+            try {
+                const req = st.db.transaction('order', 'readwrite').objectStore('order').put(rec);
+                req.onsuccess = function () { resolve(req.result); };
+                req.onerror = function () { reject(req.error); };
+            } catch (err) { reject(err); }
+        });
+    }
+
+    function hapusOrder(id) {
+        if (st.useMemoryFallback) {
+            st.memoriRiwayat.order = st.memoriRiwayat.order.filter(function (o) { return o.id !== id; });
+            return Promise.resolve();
+        }
+        return new Promise(function (resolve, reject) {
+            try {
+                const tx = st.db.transaction('order', 'readwrite');
+                tx.oncomplete = function () { resolve(); };
+                tx.onabort = function () { reject(tx.error || new Error('Transaksi dibatalkan')); };
+                tx.objectStore('order').delete(id);
+            } catch (err) { reject(err); }
+        });
+    }
+
     async function simpanProduk(produk, namaLama) {
         if (!st.useMemoryFallback) {
             await new Promise(function (resolve, reject) {
@@ -168,6 +208,8 @@
         dbPut: dbPut,
         dbPutMany: dbPutMany,
         ambilSemua: ambilSemua,
-        simpanProduk: simpanProduk
+        simpanProduk: simpanProduk,
+        simpanOrder: simpanOrder,
+        hapusOrder: hapusOrder
     };
 })();

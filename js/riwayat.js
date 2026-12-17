@@ -7,7 +7,10 @@
     async function tampilRiwayat(el, sumber) {
         sumber = sumber || 'titip';
         el = el || document.getElementById('halRiwayat');
-        const hasil = await Promise.all([dbApi.ambilSemua('penjualan'), dbApi.ambilSemua('kas')]);
+        const hasil = await Promise.all([dbApi.ambilSemua('penjualan'), dbApi.ambilSemua('kas'),
+            sumber === 'jual' ? dbApi.ambilSemua('order') : Promise.resolve([])]);
+        // order yang belum jadi nota: tampil di atas dengan status Order, terbaru dulu
+        const orders = hasil[2].slice().sort(function (a, b) { return a.waktu < b.waktu ? 1 : -1; });
         const rp = function (n) { return 'Rp' + n.toLocaleString('id-ID'); };
 
         const angka = function (n) { return n.toLocaleString('id-ID'); };
@@ -114,7 +117,7 @@
                 '?text=' + encodeURIComponent(teks) + '">Kirim WA</a>';
         }
 
-        if (daftar.length === 0) {
+        if (daftar.length === 0 && orders.length === 0) {
             el.innerHTML = '<div class="kartu">Belum ada riwayat</div>';
             return;
         }
@@ -128,6 +131,13 @@
         el.querySelectorAll('th').forEach(function (th) {
             if (th.dataset.urut === urutRiwayat) th.textContent += ' ▾';
             th.addEventListener('click', function () { urutRiwayat = th.dataset.urut; tampilRiwayat(el, sumber); });
+        });
+        orders.forEach(function (o) {
+            const tr = document.createElement('tr');
+            tr.className = 'baris-riwayat baris-order';
+            tr.innerHTML = [u.tanggalDMY(o.waktu), o.namaMitra, 'Order'].map(function (v) { return '<td>' + u.escapeHtml(v) + '</td>'; }).join('');
+            tr.addEventListener('click', function () { App.jual.bukaOrder(o); });
+            badan.appendChild(tr);
         });
         daftar.forEach(function (n) {
             const tr = document.createElement('tr');

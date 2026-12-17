@@ -15,6 +15,13 @@
         }).join(', ');
     }
 
+    // Kolom kedua: titipan berjalan; bila tidak ada, default produk dan jumlahnya (abu-abu)
+    function keteranganHTML(m) {
+        if (m.Titipan && m.Titipan.length) return u.escapeHtml(ringkasanTitipan(m));
+        if (m.defaultTitipan) return '<span class="default-titip">' + u.escapeHtml(m.defaultTitipan + ' ×' + (m.defaultQtyTitipan || 1)) + '</span>';
+        return '—';
+    }
+
     // Saldo negatif = utang, positif = deposit
     function warnaiNama(tr, m) {
         const el = tr.querySelector('.nama-teks');
@@ -31,7 +38,7 @@
             if (m.StatusTitip) tr.classList.add('nitip');
             tr.innerHTML =
                 '<td><span class="nama-teks">' + u.escapeHtml(m.NamaMitra) + '</span></td>' +
-                '<td><div class="keterangan-teks">' + u.escapeHtml(ringkasanTitipan(m)) + '</div></td>';
+                '<td><div class="keterangan-teks">' + keteranganHTML(m) + '</div></td>';
             tbody.appendChild(tr);
             warnaiNama(tr, m);
             bindSwipe(tr);
@@ -254,7 +261,7 @@
             }
 
             tr.classList.add('nitip');
-            tr.children[1].innerHTML = '<div class="keterangan-teks">' + u.escapeHtml(ringkasanTitipan(mitra)) + '</div>';
+            tr.children[1].innerHTML = '<div class="keterangan-teks">' + keteranganHTML(mitra) + '</div>';
             tutupForm(tr);
             u.showNotif('Titipan disimpan');
         });
@@ -521,7 +528,7 @@
             Object.assign(mitra, baru);
             tr.classList.remove('nitip');
             warnaiNama(tr, mitra);
-            tr.children[1].innerHTML = '<div class="keterangan-teks">—</div>';
+            tr.children[1].innerHTML = '<div class="keterangan-teks">' + keteranganHTML(mitra) + '</div>';
             tutupForm(tr);
             u.showNotif(hanyaSaldo ? 'Saldo diperbarui' : 'Titipan diambil');
         });

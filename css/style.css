@@ -516,3 +516,11 @@ input.kombo-in.kombo-in {
     padding-right: 28px !important;
 }
 input.kombo-in:disabled { opacity: .6; }
+
+/* Order (menu Jual, Riwayat, Titip) */
+.nota-jual button.btn-order { background: linear-gradient(135deg, #fb8c00, #e65100); color: #fff; }
+.hapus-order { display: block; margin: 0 0 8px auto; padding: 4px 6px; border: none; background: none; color: #c62828; text-decoration: underline; }
+.hapus-order[hidden] { display: none; }
+.baris-order td { background: #fff3e0; }
+.baris-order td:last-child { color: #e65100; font-weight: 700; }
+.default-titip { color: #9e9e9e; }

@@ -62,14 +62,26 @@
     async function renderProduksi() {
         const el = document.getElementById('halProduksi');
         const peta = await ambilBahan();
-        el.innerHTML = '<div class="kepala-halaman"><span>Catatan Produk</span></div><table class="tabel-produk"><thead><tr><th>Produk</th><th>Bahan</th><th>Batch</th></tr></thead><tbody></tbody></table>';
+        // Order: jumlah semua order yang belum jadi nota + default titipan para mitra, per produk
+        const order = {}, titip = {};
+        (await dbApi.ambilSemua('order')).forEach(function (o) {
+            o.items.forEach(function (x) { order[x.produk] = (order[x.produk] || 0) + x.qty; });
+        });
+        st.dataMitra.forEach(function (m) {
+            if (m.defaultTitipan) titip[m.defaultTitipan] = (titip[m.defaultTitipan] || 0) + (Number(m.defaultQtyTitipan) || 1);
+        });
+        function teksOrder(nama) {
+            const a = order[nama] || 0, b = titip[nama] || 0;
+            return a + b === 0 ? '—' : a && b ? (a + b) + ' (' + a + '+' + b + ')' : String(a + b);
+        }
+        el.innerHTML = '<div class="kepala-halaman"><span>Catatan Produk</span></div><table class="tabel-produk"><thead><tr><th>Produk</th><th>Order</th><th>Batch</th></tr></thead><tbody></tbody></table>';
         const badan = el.querySelector('tbody');
         st.dataProduk.concat(null).forEach(function (p) {
             const tr = document.createElement('tr');
             const baru = p && batchBaru(p, peta);
             if (!p) tr.className = 'baris-baru';
             tr.innerHTML = p
-                ? '<td>' + u.escapeHtml(p.nama) + '</td><td>' + u.escapeHtml(p.bahan || '—') + '</td><td>' +
+                ? '<td>' + u.escapeHtml(p.nama) + '</td><td title="order + default titipan">' + u.escapeHtml(teksOrder(p.nama)) + '</td><td>' +
                     u.escapeHtml(formatBatch(p.batch)) + (baru ? '<span class="tanda-baru" role="button" aria-label="Ada batch baru">!</span>' : '') + '</td>'
                 : '<td>+</td><td></td><td></td>';
             tr.addEventListener('click', function () { bukaFormProduk(tr, p); });

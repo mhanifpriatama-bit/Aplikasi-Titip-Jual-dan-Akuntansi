@@ -76,6 +76,8 @@
             box.dispatchEvent(new Event('ubah'));
         }
 
+        box.setNilai = setNilai;   // dipakai untuk mengisi jumlah lewat kode (mis. memuat order)
+
         function mulai(x) {
             startX = x;
             active = true;
