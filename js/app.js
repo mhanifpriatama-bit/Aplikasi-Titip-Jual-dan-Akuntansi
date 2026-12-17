@@ -17,6 +17,7 @@
         document.querySelectorAll('.footer-nav button').forEach(function (b) {
             b.classList.toggle('aktif', b.dataset.hal === menu);
         });
+        if (menu === 'halPenjualan') titipan.segarkanPilihanProduk();
         if (hal === 'halProduksi') App.produksi.renderProduksi();
         if (hal === 'halPengeluaran') App.pengeluaran.muat();
         if (hal === 'halJurnal') Jurnal.buka();

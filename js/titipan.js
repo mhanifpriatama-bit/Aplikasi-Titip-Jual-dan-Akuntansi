@@ -160,6 +160,17 @@
         tbody.querySelectorAll('.form-row').forEach(function (fr) { fr.remove(); });
     }
 
+    // form titip yang dibiarkan terbuka: pilihan produk ikut produk yang baru dibuat
+    function segarkanPilihanProduk() {
+        tbody.querySelectorAll('.form-nitip select.input-produk').forEach(function (sel) {
+            const dipilih = sel.value;
+            sel.innerHTML = st.DAFTAR_PRODUK.map(function (p) {
+                return '<option value="' + u.escapeHtml(p) + '">' + u.escapeHtml(p) + '</option>';
+            }).join('');
+            sel.value = dipilih;
+        });
+    }
+
     function bukaForm(tr) {
         closeAllForms();
         const id = Number(tr.dataset.id);
@@ -717,6 +728,7 @@
         reload: reload,
         tambahMitra: tambahMitra,
         sortByNo: sortByNo,
-        closeAllForms: closeAllForms
+        closeAllForms: closeAllForms,
+        segarkanPilihanProduk: segarkanPilihanProduk
     };
 })();
