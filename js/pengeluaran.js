@@ -148,6 +148,7 @@
             s.appendChild(o);
         });
         w.appendChild(l); w.appendChild(s); parent.appendChild(w);
+        App.utils.kombo(s, { placeholder: 'Pilih lini' });
         return s;
     }
 
@@ -195,8 +196,8 @@
                         i = buatSelectLini(d[1], f[d[0]], w);
                     } else {
                         i = inp(d[1], f[d[0]] || (d[0] === 'batch' ? todayPad() : ''), d[2], w);
-                        if (d[0] === 'biaya') i.setAttribute('list', 'dl-biaya');
-                        if (d[0] === 'produk') i.setAttribute('list', 'dl-lini');
+                        if (d[0] === 'biaya') { i.setAttribute('list', 'dl-biaya'); App.utils.kombo(i); }
+                        if (d[0] === 'produk') { i.setAttribute('list', 'dl-lini'); App.utils.kombo(i); }
                         if (d[0] === 'masa') i.addEventListener('input', function () { i.value = i.value.replace(/\D/g, ''); });
                         if (d[0] === 'qty') i.addEventListener('input', function () { i.value = i.value.replace(/[^\d.,]/g, ''); });
                     }
@@ -267,7 +268,7 @@
         box.addEventListener('keydown', function (e) {
             if (e.key !== 'Enter' || (e.target.tagName !== 'INPUT' && e.target.tagName !== 'SELECT')) return;
             e.preventDefault();
-            var list = [a].concat(kat ? fields[kat] : [], [c]), i = list.indexOf(e.target);
+            var list = [a].concat(kat ? fields[kat] : [], [c]), i = list.indexOf(e.target.komboAsal || e.target);
             if (i >= 0 && i < list.length - 1) list[i + 1].focus(); else simpan();
         });
         if (baru) {

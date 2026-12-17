@@ -324,6 +324,7 @@
             '</div></div></div>';
 
         daftarEl.appendChild(item);
+        u.kombo(item.querySelector('.input-produk'), { placeholder: 'Pilih produk' });
 
         item.querySelector('.btn-hapus-titipan').addEventListener('click', function () {
             item.remove();

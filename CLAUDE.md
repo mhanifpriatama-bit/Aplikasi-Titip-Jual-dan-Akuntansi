@@ -47,6 +47,7 @@ css/style.css           gaya umum
 css/pengeluaran.css     gaya halaman Pengeluaran (dimuat setelah style.css, urutan penting)
 js/state.js             App.config (nama DB) dan App.state (data di memori)
 js/utils.js             App.utils: notifikasi, konfirmasi, format, swipe
+js/kombo.js             App.utils.kombo(el): kotak ketik dengan daftar saran, pengganti <select> dan <datalist>
 js/db.js                App.db: IndexedDB (buka, simpan transaksi, ambil semua)
 js/titipan.js           halaman Titip: daftar mitra, titip, ambil titipan, urut seret
 js/riwayat.js           riwayat nota, pelunasan utang/deposit, kirim WhatsApp
@@ -70,7 +71,7 @@ RancanganJurnalOtomatis.md   alasan dan keputusan rancangan jurnal (baca untuk "
 
 Di `index.html`, halaman Jurnal terdiri dari `<div id="halJurnal">` (kosong, jadi tuan rumah Shadow DOM) dan `<template id="tplJurnal">` (berisi `<style>` dan markup jurnal).
 
-Urutan muat skrip (di `index.html`): state, utils, db, titipan, riwayat, produksi, jual, pengeluaran, backup, lalu modul jurnal (util, akun, mesin, rekap, laporan, tutup, ui, tutupdb), terakhir app. Modul aplikasi menempel ke objek global `App` (`App.state`, `App.utils`, `App.db`, `App.titipan`, `App.riwayat`, `App.produksi`, `App.jual`, `App.pengeluaran`).
+Urutan muat skrip (di `index.html`): state, utils, kombo, db, titipan, riwayat, produksi, jual, pengeluaran, backup, lalu modul jurnal (util, akun, mesin, rekap, laporan, tutup, ui, tutupdb), terakhir app. Modul aplikasi menempel ke objek global `App` (`App.state`, `App.utils`, `App.db`, `App.titipan`, `App.riwayat`, `App.produksi`, `App.jual`, `App.pengeluaran`).
 
 **Modul jurnal berbeda gaya.** Isinya deklarasi tingkat atas (bukan IIFE) dan memakai nama global pendek seperti `R`, `N`, `esc`, `fd`, `wib`, `nb`, `H`, `V`, `$`, `render`. Urutan muatnya penting (`ui.js` terakhir di antara modul jurnal), dan `tests/uji_mesin.cjs` menggabungkan berkasnya dengan cara yang sama. Karena itu jangan membungkusnya IIFE per berkas, jangan memakai nama global itu di modul aplikasi, dan jangan memformat ulang gaya padatnya tanpa diminta. Yang sengaja diekspor ke luar: `window.Jurnal.buka()` (halaman Jurnal) dan `window.Jurnal.tutupBulan` (dipakai `js/backup.js`).
 
@@ -176,6 +177,16 @@ Tampilan ada di halaman **Backup** (`index.html` `.tutup-bulan`, logika klik di 
 5. Rincian yang sudah diringkas **tidak bisa dilihat lagi di aplikasi**. Satu-satunya salinannya adalah arsip yang diunduh. Aplikasi tidak lagi punya cara membuka arsip (pemilih file backup di Jurnal sudah dihapus). Memulihkannya lewat "Pulihkan dari file" mengganti seluruh data.
 6. Pesan galat memakai `alert()`, konfirmasi memakai `App.utils.konfirmasi`.
 
+## Pilihan isian: `App.utils.kombo` (`js/kombo.js`)
+
+Semua isian berisi daftar data memakai kotak ketik dengan daftar saran di bawahnya, bukan `<select>`/`<datalist>` bawaan browser. Daftar ditaruh di `<body>` (atau shadow root untuk Jurnal) dengan `position:fixed`, supaya tidak terpotong tabel/form, dan pindah ke atas isian bila ruang di bawah sempit (papan ketik HP).
+
+- **Pada `<select>`**: kotak ketik disisipkan di depannya dan select disembunyikan, tetap jadi sumber nilai. Kode lama yang membaca/menulis `select.value`, mengganti `innerHTML` opsinya, mengubah `disabled`/class `bad`, atau mendengar `change` tetap jalan (nilai dicerminkan lewat `MutationObserver` dan properti `value` yang dibungkus). Hanya boleh memilih dari daftar: ketikan tak cocok diganti kecocokan terdekat, atau dikembalikan ke pilihan semula. Kosong sah hanya bila select punya `<option value="">` (baris produk di Jual).
+- **Pada `<input list="id">`**: daftar diambil dari datalist (atribut `list` dicopot supaya popup bawaan tidak muncul), boleh ketik bebas.
+- Dipasang di: produk (Jual, form Titip), pembeli (Jual), Bahan dan Batch (Item), Lini serta Biaya serta Lini-bahan (Pengeluaran), Akun (Jurnal, Buku besar). Pilihan tetap kecil (Tampilan Rekap/Rinci, Penyusutan mulai) sengaja tetap `<select>`.
+- Kotak ketik dibuat dengan class `kombo-in` (class `input-mitra` ikut disalin). **Jangan menyalin class lain dari select** (kode memakai `querySelector('.produk')` dkk dan akan menemukan kotak ketik, bukan select). Gaya panah ada di akhir `css/style.css` dan di template Jurnal.
+- Memasang di isian baru: `App.utils.kombo(el, {placeholder})` setelah elemen masuk DOM. Isian yang dibuat ulang (innerHTML) perlu dipasang lagi.
+
 ## Hal yang harus dijaga saat mengubah kode
 
 - **Skema data dipakai dua halaman.** Mengubah nama field atau arti data di aplikasi utama (terutama `penjualan`, `kas`, `pengeluaran`, `produk`, `mitra`) bisa merusak mesin jurnal. Ubah keduanya bersamaan, jalankan uji, dan catat di log.
@@ -191,6 +202,7 @@ Tampilan ada di halaman **Backup** (`index.html` `.tutup-bulan`, logika klik di 
 
 Entri terbaru di paling atas.
 
+- 2026-12-17: **Semua isian berisi daftar diubah menjadi kotak ketik dengan daftar saran** (autocomplete di bawah isian), permintaan pemilik. Berkas baru `js/kombo.js` (`App.utils.kombo`), dimuat setelah `utils.js`. Dipasang di: produk Jual dan form Titip, Pembeli, Bahan/Batch Item, Lini/Biaya/Lini-bahan Pengeluaran, Akun Buku besar Jurnal. Select lama disembunyikan dan tetap jadi sumber nilai, jadi logika simpan tidak diubah; `js/pengeluaran.js` hanya disesuaikan pada penanganan Enter (`e.target.komboAsal`). Perilaku: select hanya boleh pilih dari daftar (ketikan tak cocok dikembalikan), isian yang dulu bebas (Pembeli, Biaya, Lini-bahan) tetap bebas. Dua pilihan tetap di Jurnal sengaja tidak diubah. Diuji di Chromium 390px: ketik, panah, Enter, ketuk, ketikan ngawur dikembalikan, simpan nota Jual (7 menjadi 8 baris), simpan pengeluaran Alat, form Titip memuat produk baru, akun Buku besar berganti; tanpa galat; uji mesin lulus. Belum dicoba di HP sungguhan (terutama posisi daftar saat papan ketik muncul). `js/kombo.js`, `js/jual.js`, `js/titipan.js`, `js/produksi.js`, `js/pengeluaran.js`, `js/jurnal/ui.js`, `css/style.css`, `index.html`.
 - 2026-12-17: Pemeriksaan form Titip (lanjutan bug produk baru di Jual). Form titip yang dibiarkan terbuka lalu ditinggal ke menu Item tidak ikut produk baru (pilihan tetap 4 padahal produk 5), karena halaman Titip tidak dirender ulang saat dibuka. Perbaikan: `titipan.segarkanPilihanProduk()` mengisi ulang `select.input-produk` di form terbuka (pilihan dijaga, form tidak ditutup), dipanggil dari `bukaHalaman` di `js/app.js` setiap halaman Titip dibuka. `js/titipan.js`, `js/app.js`. Pemakaian biasa (form dibuka baru) memang sudah aman. Diuji di Chromium lewat swipe: 4 menjadi 5 opsi, tanpa galat; uji mesin lulus.
 - 2026-12-17: Bug: produk baru (menu Item) tidak muncul di pilihan produk menu Jual sampai halaman di-refresh. Penyebab: nota Jual yang belum disimpan dipertahankan saat pindah halaman, jadi `<select class="produk">` dan datalist pembeli hanya dibuat sekali. Perbaikan: `renderJual` (cabang nota yang dipertahankan) kini mengisi ulang opsi semua select produk (pilihan yang sudah dipilih dijaga) dan datalist pembeli dari `App.state`. `js/jual.js`. Diuji di Chromium: produk yang disimpan lewat `App.db.simpanProduk` tampak di Jual setelah pindah halaman, tanpa galat; uji mesin lulus. Belum dicek di HP. Pola yang sama bisa ada di tempat lain yang menyimpan daftar di DOM; belum diperiksa untuk form Titip.
 - 2026-12-17: (1) Tombol "+" (tambah mitra) di header Titip dihapus: `index.html`, `js/app.js`. **Perhatian:** itu satu-satunya jalan menambah mitra; `titipan.tambahMitra()` masih ada dan diekspor, tinggal dipanggil dari tempat baru bila pemilik meminta. (2) Jenis pengeluaran baru **Prive** (`kat:'P'`, field `untuk`), sebaris dengan Biaya/Bahan/Alat, warna ungu: `js/pengeluaran.js`, `css/pengeluaran.css`. Mesin jurnal: `P` menjadi Dr Prive, Cr Kas (`js/jurnal/mesin.js`); akun Prive sudah ada dan sudah dipakai Neraca. Diuji di Chromium dengan data contoh: kas 84.000 menjadi 74.000 setelah prive 10.000, Neraca seimbang, tanpa galat; uji mesin lulus. Belum dilihat di HP sungguhan. Catatan: `tutup.js` hanya meringkas nota dan biaya C, jadi prive tetap rinci.

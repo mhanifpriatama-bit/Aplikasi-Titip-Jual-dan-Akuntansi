@@ -9,7 +9,7 @@ function render(){
  $('#info').innerHTML=(H.W.length?`<details class="warn"><summary>Perlu dicek (${H.W.length})</summary>${H.W.map(esc).join('<br>')}</details>`:'')+
   `<div class="kpi"><div class="kp"><span>Saldo kas</span><b>${R(H.kas)}</b></div><div class="kp"><span>Laba sejak awal</span><b class="${lb<0?'bad':'ok'}">${R(lb)}</b></div>`+
   `<div class="kp"><span>Jurnal</span><b>${JT().length}</b><small>s.d. ${fd(H.maxD).replace(/\/20(\d\d)$/,'/$1')}</small></div></div>`;
- $('#out').innerHTML=V[tab]()}
+ $('#out').innerHTML=V[tab]();const sa=$('#sa');if(sa&&window.App&&App.utils.kombo)App.utils.kombo(sa)}
 function $(s){return akar.querySelector(s)}
 function muat(){if(!raw)return;try{H=hitung(raw,$('#dep').value)}catch(e){H=null;$('#info').innerHTML='<div class="warn">Gagal menghitung jurnal: '+esc(e.message)+'</div>'}
  ['csv','prn'].forEach(i=>$('#'+i).classList.toggle('hide',!H));render()}

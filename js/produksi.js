@@ -168,6 +168,8 @@
 
         const selBahan = f.querySelector('.isi-bahan');
         const selBatch = f.querySelector('.isi-batch');
+        u.kombo(selBahan, { placeholder: 'Pilih bahan' });
+        u.kombo(selBatch, { placeholder: 'Pilih batch' });
         function isiBatch(pilih) {
             const b = peta[selBahan.value.toLowerCase()];
             if (!b) {

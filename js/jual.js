@@ -138,6 +138,7 @@
                 '</select></td><td class="k-jumlah subtotal"></td></tr>';
             daftar.appendChild(item);
             const produk = item.querySelector('.produk');
+            u.kombo(produk, { placeholder: 'Pilih produk' });
             function gantiProduk() {
                 // pilihan kosong = hapus baris (kecuali baris terakhir)
                 if (!produk.value && item !== daftar.lastElementChild) { item.remove(); hitung(); return; }
@@ -154,6 +155,7 @@
 
         el.segarkan = hitung;
         q('.btn-batal').addEventListener('click', function () { renderJual(true); });
+        u.kombo(q('.pembeli'));
         q('.pembeli').addEventListener('input', function () {
             q('.cek-utang').checked = false;
             q('.cek-deposit').checked = false;
