@@ -188,3 +188,8 @@ Halaman Jurnal yang kosong di aplikasi utama bisa dihapus.
 - **Cara bayar pengeluaran**: apakah perlu pilihan tunai, bank, atau utang.
 - **Penyusutan**: mulai dihitung dari tanggal pembelian atau bulan berikutnya.
 - **Awal periode laporan**: ditentukan saat akan dipakai.
+
+
+## Pembaruan 2026-12-18: HPP estimasi
+
+HPP tidak lagi hanya muncul saat batch ditutup. Penjualan dibebani HPP estimasi (jumlah terjual x "HPP est." per satuan, field `hargaKulak`), lalu saat batch ditutup selisih ke biaya bahan sebenarnya dikoreksi. Alasan: tanpa itu, laba batch yang masih berjalan tampak terlalu besar (prinsip penandingan biaya dengan pendapatan). Rincian aturan ada di `CLAUDE.md`.

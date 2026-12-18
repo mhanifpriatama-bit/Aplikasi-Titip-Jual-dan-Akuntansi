@@ -11,6 +11,7 @@ Satu aplikasi dengan enam halaman di menu bawah: **Titip, Jual, Item, Beli, Back
 - **Jual**: nota kasir untuk pelanggan atau umum, harga reseller, bayar utang lama, simpan kelebihan sebagai deposit, kirim nota lewat WhatsApp.
 - **Produk**: produk, bahan (lini produksi), batch, dan harga per batch.
 - **Pengeluaran**: biaya (C), bahan (B), alat (A), dan prive (P).
+- **HPP estimasi**: isian "HPP est." per produk (biaya per satuan jual) membebani HPP tiap penjualan; saat batch ditutup dikoreksi ke biaya bahan sebenarnya.
 - **Order**: tombol Order di menu Jual menyimpan pesanan tanpa membukukannya; tampil di Riwayat berstatus Order dan bisa dibuka lagi menjadi nota.
 - Isian berdaftar (produk, pembeli, bahan, batch, lini, akun) berupa kotak ketik dengan saran di bawahnya.
 - **Riwayat**: daftar nota, pelunasan utang, pengembalian deposit.
