@@ -3,7 +3,14 @@ function hitung(db,dep){
  const D=db.data||{},P=D.produk||[],W=[],lini={},aktif={},ev=[],bt={},As=[],CL={},
  cl=n=>{n=String(n==null?'':n).trim();if(!n)return n;const k=n.toLowerCase();return CL[k]||(CL[k]=n)},
  ln=(a,d,k,l,b,p,q)=>({a,d:d||0,k:k||0,l:l||'',b:b||'',p:p||'',q:q||0}),
- B=(l,b)=>bt[l+'|'+b]=bt[l+'|'+b]||{l,b,biaya:0,first:null};
+ B=(l,b)=>bt[l+'|'+b]=bt[l+'|'+b]||{l,b,biaya:0,first:null,est:0,tutup:false},
+ Pm={},tanpaEst={};
+ P.forEach(p=>Pm[p.nama]=p);
+ // HPP estimasi per satuan: angka yang tersimpan di baris penjualan saat dijual (hppSatuan); bila tidak ada,
+ // Harga kulak batch itu di data produk (daftarBatch, atau produk.batch bila batch berjalan).
+ const hk=(r,b)=>{if(r.hppSatuan!=null)return num(r.hppSatuan);const p=Pm[r.produk];if(!p)return 0;
+  const x=(p.daftarBatch||[]).find(y=>nb(y.batch)===b);
+  return num(x&&x.hargaKulak!=null?x.hargaKulak:nb(p.batch)===b?p.hargaKulak:0)};
  P.forEach(p=>{const l=p.bahan?cl(p.bahan):'Tanpa lini';lini[p.nama]=l;aktif[l]=nb(p.batch);
   if(!p.bahan)W.push('Produk "'+p.nama+'" tidak punya Bahan, penjualannya masuk "Tanpa lini".');
   (p.daftarBatch||[]).forEach(x=>B(l,nb(x.batch)))});
@@ -21,7 +28,10 @@ function hitung(db,dep){
   if(dp>0)L.push(ln('Piutang Mitra',dp));if(dp<0)L.push(ln('Piutang Mitra',0,-dp));
   if(dd>0)L.push(ln('Deposit Mitra',0,dd));if(dd<0)L.push(ln('Deposit Mitra',-dd));
   rs.forEach(r=>{const l=lini[r.produk]||'Tanpa lini',b=nb(r.batch,d),x=B(l,b);
-   L.push(ln('Penjualan',0,num(r.subtotal),l,b,r.produk,num(r.laku)));if(!x.first||d<x.first)x.first=d});
+   L.push(ln('Penjualan',0,num(r.subtotal),l,b,r.produk,num(r.laku)));if(!x.first||d<x.first)x.first=d;
+   const h=Math.round(hk(r,b)*num(r.laku));
+   if(h>0){L.push(ln('HPP',h,0,l,b,r.produk),ln('Persediaan Bahan',0,h,l,b,r.produk))}
+   else if(num(r.laku)>0)tanpaEst[r.produk+'|'+l+'|'+b]=1});
   ev.push({t:'jual',id:n,d,o:k<0?1:0,s:new Date(ref.waktu).getTime(),
    ket:(rs.length?'Penjualan':k>0?'Pelunasan':'Pengembalian deposit')+' – '+(ref.namaMitra||'Umum'),L})});
  (D.pengeluaran||[]).forEach(e=>{
@@ -42,14 +52,22 @@ function hitung(db,dep){
   const st=mi(a.d)+(dep==='next'?1:0),per=Math.round(a.j/a.masa);
   for(let i=0;i<a.masa;i++){const m=st+i;if(m>mi(maxD))break;const v=i===a.masa-1?a.j-per*(a.masa-1):per;
    ev.push({d:eom(m),o:2,s:0,ket:'Penyusutan '+a.ket,L:[ln('Beban Penyusutan',v,0,a.l),ln('Akumulasi Penyusutan',0,v,a.l)]})}});
- const all=Object.values(bt);
+ const all=Object.values(bt),es={};
+ // HPP estimasi yang sudah tercatat per lini+batch (dari jurnal penjualan, termasuk yang sudah diringkas tutup bulan)
+ ev.forEach(e=>e.L.forEach(x=>{if(x.a==='HPP'&&x.b)es[x.l+'|'+x.b]=(es[x.l+'|'+x.b]||0)+x.d-x.k}));
+ all.forEach(x=>x.est=es[x.l+'|'+x.b]||0);
  // Tanggal HPP = penjualan pertama batch berikutnya (batch bertanggal lebih baru di lini yang sama),
  // sehingga bulan yang sudah lewat tidak berubah saat batch diganti.
- all.filter(x=>x.biaya>0&&aktif[x.l]!==undefined&&x.b!==aktif[x.l]).forEach(x=>{
+ // HPP final = biaya bahan batch. Bila penjualannya sudah dibebani HPP estimasi, yang dicatat saat tutup adalah selisihnya (koreksi).
+ all.filter(x=>(x.biaya>0||x.est)&&aktif[x.l]!==undefined&&x.b!==aktif[x.l]).forEach(x=>{
   const u=ymd(x.b),c=all.filter(y=>y.l===x.l&&y.first&&u&&ymd(y.b)>u).map(y=>y.first).sort()[0];
-  if(!c){W.push('Batch '+x.b+' ('+x.l+'): HPP belum dicatat, menunggu penjualan batch berikutnya.');return}
-  ev.push({d:c,o:2,s:1,ket:'Tutup batch '+x.b+' ('+x.l+')',
-   L:[ln('HPP',x.biaya,0,x.l,x.b),ln('Persediaan Bahan',0,x.biaya,x.l,x.b)]})});
+  if(!c){W.push('Batch '+x.b+' ('+x.l+'): '+(x.est?'HPP masih estimasi, dikoreksi':'HPP belum dicatat, menunggu')+' saat penjualan batch berikutnya.');return}
+  x.tutup=true;const v=x.biaya-x.est;
+  if(x.est&&Math.abs(v)<0.5)return;
+  ev.push({d:c,o:2,s:1,ket:'Tutup batch '+x.b+' ('+x.l+')'+(x.est?', koreksi HPP estimasi':''),
+   L:v>=0?[ln('HPP',v,0,x.l,x.b),ln('Persediaan Bahan',0,v,x.l,x.b)]:[ln('Persediaan Bahan',-v,0,x.l,x.b),ln('HPP',0,-v,x.l,x.b)]})});
+ Object.keys(tanpaEst).forEach(k=>{const[p,l,b]=k.split('|');
+  if(!(all.find(x=>x.l===l&&x.b===b)||{}).tutup)W.push('Produk "'+p+'" (batch '+b+'): HPP estimasi belum diisi, HPP baru masuk saat batch ditutup.')});
  ev.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:a.o-b.o||a.s-b.s);
  let kas=0,no=0;const J=[],kn=L=>L.filter(x=>x.a==='Kas').reduce((s,x)=>s+x.d-x.k,0),
  post=(d,ket,L,t,id,tetap)=>{const a=L.reduce((s,x)=>s+x.d,0),b=L.reduce((s,x)=>s+x.k,0);

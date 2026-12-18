@@ -53,6 +53,16 @@
     function format(n) { return n.toLocaleString('id-ID'); }
     function angkaDari(el) { return Number(el.value.replace(/\D/g, '')); }
 
+    // HPP estimasi per satuan untuk produk pada batch tertentu (disimpan di baris penjualan saat dijual).
+    // Di data produk namanya hargaKulak; null bila belum diisi.
+    function hppSatuan(nama, batch) {
+        const p = cariProduk(nama);
+        if (!p) return null;
+        const x = (p.daftarBatch || []).find(function (y) { return y.batch === batch; });
+        const v = x && x.hargaKulak != null ? x.hargaKulak : (p.batch === batch ? p.hargaKulak : null);
+        return v == null || v === '' ? null : Number(v);
+    }
+
     function cariProduk(nama) {
         return App.state.dataProduk.find(function (p) { return p.nama === nama; });
     }
@@ -148,6 +158,7 @@
         format: format,
         angkaDari: angkaDari,
         cariProduk: cariProduk,
+        hppSatuan: hppSatuan,
         getMitraById: getMitraById,
         setupSwipeQty: setupSwipeQty,
         swipeHorizontal: swipeHorizontal

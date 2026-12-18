@@ -497,7 +497,7 @@
                 const retur = Number(boxes[i].dataset.nilai);
                 const p = u.cariProduk(t.nama);
                 const harga = t.hargaTitip != null ? t.hargaTitip : (p ? p.hargaTitip : 0);
-                return { produk: t.nama, batch: t.batch, laku: t.qty - retur, hargaTitip: harga, subtotal: (t.qty - retur) * harga };
+                return { produk: t.nama, batch: t.batch, laku: t.qty - retur, hargaTitip: harga, subtotal: (t.qty - retur) * harga, hppSatuan: u.hppSatuan(t.nama, t.batch) };
             });
             const baru = Object.assign({}, mitra, {
                 StatusTitip: false,

@@ -32,4 +32,23 @@ for(const s of ['2026-11-30','2026-12-31']){const h=tutup.ringkas(salin(),'next'
  cek('tutup '+s+': neraca dan kas tetap',tutup.hitung(h.db,'next').kas===r.H.kas)}
 const dua=tutup.ringkas(tutup.ringkas(salin(),'next','2026-11-30').db,'next','2026-12-31');
 cek('tutup dua kali berturut tetap sama',dua.sama&&tutup.sidik(tutup.hitung(dua.db,'next'))===tutup.sidik(r.H));
+// ---- HPP estimasi per penjualan, koreksi saat batch ditutup ----
+const hppBatch=(H,b)=>H.J.reduce((t,j)=>t+j.L.filter(x=>x.a==='HPP'&&x.b===b).reduce((u,x)=>u+x.d-x.k,0),0);
+cek('contoh: penjualan batch berjalan sudah dibebani HPP estimasi',hppBatch(r.H,'03-12-26')>0&&r.H.J.some(j=>j.t==='jual'&&j.L.some(x=>x.a==='HPP')));
+const e=salin(),waktu='2026-11-28T03:00:00.000Z',nota={noTransaksi:1796000000000,waktu,mitraId:null,namaMitra:'Umum',saldoSebelum:0,saldoSesudah:0};
+e.data.penjualan.push({...nota,sumber:'jual',produk:'Keripik Singkong',batch:'26-11-26',laku:40,hargaTitip:10000,subtotal:400000,hppSatuan:5000});
+e.data.kas.push({...nota,sumber:'jual',jenis:'masuk',jumlah:400000});
+const he=hit(e);
+cek('estimasi 40x5.000 lalu koreksi: HPP final batch 26-11-26 tetap 320.000',hppBatch(he,'26-11-26')===320000);
+cek('koreksi tercatat sebagai satu jurnal tutup batch (120.000)',he.J.some(j=>/Tutup batch 26-11-26.*koreksi/.test(j.ket)&&j.L[0].d===120000));
+cek('estimasi tidak menyentuh kas: jurnal nota itu hanya Kas 400.000 untuk penjualan',he.J.some(j=>j.t==='jual'&&j.d==='2026-11-28'&&j.L.filter(x=>x.a==='Kas').reduce((t,x)=>t+x.d-x.k,0)===400000&&j.L.some(x=>x.a==='HPP'&&x.d===200000)));
+cek('estimasi: semua jurnal seimbang, tanpa peringatan',he.J.every(j=>Math.abs(j.L.reduce((s,x)=>s+x.d-x.k,0))<1)&&he.W.length===0);
+const he2=tutup.ringkas(e,'next','2026-12-31');
+cek('estimasi + tutup bulan: angka per bulan sama dan HPP final tetap',he2.sama&&hppBatch(tutup.hitung(he2.db,'next'),'26-11-26')===320000);
+const f=salin();f.data.penjualan.forEach(x=>{if(x.produk==='Emping Melinjo')x.hppSatuan=1});
+cek('angka yang tersimpan saat dijual dipakai, bukan Harga kulak sekarang',hppBatch(hit(f),'02-12-26')===f.data.penjualan.filter(x=>x.produk==='Emping Melinjo').reduce((t,x)=>t+x.laku,0));
+const g=salin();g.data.produk.forEach(x=>{if(x.nama==='Emping Melinjo'){x.hargaKulak=null;x.daftarBatch.forEach(y=>y.hargaKulak=null)}});
+const hg=hit(g);
+cek('Harga kulak kosong: tanpa HPP estimasi dan ada peringatan',hppBatch(hg,'02-12-26')===0&&hg.W.some(w=>/Emping Melinjo.*HPP estimasi belum diisi/.test(w)));
+cek('tanpa estimasi: HPP batch tidak berubah dari perilaku lama (kas tetap)',hg.kas===r.H.kas);
 process.exit(gagal?1:0);

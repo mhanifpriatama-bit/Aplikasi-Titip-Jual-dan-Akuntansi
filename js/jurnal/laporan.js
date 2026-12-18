@@ -35,11 +35,12 @@ const V={
   const lb=laba();
   return Object.entries(m).map(([l,v])=>{const z=v.p-v.h-v.b-v.s;
    return kartu(esc(l),kv('Penjualan',N(v.p))+kv('HPP',N(v.h))+(v.b?kv('Beban',N(v.b)):'')+(v.s?kv('Penyusutan',N(v.s)):'')+kv('Laba',N(z),z<0?'bad':'ok',1))}).join('')+
-   ringkas1('Laba bersih',R(lb),lb<0?'bad':'ok')+'<p class="s">Per lini. Baris "Umum" berisi beban umum dan penyusutan alat umum.</p>'},
+   ringkas1('Laba bersih',R(lb),lb<0?'bad':'ok')+'<p class="s">Per lini. Baris "Umum" berisi beban umum dan penyusutan alat umum.</p>'+
+   (H.bt.some(x=>!x.tutup&&x.est>0)?'<p class="s">HPP batch yang masih berjalan adalah estimasi; dikoreksi saat batch ditutup.</p>':'')},
  batch:()=>{const m={};H.J.forEach(j=>j.L.forEach(x=>{if(!x.b)return;const k=x.l+'|'+x.b;m[k]=m[k]||{l:x.l,b:x.b,p:0,h:0};
    if(x.a==='Penjualan')m[k].p+=x.k-x.d;if(x.a==='HPP')m[k].h+=x.d-x.k}));
-  return Object.values(m).map(v=>{const t=v.h>0,z=v.p-v.h;
-   return kartu(esc(v.l)+' · '+esc(v.b),kv('Penjualan',N(v.p))+(t?kv('HPP',N(v.h))+kv('Laba',N(z),z<0?'bad':'ok',1):kv('HPP','belum ada')),
+  return Object.values(m).map(v=>{const t=!!(H.bt.find(y=>y.l===v.l&&y.b===v.b)||{}).tutup,z=v.p-v.h;
+   return kartu(esc(v.l)+' · '+esc(v.b),kv('Penjualan',N(v.p))+(v.h>0?kv(t?'HPP':'HPP estimasi',N(v.h))+kv(t?'Laba':'Laba sementara',N(z),z<0?'bad':'ok',1):kv('HPP','belum ada')),
     `<span class="chip">${t?'Tutup':'Berjalan'}</span>`)}).join('')||kosong()},
  neraca:()=>{const s=n=>sal(n).s,la=laba(),
   as=s('Kas')+s('Piutang Mitra')+s('Persediaan Bahan')+s('Peralatan')-s('Akumulasi Penyusutan'),

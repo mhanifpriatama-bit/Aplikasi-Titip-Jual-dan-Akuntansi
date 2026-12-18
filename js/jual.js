@@ -238,7 +238,7 @@
                 const qty = Number(it.querySelector('.jumlah-box').dataset.nilai);
                 const harga = Number(it.dataset.harga);
                 // hargaTitip = harga satuan, nama field yang dipakai Riwayat
-                return { produk: p.nama, batch: p.batch, laku: qty, hargaTitip: harga, subtotal: qty * harga };
+                return { produk: p.nama, batch: p.batch, laku: qty, hargaTitip: harga, subtotal: qty * harga, hppSatuan: u.hppSatuan(p.nama, p.batch) };
             });
             if (!items.length && !h.utangLama) { u.showNotif('Tambahkan produk dulu'); return; }
             if (b.umum && h.selisih < 0) { u.showNotif('Umum harus bayar lunas'); return; }

@@ -155,7 +155,7 @@
             '<label>Batch<select class="input-mitra isi-batch"></select></label>' +
             '</div>' +
             '<div class="rw-form">' +
-            isian('isi-kulak', 'Kulak', p && p.hargaKulak, angka + ' title="Harga kulak (opsional)" placeholder="opsional"') +
+            isian('isi-kulak', 'HPP est.', p && p.hargaKulak, angka + ' title="HPP estimasi per satuan jual (opsional). Membebani HPP tiap penjualan sebelum batch ditutup; dikoreksi saat batch ditutup." placeholder="per satuan"') +
             isian('isi-titip', 'Titip', p && p.hargaTitip, angka + ' title="Harga titip/diskon/reseller"') +
             isian('isi-jual', 'Jual', p && p.hargaJual, angka + ' title="Harga jual"') +
             '</div>' +
