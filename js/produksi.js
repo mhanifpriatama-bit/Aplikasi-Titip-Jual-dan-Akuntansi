@@ -152,7 +152,7 @@
             isian('isi-produk', 'Produk', p && p.nama, terpakai ? 'readonly title="Sudah terpakai, tidak bisa diganti"' : 'type="text"') +
             isian('isi-satuan', 'Satuan', p && p.satuan, 'type="text"') +
             isian('isi-singkatan', 'Ikon', p && p.singkatan, 'type="text" maxlength="4" placeholder="otomatis" title="Singkatan di ikon. Kosong = otomatis dari huruf pertama tiap kata"') +
-            baris('Bahan', '<select class="input-mitra isi-bahan" title="Dari Pengeluaran"><option value="">—</option>' +
+            baris('Lini', '<select class="input-mitra isi-bahan" title="Dari Pengeluaran"><option value="">—</option>' +
                 namaBahan.map(function (n) { return '<option value="' + u.escapeHtml(n) + '"' + (n === bahan0 ? ' selected' : '') + '>' + u.escapeHtml(n) + '</option>'; }).join('') +
                 '</select>') +
             baris('Batch', '<select class="input-mitra isi-batch"></select>') +
