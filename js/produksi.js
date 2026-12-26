@@ -81,7 +81,7 @@
             const baru = p && batchBaru(p, peta);
             if (!p) tr.className = 'baris-baru';
             tr.innerHTML = p
-                ? '<td>' + u.escapeHtml(p.nama) + '</td><td title="order + default titipan">' + u.escapeHtml(teksOrder(p.nama)) + '</td><td>' +
+                ? '<td>' + u.ikonHTML(p.nama) + ' ' + u.escapeHtml(p.nama) + '</td><td title="order + default titipan">' + u.escapeHtml(teksOrder(p.nama)) + '</td><td>' +
                     u.escapeHtml(formatBatch(p.batch)) + (baru ? '<span class="tanda-baru" role="button" aria-label="Ada batch baru">!</span>' : '') + '</td>'
                 : '<td>+</td><td></td><td></td>';
             tr.addEventListener('click', function () { bukaFormProduk(tr, p); });
@@ -147,6 +147,7 @@
             '<div class="rw-form">' +
             isian('isi-produk', 'Produk', p && p.nama, terpakai ? 'readonly title="Sudah terpakai, tidak bisa diganti"' : 'type="text"') +
             isian('isi-satuan', 'Satuan', p && p.satuan, 'type="text"') +
+            isian('isi-singkatan', 'Ikon', p && p.singkatan, 'type="text" maxlength="4" placeholder="otomatis" title="Singkatan di ikon. Kosong = otomatis dari huruf pertama tiap kata"') +
             '</div>' +
             '<div class="rw-form">' +
             '<label>Bahan<select class="input-mitra isi-bahan" title="Dari Pengeluaran"><option value="">—</option>' +
@@ -216,7 +217,8 @@
                 hargaKulak: ambil('isi-kulak') === '' ? null : Number(ambil('isi-kulak')),
                 hargaTitip: Number(ambil('isi-titip')),
                 hargaJual: Number(ambil('isi-jual')),
-                satuan: ambil('isi-satuan')
+                satuan: ambil('isi-satuan'),
+                singkatan: ambil('isi-singkatan').toUpperCase()
             }));
             try {
                 await dbApi.simpanProduk(baru, p && p.nama);

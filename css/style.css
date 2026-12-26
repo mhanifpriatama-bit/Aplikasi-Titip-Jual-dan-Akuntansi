@@ -524,3 +524,9 @@ input.kombo-in:disabled { opacity: .6; }
 .baris-order td { background: #fff3e0; }
 .baris-order td:last-child { color: #e65100; font-weight: 700; }
 .default-titip { color: #9e9e9e; }
+
+/* Ikon produk */
+.ikon-produk { display: inline-block; min-width: 2.2em; padding: 1px 6px; border-radius: 8px; font-size: .8em; font-weight: bold; text-align: center; letter-spacing: .5px; vertical-align: middle; }
+.ikon-item { white-space: nowrap; }
+.default-titip .ikon-produk { opacity: .55; }
+.tabel-riwayat td.status-utang { background: #ffcdd2; }

@@ -17,8 +17,8 @@
 
     // Kolom kedua: titipan berjalan; bila tidak ada, default produk dan jumlahnya (abu-abu)
     function keteranganHTML(m) {
-        if (m.Titipan && m.Titipan.length) return u.escapeHtml(ringkasanTitipan(m));
-        if (m.defaultTitipan) return '<span class="default-titip">' + u.escapeHtml(m.defaultTitipan + ' ×' + (m.defaultQtyTitipan || 1)) + '</span>';
+        if (m.Titipan && m.Titipan.length) return u.ringkasIkon(m.Titipan.map(function (t) { return { nama: t.nama, qty: t.qty }; }));
+        if (m.defaultTitipan) return '<span class="default-titip">' + u.ringkasIkon([{ nama: m.defaultTitipan, qty: m.defaultQtyTitipan || 1 }]) + '</span>';
         return '—';
     }
 
@@ -428,7 +428,7 @@
 
         const baris = mitra.Titipan.map(function (t) {
             return '<div class="titipan-item"><div class="row-line ambil-line">' +
-                '<div class="field">' + u.escapeHtml(t.nama) + ' ×' + t.qty + '</div>' +
+                '<div class="field">' + u.ikonHTML(t.nama) + ' ' + u.escapeHtml(t.nama) + ' ×' + t.qty + '</div>' +
                 '<div class="field field-qty"><label>Retur</label>' +
                 '<div class="jumlah-box" data-nilai="0" data-min="0" data-max="' + t.qty + '">' +
                 '<span class="hint kiri">−</span><span class="nilai">0</span><span class="hint kanan">+</span>' +

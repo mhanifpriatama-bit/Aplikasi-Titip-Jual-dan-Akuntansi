@@ -63,6 +63,36 @@
         return v == null || v === '' ? null : Number(v);
     }
 
+    // Ikon produk: singkatan dari huruf pertama tiap kata (angka diambil digit pertamanya),
+    // atau isian Singkatan di form produk bila ada. Latar sama per lini, warna huruf beda per produk.
+    function singkatan(nama) {
+        const p = cariProduk(nama);
+        if (p && p.singkatan) return String(p.singkatan).toUpperCase();
+        const s = String(nama || '').split(/\s+/).filter(Boolean).map(function (k) { return k.charAt(0).toUpperCase(); }).join('');
+        return s || '?';
+    }
+    function hash(s) {
+        let h = 0;
+        for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+        return h;
+    }
+    const WARNA_HURUF = ['#ffffff', '#ffe082', '#a5f3fc', '#fbcfe8', '#bbf7d0', '#fed7aa', '#ddd6fe', '#fef08a'];
+    function ikonHTML(nama) {
+        const p = cariProduk(nama);
+        const lini = String(p && p.bahan || 'Tanpa lini').toLowerCase();
+        const latar = 'hsl(' + (hash(lini) % 360) + ',55%,30%)';
+        const huruf = WARNA_HURUF[hash(String(nama)) % WARNA_HURUF.length];
+        return '<span class="ikon-produk" title="' + escapeHtml(nama) + '" style="background:' + latar + ';color:' + huruf + '">' +
+            escapeHtml(singkatan(nama)) + '</span>';
+    }
+    // [{nama, qty}] -> "2 OVM, 1 UM9" dalam bentuk ikon
+    function ringkasIkon(items) {
+        const jml = {};
+        items.forEach(function (x) { if (x.qty > 0) jml[x.nama] = (jml[x.nama] || 0) + x.qty; });
+        const k = Object.keys(jml);
+        return k.length ? k.map(function (n) { return '<span class="ikon-item">' + jml[n] + ' ' + ikonHTML(n) + '</span>'; }).join(' ') : '';
+    }
+
     function cariProduk(nama) {
         return App.state.dataProduk.find(function (p) { return p.nama === nama; });
     }
@@ -158,6 +188,8 @@
         format: format,
         angkaDari: angkaDari,
         cariProduk: cariProduk,
+        ikonHTML: ikonHTML,
+        ringkasIkon: ringkasIkon,
         hppSatuan: hppSatuan,
         getMitraById: getMitraById,
         setupSwipeQty: setupSwipeQty,

@@ -44,7 +44,7 @@
                 baris('No', n.nomor) + baris('Tgl', u.tanggalDMY(i.waktu) + ' ' + jam) +
                 baris(i.sumber === 'jual' ? 'Pembeli' : 'Mitra', i.namaMitra) + '<hr>';
             n.jual.forEach(function (r) {
-                h += '<div>' + u.escapeHtml(r.produk) + '</div>' +
+                h += '<div>' + u.ikonHTML(r.produk) + ' ' + u.escapeHtml(r.produk) + '</div>' +
                     baris(r.laku + ' × ' + angka(r.hargaTitip), angka(r.subtotal));
             });
             if (n.jual.length) h += '<hr>' + baris('Penjualan', angka(n.total), true);
@@ -135,18 +135,17 @@
         orders.forEach(function (o) {
             const tr = document.createElement('tr');
             tr.className = 'baris-riwayat baris-order';
-            tr.innerHTML = [u.tanggalDMY(o.waktu), o.namaMitra, 'Order'].map(function (v) { return '<td>' + u.escapeHtml(v) + '</td>'; }).join('');
+            tr.innerHTML = '<td>' + u.escapeHtml(u.tanggalDMY(o.waktu)) + '</td><td>' + u.escapeHtml(o.namaMitra) + '</td><td>' +
+                (u.ringkasIkon(o.items.map(function (x) { return { nama: x.produk, qty: x.qty }; })) || 'Order') + '</td>';
             tr.addEventListener('click', function () { App.jual.bukaOrder(o); });
             badan.appendChild(tr);
         });
         daftar.forEach(function (n) {
             const tr = document.createElement('tr');
             tr.className = 'baris-riwayat';
-            tr.innerHTML = [
-                u.tanggalDMY(n.info.waktu),
-                n.info.namaMitra,
-                n.status
-            ].map(function (v) { return '<td>' + u.escapeHtml(v) + '</td>'; }).join('');
+            const ik = u.ringkasIkon(n.jual.map(function (r) { return { nama: r.produk, qty: r.laku }; }));
+            tr.innerHTML = '<td>' + u.escapeHtml(u.tanggalDMY(n.info.waktu)) + '</td><td>' + u.escapeHtml(n.info.namaMitra) +
+                '</td><td class="sel-status status-' + n.status.toLowerCase() + '" title="' + n.status + '">' + (ik || u.escapeHtml(n.status)) + '</td>';
             tr.addEventListener('click', function () {
                 const sudah = tr.nextElementSibling && tr.nextElementSibling.classList.contains('form-row');
                 badan.querySelectorAll('.form-row').forEach(function (f) { f.remove(); });
