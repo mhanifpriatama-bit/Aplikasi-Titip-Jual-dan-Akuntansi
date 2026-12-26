@@ -133,9 +133,13 @@
     }
 
     function bangunFormProduk(tr, p, batchAwal, peta, terpakai) {
+        // satu baris formulir: label di kiri, isian di kanan
+        function baris(label, isi) {
+            return '<div class="baris-isi"><div class="sel-label">' + label + '</div><div class="sel-isi">' + isi + '</div></div>';
+        }
         function isian(kelas, label, nilai, atribut) {
-            return '<label>' + label + '<input class="input-mitra ' + kelas + '" value="' +
-                u.escapeHtml(nilai == null ? '' : nilai) + '" ' + (atribut || '') + '></label>';
+            return baris(label, '<input class="input-mitra ' + kelas + '" value="' +
+                u.escapeHtml(nilai == null ? '' : nilai) + '" ' + (atribut || '') + '>');
         }
         const angka = 'type="number" min="0" inputmode="numeric"';
         const namaBahan = Object.keys(peta).map(function (k) { return peta[k].nama; }).sort();
@@ -144,21 +148,17 @@
         f.className = 'form-row';
         f.innerHTML = '<td colspan="4"><div class="form-wrapper"><div class="form-inner">' +
             (p ? '<div>Kode: ' + u.escapeHtml(p.kode) + '</div>' : '') +
-            '<div class="rw-form">' +
+            '<div class="tabel-isi">' +
             isian('isi-produk', 'Produk', p && p.nama, terpakai ? 'readonly title="Sudah terpakai, tidak bisa diganti"' : 'type="text"') +
             isian('isi-satuan', 'Satuan', p && p.satuan, 'type="text"') +
             isian('isi-singkatan', 'Ikon', p && p.singkatan, 'type="text" maxlength="4" placeholder="otomatis" title="Singkatan di ikon. Kosong = otomatis dari huruf pertama tiap kata"') +
-            '</div>' +
-            '<div class="rw-form">' +
-            '<label>Bahan<select class="input-mitra isi-bahan" title="Dari Pengeluaran"><option value="">—</option>' +
-            namaBahan.map(function (n) { return '<option value="' + u.escapeHtml(n) + '"' + (n === bahan0 ? ' selected' : '') + '>' + u.escapeHtml(n) + '</option>'; }).join('') +
-            '</select></label>' +
-            '<label>Batch<select class="input-mitra isi-batch"></select></label>' +
-            '</div>' +
-            '<div class="rw-form">' +
+            baris('Bahan', '<select class="input-mitra isi-bahan" title="Dari Pengeluaran"><option value="">—</option>' +
+                namaBahan.map(function (n) { return '<option value="' + u.escapeHtml(n) + '"' + (n === bahan0 ? ' selected' : '') + '>' + u.escapeHtml(n) + '</option>'; }).join('') +
+                '</select>') +
+            baris('Batch', '<select class="input-mitra isi-batch"></select>') +
             isian('isi-kulak', 'HPP est.', p && p.hargaKulak, angka + ' title="HPP estimasi per satuan jual (opsional). Membebani HPP tiap penjualan sebelum batch ditutup; dikoreksi saat batch ditutup." placeholder="per satuan"') +
-            isian('isi-titip', 'Titip', p && p.hargaTitip, angka + ' title="Harga titip/diskon/reseller"') +
-            isian('isi-jual', 'Jual', p && p.hargaJual, angka + ' title="Harga jual"') +
+            isian('isi-titip', 'Harga titip', p && p.hargaTitip, angka + ' title="Harga titip/diskon/reseller"') +
+            isian('isi-jual', 'Harga jual', p && p.hargaJual, angka + ' title="Harga jual"') +
             '</div>' +
             '<div class="form-actions"><button class="btn-batal">Batal</button>' +
             '<button class="btn-simpan">Simpan</button></div></div></div></td>';

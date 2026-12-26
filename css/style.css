@@ -537,3 +537,12 @@ input.kombo-in:disabled { opacity: .6; }
 .dot-batch.hijau { background: #43a047; }
 .dot-batch.merah { background: #e53935; cursor: pointer; margin: 0; box-shadow: 0 0 0 3px rgba(229,57,53,.25); }
 .tabel-produk .tanda-baru.dot-batch { width: 1.5em; height: 1.5em; line-height: 0; margin-left: 0; }
+
+/* Form produk berbentuk tabel isian: label kiri, isian kanan */
+.tabel-isi { border: 1px solid #90a4ae; border-radius: 10px; overflow: hidden; background: #fff; margin: 8px 0; }
+.tabel-isi .baris-isi { display: flex; align-items: stretch; border-bottom: 1px solid #cfd8dc; }
+.tabel-isi .baris-isi:last-child { border-bottom: 0; }
+.tabel-isi .sel-label { flex: 0 0 34%; padding: 10px 8px; background: #e3edf5; color: #37474f; font-weight: bold; border-right: 1px solid #cfd8dc; display: flex; align-items: center; }
+.tabel-isi .sel-isi { flex: 1 1 0; min-width: 0; padding: 4px 6px; display: flex; align-items: center; }
+.tabel-isi .sel-isi input, .tabel-isi .sel-isi select { width: 100%; box-sizing: border-box; border: 0; background: transparent; margin: 0; padding: 8px 4px; box-shadow: none; }
+.tabel-isi .sel-isi input:focus { outline: 2px solid #1e88e5; background: #f5faff; }
