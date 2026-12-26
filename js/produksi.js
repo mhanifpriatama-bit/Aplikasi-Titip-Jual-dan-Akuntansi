@@ -67,28 +67,23 @@
         (await dbApi.ambilSemua('order')).forEach(function (o) {
             o.items.forEach(function (x) { order[x.produk] = (order[x.produk] || 0) + x.qty; });
         });
-        // sama dengan kolom titipan di menu Titip: titipan berjalan; bila tidak ada, default
+        // DT: jumlah default titipan semua mitra, per produk
         st.dataMitra.forEach(function (m) {
-            if (m.Titipan && m.Titipan.length) {
-                m.Titipan.forEach(function (t) { titip[t.nama] = (titip[t.nama] || 0) + (Number(t.qty) || 0); });
-            } else if (m.defaultTitipan) {
-                titip[m.defaultTitipan] = (titip[m.defaultTitipan] || 0) + (Number(m.defaultQtyTitipan) || 1);
-            }
+            if (m.defaultTitipan) titip[m.defaultTitipan] = (titip[m.defaultTitipan] || 0) + (Number(m.defaultQtyTitipan) || 1);
         });
-        function teksOrder(nama) {
-            const a = order[nama] || 0, b = titip[nama] || 0;
-            return a + b === 0 ? '—' : a && b ? (a + b) + ' (' + a + '+' + b + ')' : String(a + b);
-        }
-        el.innerHTML = '<div class="kepala-halaman"><span>Catatan Produk</span></div><table class="tabel-produk"><thead><tr><th>Produk</th><th>Order</th><th>Batch</th></tr></thead><tbody></tbody></table>';
+        function angkaAtauStrip(n) { return n ? String(n) : '—'; }
+        el.innerHTML = '<div class="kepala-halaman"><span>Catatan Produk</span></div><table class="tabel-produk"><thead><tr><th title="Ikon produk"></th><th title="Default titipan">DT</th><th title="Order">ORD</th><th title="Batch">BT</th></tr></thead><tbody></tbody></table>';
         const badan = el.querySelector('tbody');
         st.dataProduk.concat(null).forEach(function (p) {
             const tr = document.createElement('tr');
             const baru = p && batchBaru(p, peta);
             if (!p) tr.className = 'baris-baru';
             tr.innerHTML = p
-                ? '<td>' + u.ikonHTML(p.nama) + ' ' + u.escapeHtml(p.nama) + '</td><td title="order + default titipan">' + u.escapeHtml(teksOrder(p.nama)) + '</td><td>' +
-                    u.escapeHtml(formatBatch(p.batch)) + (baru ? '<span class="tanda-baru" role="button" aria-label="Ada batch baru">!</span>' : '') + '</td>'
-                : '<td>+</td><td></td><td></td>';
+                ? '<td>' + u.ikonHTML(p.nama) + '</td><td title="Default titipan">' + angkaAtauStrip(titip[p.nama]) +
+                    '</td><td title="Order">' + angkaAtauStrip(order[p.nama]) + '</td><td>' +
+                    (baru ? '<span class="dot-batch merah tanda-baru" role="button" title="Batch baru ' + u.escapeHtml(baru) + ', ketuk untuk memulai" aria-label="Ada batch baru"></span>'
+                          : '<span class="dot-batch hijau" title="Batch ' + u.escapeHtml(formatBatch(p.batch)) + '"></span>') + '</td>'
+                : '<td>+</td><td></td><td></td><td></td>';
             tr.addEventListener('click', function () { bukaFormProduk(tr, p); });
             if (baru) tr.querySelector('.tanda-baru').addEventListener('click', function (e) {
                 e.stopPropagation();
@@ -97,9 +92,9 @@
                 if (sudah) return;
                 const d = document.createElement('tr');
                 d.className = 'form-row';
-                d.innerHTML = '<td colspan="3"><div class="form-wrapper"><div class="form-inner">' +
+                d.innerHTML = '<td colspan="4"><div class="form-wrapper"><div class="form-inner">' +
                     '<div>Ada batch baru untuk <b>' + u.escapeHtml(p.nama) + '</b> (' + u.escapeHtml(p.bahan) + '): <b>' +
-                    u.escapeHtml(baru) + '</b>. Mulai batch baru?</div>' +
+                    u.escapeHtml(baru) + '</b>. Tutup batch ' + u.escapeHtml(formatBatch(p.batch)) + ' dan mulai batch baru?</div>' +
                     '<div class="form-actions"><button class="btn-batal">Tidak</button><button class="btn-simpan">Ya</button></div>' +
                     '</div></div></td>';
                 tr.after(d);
@@ -147,7 +142,7 @@
         const bahan0 = p && p.bahan || '';
         const f = document.createElement('tr');
         f.className = 'form-row';
-        f.innerHTML = '<td colspan="3"><div class="form-wrapper"><div class="form-inner">' +
+        f.innerHTML = '<td colspan="4"><div class="form-wrapper"><div class="form-inner">' +
             (p ? '<div>Kode: ' + u.escapeHtml(p.kode) + '</div>' : '') +
             '<div class="rw-form">' +
             isian('isi-produk', 'Produk', p && p.nama, terpakai ? 'readonly title="Sudah terpakai, tidak bisa diganti"' : 'type="text"') +
