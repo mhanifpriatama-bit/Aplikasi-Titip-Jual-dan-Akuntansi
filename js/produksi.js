@@ -68,7 +68,7 @@
             o.items.forEach(function (x) { order[x.produk] = (order[x.produk] || 0) + x.qty; });
         });
         st.dataMitra.forEach(function (m) {
-            if (m.defaultTitipan) titip[m.defaultTitipan] = (titip[m.defaultTitipan] || 0) + (Number(m.defaultQtyTitipan) || 1);
+            if (m.defaultTitipan && !(m.Titipan && m.Titipan.length)) titip[m.defaultTitipan] = (titip[m.defaultTitipan] || 0) + (Number(m.defaultQtyTitipan) || 1);
         });
         function teksOrder(nama) {
             const a = order[nama] || 0, b = titip[nama] || 0;
