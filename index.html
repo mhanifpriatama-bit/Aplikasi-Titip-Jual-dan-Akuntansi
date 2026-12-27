@@ -135,6 +135,16 @@ details.set label{margin-top:6px}
 .gl.h{font-size:.7em;color:var(--mu);border-top:0;padding:5px 12px 0}
 .gl .a{min-width:0;overflow-wrap:anywhere}
 .gl .a.kr{padding-left:16px}
+.gb{border-top:1px solid var(--bd);padding:6px 0 0}
+.gb .gn{padding:0 12px;min-width:0;overflow-wrap:anywhere}
+.gb .gn.kr{padding-left:28px}
+.gb .gl.s{border-top:0;padding:0 12px 6px}
+.gb.ada{cursor:pointer}
+.gb.ada .gn::after{content:' ›';color:var(--mu)}
+.gb.ada.open .gn::after{content:' ⌄'}
+.gb .det{display:none;padding:0 12px 6px}
+.gb.open .det{display:block}
+.gl.h+.gb{border-top:0}
 .gl.tt{background:#faf8f7}
 .kv{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;border-top:1px solid var(--bd)}
 .kv.t{font-weight:700;background:#faf8f7}

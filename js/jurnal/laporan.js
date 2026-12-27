@@ -11,7 +11,7 @@ const JT=()=>mode==='rinci'?H.J:rekap(H.J,H.maxD);
 const V={
  jurnal:()=>JT().map(j=>`<section class="k"><header class="kh"><b>${esc(j.ket)}</b><span class="tg">${fd(j.d)} · #${j.no}</span></header>`+
   `<div class="gl h"><span></span><span class="n">Debit</span><span class="n">Kredit</span></div>`+
-  j.L.map(x=>`<div class="gl"><span class="a${x.k&&!x.d?' kr':''}">${x.a}${label(x)?`<span class="sm">${esc(label(x))}</span>`:''}</span><span class="n">${x.d?N(x.d):''}</span><span class="n">${x.k?N(x.k):''}</span></div>`).join('')+
+  j.L.map(x=>`<div class="gb${label(x)?' ada':''}"><div class="gn${x.k&&!x.d?' kr':''}">${x.a}</div><div class="gl s"><span></span><span class="n">${x.d?N(x.d):''}</span><span class="n">${x.k?N(x.k):''}</span></div>${label(x)?`<div class="sm det">${esc(label(x))}</div>`:''}</div>`).join('')+
   '</section>').join('')||kosong(),
  besar:()=>{let s=0;const nd=ND.has(akun),rows=[];
   JT().forEach(j=>j.L.filter(x=>x.a===akun).forEach(x=>{s+=nd?x.d-x.k:x.k-x.d;
@@ -19,7 +19,7 @@ const V={
   return`<select id="sa" aria-label="Akun">${AK.map(a=>`<option ${a===akun?'selected':''}>${a}</option>`).join('')}</select>`+
    ringkas1('Saldo akhir',R(s))+(rows.length?`<section class="k">${rows.join('')}</section>`:kosong())},
  saldo:()=>{let a=0,b=0;const ok=()=>Math.abs(a-b)<1,
-  rows=AK.map(n=>{const v=sal(n);a+=v.d;b+=v.k;return`<div class="gl"><span class="a">${n}</span><span class="n">${v.d?N(v.d):''}</span><span class="n">${v.k?N(v.k):''}</span></div>`}).join('');
+  rows=AK.map(n=>{const v=sal(n);a+=v.d;b+=v.k;return`<div class="gb"><div class="gn">${n}</div><div class="gl s"><span></span><span class="n">${v.d?N(v.d):''}</span><span class="n">${v.k?N(v.k):''}</span></div></div>`}).join('');
   return`<section class="k"><div class="gl h"><span></span><span class="n">Debit</span><span class="n">Kredit</span></div>${rows}`+
    `<div class="gl tt"><b>Total</b><b class="n">${N(a)}</b><b class="n">${N(b)}</b></div></section>`+
    `<p class="${ok()?'ok':'bad'}">${ok()?'Seimbang':'Tidak seimbang: '+R(a-b)}</p>`},
