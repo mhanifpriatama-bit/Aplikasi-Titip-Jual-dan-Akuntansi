@@ -71,24 +71,65 @@
         closeAllForms();
         if (sudahTerbuka) return;
 
-        function isian(kelas, tipe, label, nilai) {
-            return '<input type="' + tipe + '" class="input-mitra ' + kelas + '" placeholder="' + label +
-                '" aria-label="' + label + '" value="' + u.escapeHtml(nilai || '') + '" autocomplete="off">';
+        // satu baris formulir: label di kiri, isian di kanan
+        function baris(label, isi) {
+            return '<div class="baris-isi"><div class="sel-label">' + label + '</div><div class="sel-isi">' + isi + '</div></div>';
+        }
+        function isian(kelas, tipe, label, nilai, atribut) {
+            return baris(label, '<input type="' + tipe + '" class="input-mitra ' + kelas + '" aria-label="' + label +
+                '" value="' + u.escapeHtml(nilai == null ? '' : nilai) + '" autocomplete="off" ' + (atribut || '') + '>');
+        }
+        function opsiProduk(terpilih) {
+            return '<option value="">—</option>' + st.DAFTAR_PRODUK.map(function (n) {
+                return '<option value="' + u.escapeHtml(n) + '"' + (n === terpilih ? ' selected' : '') + '>' + u.escapeHtml(n) + '</option>';
+            }).join('');
+        }
+        function barisTitipan(t) {
+            t = t || {};
+            return '<div class="titip-baris" data-harga="' + (t.hargaTitip == null ? '' : t.hargaTitip) + '">' +
+                '<select class="input-mitra tb-produk" aria-label="Produk">' + opsiProduk(t.nama) + '</select>' +
+                '<input type="text" class="input-mitra tb-batch" placeholder="batch" aria-label="Batch" value="' + u.escapeHtml(t.batch || '') + '">' +
+                '<input type="number" min="1" inputmode="numeric" class="input-mitra tb-qty" placeholder="qty" aria-label="Jumlah" value="' + (t.qty || '') + '">' +
+                '<button type="button" class="tb-hapus" aria-label="Hapus baris">×</button></div>';
         }
         const formRow = document.createElement('tr');
         formRow.className = 'form-row form-mitra';
+        const noUrut0 = mitra ? mitra.NoUrut : st.dataMitra.reduce(function (n, m) { return Math.max(n, m.NoUrut); }, 0) + 1;
         formRow.innerHTML =
             '<td colspan="2"><div class="form-wrapper"><div class="form-inner">' +
+            '<div class="tabel-isi">' +
+            isian('isi-no', 'number', 'No urut', noUrut0, 'min="1" inputmode="numeric"') +
             isian('isi-nama', 'text', 'Nama mitra', mitra && mitra.NamaMitra) +
             isian('isi-wa', 'tel', 'Nomor WA', mitra && mitra.NomorWA) +
             isian('isi-alamat', 'text', 'Alamat', mitra && mitra.Alamat) +
+            baris('Default titip', '<select class="input-mitra isi-defproduk" aria-label="Default titipan">' + opsiProduk(mitra ? mitra.defaultTitipan : st.DAFTAR_PRODUK[0]) + '</select>') +
+            isian('isi-defqty', 'number', 'Jumlah default', mitra ? mitra.defaultQtyTitipan : 1, 'min="1" inputmode="numeric"') +
+            isian('isi-saldo', 'number', 'Saldo (− utang)', mitra ? (mitra.Saldo || 0) : 0, 'inputmode="numeric" title="Negatif = utang mitra, positif = deposit"') +
+            baris('Titipan berjalan', '<div class="titip-daftar">' +
+                ((mitra && mitra.Titipan) || []).map(barisTitipan).join('') +
+                '</div><button type="button" class="tb-tambah">+ Tambah</button>') +
+            '</div>' +
             '<div class="form-actions">' +
-            (mitra && mitra.Saldo ? '<span class="info-saldo ' + (mitra.Saldo < 0 ? 'utang' : 'deposit') + '">' +
-                (mitra.Saldo < 0 ? 'Utang' : 'Deposit') + ' Rp' + Math.abs(mitra.Saldo).toLocaleString('id-ID') + '</span>' : '') +
             '<button class="btn-batal">Batal</button>' +
             '<button class="btn-simpan">Simpan</button>' +
             '</div></div></div></td>';
+        const daftarTitip = formRow.querySelector('.titip-daftar');
+        function pasangKombo() { daftarTitip.querySelectorAll('select.tb-produk').forEach(function (sel) { if (!sel.komboAda) { sel.komboAda = true; u.kombo(sel, { placeholder: 'Produk' }); } }); }
         tr.after(formRow);
+        u.kombo(formRow.querySelector('.isi-defproduk'), { placeholder: 'Produk' });
+        pasangKombo();
+        formRow.querySelector('.tb-tambah').addEventListener('click', function () {
+            daftarTitip.insertAdjacentHTML('beforeend', barisTitipan());
+            pasangKombo();
+        });
+        daftarTitip.addEventListener('click', function (e) {
+            if (e.target.classList.contains('tb-hapus')) e.target.closest('.titip-baris').remove();
+        });
+        daftarTitip.addEventListener('change', function (e) {
+            if (!e.target.classList.contains('tb-produk')) return;
+            const b = e.target.closest('.titip-baris'), pr = u.cariProduk(e.target.value);
+            if (pr) { b.querySelector('.tb-batch').value = pr.batch || ''; b.dataset.harga = pr.hargaTitip; }
+        });
         requestAnimationFrame(function () {
             formRow.classList.add('open');
             if (gulirKeForm) {
@@ -116,16 +157,35 @@
             });
             if (kembar) { u.showNotif('Nama sudah ada'); return; }
 
-            const data = Object.assign({}, mitra || {
-                NoUrut: st.dataMitra.reduce(function (n, m) { return Math.max(n, m.NoUrut); }, 0) + 1,
-                StatusTitip: false,
-                Titipan: [],
-                defaultTitipan: st.DAFTAR_PRODUK[0] || '',
-                defaultQtyTitipan: 1
-            }, {
+            const titipan = [];
+            const barisT = formRow.querySelectorAll('.titip-baris');
+            for (const b of barisT) {
+                const nama = b.querySelector('.tb-produk').value;
+                const qty = parseInt(b.querySelector('.tb-qty').value, 10);
+                if (!nama && !b.querySelector('.tb-qty').value) continue;
+                if (!nama) { u.showNotif('Titipan: produk wajib dipilih'); return; }
+                if (!qty || qty < 1) { u.showNotif('Titipan: jumlah minimal 1'); return; }
+                const pr = u.cariProduk(nama);
+                const hg = b.dataset.harga;
+                titipan.push({
+                    nama: nama, qty: qty,
+                    batch: b.querySelector('.tb-batch').value.trim() || (pr ? pr.batch : ''),
+                    hargaTitip: hg !== '' && hg != null ? Number(hg) : (pr ? pr.hargaTitip : 0)
+                });
+            }
+            const noUrut = parseInt(formRow.querySelector('.isi-no').value, 10);
+            if (!noUrut || noUrut < 1) { u.showNotif('No urut minimal 1'); return; }
+            const defQty = parseInt(formRow.querySelector('.isi-defqty').value, 10);
+            const data = Object.assign({}, mitra || {}, {
+                NoUrut: noUrut,
                 NamaMitra: nama,
                 NomorWA: formRow.querySelector('.isi-wa').value.trim(),
-                Alamat: formRow.querySelector('.isi-alamat').value.trim()
+                Alamat: formRow.querySelector('.isi-alamat').value.trim(),
+                defaultTitipan: formRow.querySelector('.isi-defproduk').value,
+                defaultQtyTitipan: defQty > 0 ? defQty : 1,
+                Saldo: Number(formRow.querySelector('.isi-saldo').value) || 0,
+                Titipan: titipan,
+                StatusTitip: titipan.length > 0
             });
             simpan.disabled = true;
             let id;

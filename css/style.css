@@ -546,3 +546,13 @@ input.kombo-in:disabled { opacity: .6; }
 .tabel-isi .sel-isi { flex: 1 1 0; min-width: 0; padding: 4px 6px; display: flex; align-items: center; }
 .tabel-isi .sel-isi input, .tabel-isi .sel-isi select { width: 100%; box-sizing: border-box; border: 0; background: transparent; margin: 0; padding: 8px 4px; box-shadow: none; }
 .tabel-isi .sel-isi input:focus { outline: 2px solid #1e88e5; background: #f5faff; }
+
+/* Form mitra: baris titipan berjalan */
+.titip-daftar { width: 100%; }
+.titip-baris { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px dotted #b0bec5; }
+.titip-baris .tb-produk, .titip-baris .kombo-in { flex: 1 1 100%; min-width: 0; }
+.titip-baris .tb-batch { flex: 1.3 1 0; min-width: 0; }
+.titip-baris .tb-qty { flex: 0.8 1 0; min-width: 0; }
+.tb-hapus { flex: 0 0 auto; width: 28px; height: 28px; border: 0; border-radius: 50%; background: #e53935; color: #fff; font-weight: bold; padding: 0; }
+.tb-tambah { border: 1px dashed #78909c; background: transparent; border-radius: 8px; padding: 4px 10px; color: #37474f; }
+.sel-isi:has(.titip-daftar) { flex-wrap: wrap; align-items: flex-start; }
