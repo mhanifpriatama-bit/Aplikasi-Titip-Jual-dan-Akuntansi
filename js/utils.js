@@ -93,6 +93,19 @@
         return k.length ? k.map(function (n) { return '<span class="ikon-item">' + jml[n] + ' ' + ikonHTML(n) + '</span>'; }).join(' ') : '';
     }
 
+    // Default titipan mitra: daftar [{nama, qty}]. Sumber utama `defaultList`;
+    // data lama hanya punya defaultTitipan + defaultQtyTitipan (satu produk).
+    function defaultItems(m) {
+        if (m && Array.isArray(m.defaultList)) return m.defaultList.filter(function (x) { return x && x.nama; });
+        return m && m.defaultTitipan ? [{ nama: m.defaultTitipan, qty: Number(m.defaultQtyTitipan) || 1 }] : [];
+    }
+    // Tulis daftar default, dan jaga dua field lama tetap berisi item pertama (kompatibel dengan backup lama)
+    function setDefaultItems(m, daftar) {
+        m.defaultList = daftar;
+        m.defaultTitipan = daftar.length ? daftar[0].nama : '';
+        m.defaultQtyTitipan = daftar.length ? daftar[0].qty : 1;
+    }
+
     function cariProduk(nama) {
         return App.state.dataProduk.find(function (p) { return p.nama === nama; });
     }
@@ -188,6 +201,8 @@
         format: format,
         angkaDari: angkaDari,
         cariProduk: cariProduk,
+        defaultItems: defaultItems,
+        setDefaultItems: setDefaultItems,
         ikonHTML: ikonHTML,
         ringkasIkon: ringkasIkon,
         hppSatuan: hppSatuan,

@@ -69,7 +69,7 @@
         });
         // DT: jumlah default titipan semua mitra, per produk
         st.dataMitra.forEach(function (m) {
-            if (m.defaultTitipan) titip[m.defaultTitipan] = (titip[m.defaultTitipan] || 0) + (Number(m.defaultQtyTitipan) || 1);
+            u.defaultItems(m).forEach(function (x) { titip[x.nama] = (titip[x.nama] || 0) + x.qty; });
         });
         function angkaAtauStrip(n) { return n ? String(n) : '—'; }
         el.innerHTML = '<div class="kepala-halaman"><span>Catatan Produk</span></div><table class="tabel-produk"><thead><tr><th title="Ikon produk"></th><th title="Default titipan">DT</th><th title="Order">ORD</th><th title="Batch">BT</th></tr></thead><tbody></tbody></table>';
@@ -224,8 +224,11 @@
                 await dbApi.simpanProduk(baru, p && p.nama);
                 if (p && p.nama !== nama) {
                     // default titipan mitra ikut nama baru
-                    const terdampak = st.dataMitra.concat(st.dataPelanggan).filter(function (m) { return m.defaultTitipan === p.nama; });
-                    for (const m of terdampak) { m.defaultTitipan = nama; await dbApi.dbPut(m); }
+                    const terdampak = st.dataMitra.concat(st.dataPelanggan).filter(function (m) { return u.defaultItems(m).some(function (x) { return x.nama === p.nama; }); });
+                    for (const m of terdampak) {
+                        u.setDefaultItems(m, u.defaultItems(m).map(function (x) { return { nama: x.nama === p.nama ? nama : x.nama, qty: x.qty }; }));
+                        await dbApi.dbPut(m);
+                    }
                 }
                 renderProduksi();
                 cekBatchBaru();
