@@ -1,18 +1,17 @@
 // ui.js: Halaman Jurnal di dalam aplikasi utama. Tampil di Shadow DOM (#halJurnal) supaya CSS tidak bentrok. Status, render, event.
 let H=null,mode='rekap',tab='jurnal',akun='Kas',raw=null,akar=null;
+const IK={jurnal:'M5 3h12a2 2 0 0 1 2 2v16H7a2 2 0 0 1-2-2zM9 8h6M9 12h6',besar:'M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19v2h15M9 8h6',saldo:'M12 3v18M5 7h14M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z',kas:'M3 6h18v12H3zM3 10h18M7 15h3',lr:'M3 17l6-6 4 4 8-8M15 7h6v6',batch:'M3 8l9-5 9 5-9 5zM3 12l9 5 9-5M3 16l9 5 9-5',neraca:'M4 21V9l8-6 8 6v12M9 21v-7h6v7'};
 function render(){
  const t=$('#tabs');t.classList.toggle('hide',!H);
  if(!H){$('#out').innerHTML='';return}
- t.innerHTML=TB.map(([k,n])=>`<button data-t="${k}" class="${k===tab?'on':''}">${n}</button>`).join('');
- const on=t.querySelector('.on');if(on)t.scrollLeft=on.offsetLeft-(t.clientWidth-on.offsetWidth)/2;
- const lb=laba();
- $('#info').innerHTML=(H.W.length?`<details class="warn"><summary>Perlu dicek (${H.W.length})</summary>${H.W.map(esc).join('<br>')}</details>`:'')+
-  `<div class="kpi"><div class="kp"><span>Saldo kas</span><b>${R(H.kas)}</b></div><div class="kp"><span>Laba sejak awal</span><b class="${lb<0?'bad':'ok'}">${R(lb)}</b></div>`+
-  `<div class="kp"><span>Jurnal</span><b>${JT().length}</b><small>s.d. ${fd(H.maxD).replace(/\/20(\d\d)$/,'/$1')}</small></div></div>`;
+ t.innerHTML=TB.map(([k,n])=>`<button data-t="${k}" title="${n}" aria-label="${n}" class="${k===tab?'on':''}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${IK[k]}"/></svg></button>`).join('');
+ $('#jdl').textContent=(TB.find(x=>x[0]===tab)||[])[1]||'';
+ $('#mode').classList.toggle('on',mode==='rekap');
+ $('#info').innerHTML=H.W.length?`<details class="warn"><summary>Perlu dicek (${H.W.length})</summary>${H.W.map(esc).join('<br>')}</details>`:'';
  $('#out').innerHTML=V[tab]();const sa=$('#sa');if(sa&&window.App&&App.utils.kombo)App.utils.kombo(sa)}
 function $(s){return akar.querySelector(s)}
-function muat(){if(!raw)return;try{H=hitung(raw,$('#dep').value)}catch(e){H=null;$('#info').innerHTML='<div class="warn">Gagal menghitung jurnal: '+esc(e.message)+'</div>'}
- ['csv','prn'].forEach(i=>$('#'+i).classList.toggle('hide',!H));render()}
+function muat(){if(!raw)return;try{H=hitung(raw,'next')}catch(e){H=null;$('#info').innerHTML='<div class="warn">Gagal menghitung jurnal: '+esc(e.message)+'</div>'}
+ ['mode','csv','prn'].forEach(i=>$('#'+i).classList.toggle('hide',!H));render()}
 // Baca database aplikasi utama langsung (hanya baca), lewat koneksi yang sudah dibuka aplikasi.
 function bacaDB(){return new Promise((ok,no)=>{
  const d=window.App&&App.state&&App.state.db;
@@ -26,8 +25,8 @@ function bacaDB(){return new Promise((ok,no)=>{
  tx.onerror=()=>no(tx.error)})}
 function dariDB(){bacaDB().then(r=>{raw=r;muat()}).catch(e=>{H=null;render();$('#info').innerHTML='<div class="warn">'+esc(e.message)+'</div>'})}
 function pasang(){
-$('#dep').onchange=muat;$('#mode').onchange=e=>{mode=e.target.value;render()};$('#prn').onclick=()=>window.print();
-$('#tabs').onclick=e=>{const t=e.target.dataset.t;if(t){tab=t;render()}};
+$('#mode').onclick=()=>{mode=mode==='rekap'?'rinci':'rekap';render()};$('#prn').onclick=()=>window.print();
+$('#tabs').onclick=e=>{const b=e.target.closest('button'),t=b&&b.dataset.t;if(t){tab=t;render()}};
 $('#out').onchange=e=>{if(e.target.id==='sa'){akun=e.target.value;render()}};
 $('#csv').onclick=()=>{const q=v=>'"'+String(v).replace(/"/g,'""')+'"',rows=[['Tanggal','No','Keterangan','Akun','Debit','Kredit','Lini','Batch','Produk','Qty']];
  JT().forEach(j=>j.L.forEach(x=>rows.push([j.d,j.no,j.ket,x.a,x.d,x.k,x.l,x.b,x.p,x.q||''])));
