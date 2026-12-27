@@ -13,3 +13,5 @@ function nb(b,d){if(!b)return'';b=String(b);let m;
  if(m=/^(\d{4})-(\d\d)-(\d\d)/.exec(b))return`${m[3]}-${m[2]}-${m[1].slice(2)}`;
  if(/^\d\d-\d\d-\d\d$/.test(b))return b;
  if(/^\d\d-\d\d$/.test(b))return`${b}-${(d||'2026').slice(2,4)}`;return b}
+
+const mnt=w=>Math.floor((new Date(w).getTime()+7*36e5)/6e4)%1440;

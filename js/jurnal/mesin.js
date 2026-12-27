@@ -32,7 +32,7 @@ function hitung(db,dep){
    const h=Math.round(hk(r,b)*num(r.laku));
    if(h>0){L.push(ln('HPP',h,0,l,b,r.produk),ln('Persediaan Bahan',0,h,l,b,r.produk))}
    else if(num(r.laku)>0)tanpaEst[r.produk+'|'+l+'|'+b]=1});
-  ev.push({t:'jual',id:n,d,o:k<0?1:0,s:new Date(ref.waktu).getTime(),
+  ev.push({t:'jual',id:n,d,o:k<0?1:0,m:k<0?0:mnt(ref.waktu),s:new Date(ref.waktu).getTime(),
    ket:(rs.length?'Penjualan':k>0?'Pelunasan':'Pengembalian deposit')+' – '+(ref.namaMitra||'Umum'),L})});
  (D.pengeluaran||[]).forEach(e=>{
   const d0=tg(e.tgl)||ymd(e.tgl),d=d0||'2000-01-01',f=e.f||{},j=num(e.jumlah),L=[];
@@ -44,7 +44,7 @@ function hitung(db,dep){
    As.push({d,j,l,ket:f.alat||e.ket,masa:num(f.masa)})}
   else if(e.kat==='P')L.push(ln('Prive',j,0));
   else W.push('Kategori pengeluaran tidak dikenal: '+e.ket);
-  L.push(ln('Kas',0,j));ev.push({t:e.kat,id:e.id,d,o:1,s:e.id||0,ket:e.ket,L})});
+  L.push(ln('Kas',0,j));const mj=/^(\d{1,2}):(\d{2})$/.exec(e.jam||'');ev.push({t:e.kat,id:e.id,d,o:mj?0:1,m:mj?+mj[1]*60+ +mj[2]:0,s:e.id||0,ket:e.ket,L})});
  Rk.forEach(r=>{(r.jurnal||[]).forEach(j=>ev.push({t:j.t,tetap:true,d:j.d,o:j.t==='modal'?-1:0,s:0,ket:j.ket,L:j.L.map(x=>({...x}))}));
   (r.pertama||[]).forEach(p=>{const x=B(cl(p.l),p.b);if(!x.first||p.d<x.first)x.first=p.d})});
  const maxD=ev.reduce((m,e)=>e.d>m?e.d:m,'0000');
@@ -68,7 +68,7 @@ function hitung(db,dep){
    L:v>=0?[ln('HPP',v,0,x.l,x.b),ln('Persediaan Bahan',0,v,x.l,x.b)]:[ln('Persediaan Bahan',-v,0,x.l,x.b),ln('HPP',0,-v,x.l,x.b)]})});
  Object.keys(tanpaEst).forEach(k=>{const[p,l,b]=k.split('|');
   if(!(all.find(x=>x.l===l&&x.b===b)||{}).tutup)W.push('Produk "'+p+'" (batch '+b+'): HPP estimasi belum diisi, HPP baru masuk saat batch ditutup.')});
- ev.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:a.o-b.o||a.s-b.s);
+ ev.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:a.o-b.o||(a.m||0)-(b.m||0)||a.s-b.s);
  let kas=0,no=0;const J=[],kn=L=>L.filter(x=>x.a==='Kas').reduce((s,x)=>s+x.d-x.k,0),
  post=(d,ket,L,t,id,tetap)=>{const a=L.reduce((s,x)=>s+x.d,0),b=L.reduce((s,x)=>s+x.k,0);
   if(Math.abs(a-b)>1)W.push('Jurnal tidak seimbang: '+ket+' ('+R(a-b)+')');

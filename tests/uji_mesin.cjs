@@ -51,4 +51,13 @@ const g=salin();g.data.produk.forEach(x=>{if(x.nama==='Emping Melinjo'){x.hargaK
 const hg=hit(g);
 cek('Harga kulak kosong: tanpa HPP estimasi dan ada peringatan',hppBatch(hg,'02-12-26')===0&&hg.W.some(w=>/Emping Melinjo.*HPP estimasi belum diisi/.test(w)));
 cek('tanpa estimasi: HPP batch tidak berubah dari perilaku lama (kas tetap)',hg.kas===r.H.kas);
+// urutan dalam satu hari menurut jam
+const jm=(jamBeli)=>{const q={aplikasi:'x',versi:1,data:{mitra:[],produk:[],rekap:[],order:[],
+ penjualan:[{id:1,noTransaksi:1,waktu:'2026-12-26T12:00:00.000Z',mitraId:0,namaMitra:'Umum',saldoSebelum:0,saldoSesudah:0,produk:'P',batch:'26-12-26',laku:1,hargaTitip:13000,subtotal:13000,sumber:'jual'}],
+ kas:[{id:1,noTransaksi:1,waktu:'2026-12-26T12:00:00.000Z',jenis:'masuk',jumlah:13000}],
+ pengeluaran:[{id:5,tgl:'26-12-26',kat:'B',ket:'B Ubi Madu 26-12-26',f:{produk:'Ubi Madu',batch:'26-12-26'},jumlah:2250000}]}};
+ if(jamBeli)q.data.pengeluaran[0].jam=jamBeli;return hit(q)};
+cek('beli jam 18:00 lalu jual 19:00: setoran 2.250.000, kas akhir 13.000',jm('18:00').kas===13000&&jm('18:00').J.some(j=>j.t==='modal'&&j.L[0].d===2250000));
+cek('pengeluaran tanpa jam: perilaku lama (kas masuk dulu, kas akhir 0)',jm('').kas===0);
+cek('beli jam 20:00 setelah jual 19:00: kas akhir 0',jm('20:00').kas===0);
 process.exit(gagal?1:0);

@@ -255,6 +255,8 @@
             });
             if (!ok) return;
             var n = { tgl: t, kat: kat, ket: KET[kat](v), f: v, jumlah: j };
+            if (it && it.jam) n.jam = it.jam;
+            else if (!it) { var w = new Date(Date.now() + 7 * 36e5); n.jam = ('0' + w.getUTCHours()).slice(-2) + ':' + ('0' + w.getUTCMinutes()).slice(-2); }
             noteMeta(n);
             if (it) { n.id = it.id; put(n); closeMenu(); cells(tr, n); segarkanMeta(renderFormBaru); cek(); }
             else {
