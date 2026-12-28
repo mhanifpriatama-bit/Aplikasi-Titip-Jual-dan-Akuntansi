@@ -32,6 +32,12 @@
     });
     const halRiwayat = document.getElementById('halRiwayat');
     // Ketuk riwayat: tampil riwayat. Ketuk lagi: kembali ke daftar mitra
+    (function () {
+        const ov = document.getElementById('bantuanTitip');
+        document.getElementById('btnBantuan').addEventListener('click', function () { ov.hidden = false; });
+        document.getElementById('bantuanTutup').addEventListener('click', function () { ov.hidden = true; });
+        ov.addEventListener('click', function (e) { if (e.target === ov) ov.hidden = true; });
+    })();
     document.getElementById('btnRiwayat').addEventListener('click', function () {
         bukaHalaman(halRiwayat.hidden ? 'halRiwayat' : 'halPenjualan');
     });

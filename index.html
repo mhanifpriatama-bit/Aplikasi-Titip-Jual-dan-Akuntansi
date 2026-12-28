@@ -25,6 +25,7 @@
         <div class="kepala-halaman">
             <span>Daftar Mitra Titip Jual</span>
             <div class="aksi-kepala">
+                <button class="sort-btn" id="btnBantuan" title="Bantuan" aria-label="Bantuan"><svg viewBox="0 0 24 24" width="1.4em" height="1.4em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/></svg></button>
                 <button class="sort-btn" id="btnRiwayat" title="Riwayat" aria-label="Riwayat"><svg viewBox="0 0 24 24" width="1.4em" height="1.4em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v5l3 2M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg></button>
             </div>
         </div>
@@ -178,6 +179,20 @@ details.set label{margin-top:6px}
     </nav>
 
     <div class="notif" id="notif"></div>
+
+    <div class="konfirm-overlay" id="bantuanTitip" hidden>
+        <div class="konfirm-box bantuan-box" role="dialog" aria-modal="true" aria-label="Bantuan menu Titip">
+            <div class="bantuan-isi">
+                <b>Titip</b>: geser baris mitra ke <b>kiri</b>, isi produk dan jumlah barang yang diberikan ke mitra, lalu Simpan. Belum ada pembukuan; penjualan baru tercatat saat titipan diambil.<br><br>
+                <b>Ambil titipan</b>: geser baris mitra ke <b>kanan</b>. Isi retur (barang kembali), tagihan terisi otomatis, isi uang yang dibayar. Laku = titip &minus; retur. Selisih bayar menjadi utang (merah) atau deposit mitra.<br><br>
+                <b>Data mitra</b>: ketuk nama mitra untuk mengubah nama, WA, alamat, default titip, saldo, dan titipan berjalan. Baris + untuk mitra baru.<br><br>
+                <b>Default titip</b>: produk dan jumlah yang biasa dititip (abu-abu di daftar). Di form titip, tombol Set default menyimpan isi form sebagai default.<br><br>
+                <b>Urutan</b>: tekan lama sebuah baris lalu geser atas atau bawah.<br><br>
+                <b>Riwayat</b>: ikon jam di kanan atas, berisi nota, pelunasan utang, dan pengembalian deposit.
+            </div>
+            <div class="form-actions"><button type="button" class="btn-simpan" id="bantuanTutup">Tutup</button></div>
+        </div>
+    </div>
 
     <div class="konfirm-overlay" id="konfirmOverlay" hidden>
         <div class="konfirm-box" role="dialog" aria-modal="true" aria-labelledby="konfirmPesan">

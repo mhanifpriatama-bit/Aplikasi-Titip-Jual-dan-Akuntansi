@@ -556,3 +556,6 @@ input.kombo-in:disabled { opacity: .6; }
 .tb-hapus { flex: 0 0 auto; width: 28px; height: 28px; border: 0; border-radius: 50%; background: #e53935; color: #fff; font-weight: bold; padding: 0; }
 .tb-tambah { border: 1px dashed #78909c; background: transparent; border-radius: 8px; padding: 4px 10px; color: #37474f; }
 .sel-isi:has(.titip-daftar) { flex-wrap: wrap; align-items: flex-start; }
+
+.bantuan-box { max-height: 80vh; overflow-y: auto; text-align: left; }
+.bantuan-isi { line-height: 1.5; margin-bottom: 12px; }
