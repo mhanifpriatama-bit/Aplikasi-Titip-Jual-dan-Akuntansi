@@ -63,7 +63,7 @@
         const el = document.getElementById('halProduksi');
         const peta = await ambilBahan();
         // Order: jumlah semua order yang belum jadi nota + default titipan para mitra, per produk
-        const order = {}, titip = {};
+        const order = {}, titip = {}, aktif = {};
         (await dbApi.ambilSemua('order')).forEach(function (o) {
             o.items.forEach(function (x) { order[x.produk] = (order[x.produk] || 0) + x.qty; });
         });
@@ -71,19 +71,25 @@
         st.dataMitra.forEach(function (m) {
             u.defaultItems(m).forEach(function (x) { titip[x.nama] = (titip[x.nama] || 0) + x.qty; });
         });
+        // TA: titipan aktif (sedang di mitra), per produk
+        st.dataMitra.forEach(function (m) {
+            (m.Titipan || []).forEach(function (x) { aktif[x.nama] = (aktif[x.nama] || 0) + (Number(x.qty) || 0); });
+        });
+        const IK = function (d) { return '<svg viewBox="0 0 24 24" width="1.3em" height="1.3em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>'; };
         function angkaAtauStrip(n) { return n ? String(n) : '—'; }
-        el.innerHTML = '<div class="kepala-halaman"><span>Catatan Produk</span></div><table class="tabel-produk"><thead><tr><th title="Ikon produk"></th><th title="Default titipan">DT</th><th title="Order">ORD</th><th title="Batch">BT</th></tr></thead><tbody></tbody></table>';
+        el.innerHTML = '<div class="kepala-halaman"><span>Catatan Produk</span></div><table class="tabel-produk"><thead><tr><th>Produk</th><th class="kp-ket" data-ket="Default titipan">' + IK('M3 7h18v13H3zM3 7l3-4h12l3 4M12 11v5M9.5 13.5h5') + '</th><th class="kp-ket" data-ket="Titipan aktif (di mitra)">' + IK('M1 7h13v9H1zM14 10h4l3 3v3h-7zM6 19a2 2 0 1 0 0-.01M17 19a2 2 0 1 0 0-.01') + '</th><th class="kp-ket" data-ket="Order terbuka">' + IK('M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6') + '</th><th class="kp-ket" data-ket="Batch (merah = ada batch baru)">' + IK('M3 8l9-5 9 5-9 5zM3 12l9 5 9-5M3 16l9 5 9-5') + '</th></tr></thead><tbody></tbody></table>';
         const badan = el.querySelector('tbody');
+        el.querySelectorAll('th.kp-ket').forEach(function (th) { th.addEventListener('click', function () { u.showNotif(th.dataset.ket); }); });
         st.dataProduk.concat(null).forEach(function (p) {
             const tr = document.createElement('tr');
             const baru = p && batchBaru(p, peta);
             if (!p) tr.className = 'baris-baru';
             tr.innerHTML = p
                 ? '<td>' + u.ikonHTML(p.nama) + '</td><td title="Default titipan">' + angkaAtauStrip(titip[p.nama]) +
-                    '</td><td title="Order">' + angkaAtauStrip(order[p.nama]) + '</td><td>' +
+                    '</td><td title="Titipan aktif">' + angkaAtauStrip(aktif[p.nama]) + '</td><td title="Order">' + angkaAtauStrip(order[p.nama]) + '</td><td>' +
                     (baru ? '<span class="dot-batch merah tanda-baru" role="button" title="Batch baru ' + u.escapeHtml(baru) + ', ketuk untuk memulai" aria-label="Ada batch baru"></span>'
                           : '<span class="dot-batch hijau" title="Batch ' + u.escapeHtml(formatBatch(p.batch)) + '"></span>') + '</td>'
-                : '<td>+</td><td></td><td></td><td></td>';
+                : '<td>+</td><td></td><td></td><td></td><td></td>';
             tr.addEventListener('click', function () { bukaFormProduk(tr, p); });
             if (baru) tr.querySelector('.tanda-baru').addEventListener('click', function (e) {
                 e.stopPropagation();
@@ -92,7 +98,7 @@
                 if (sudah) return;
                 const d = document.createElement('tr');
                 d.className = 'form-row';
-                d.innerHTML = '<td colspan="4"><div class="form-wrapper"><div class="form-inner">' +
+                d.innerHTML = '<td colspan="5"><div class="form-wrapper"><div class="form-inner">' +
                     '<div>Ada batch baru untuk <b>' + u.escapeHtml(p.nama) + '</b> (' + u.escapeHtml(p.bahan) + '): <b>' +
                     u.escapeHtml(baru) + '</b>. Tutup batch ' + u.escapeHtml(formatBatch(p.batch)) + ' dan mulai batch baru?</div>' +
                     '<div class="form-actions"><button class="btn-batal">Tidak</button><button class="btn-simpan">Ya</button></div>' +
@@ -146,7 +152,7 @@
         const bahan0 = p && p.bahan || '';
         const f = document.createElement('tr');
         f.className = 'form-row';
-        f.innerHTML = '<td colspan="4"><div class="form-wrapper"><div class="form-inner">' +
+        f.innerHTML = '<td colspan="5"><div class="form-wrapper"><div class="form-inner">' +
             (p ? '<div>Kode: ' + u.escapeHtml(p.kode) + '</div>' : '') +
             '<div class="tabel-isi">' +
             isian('isi-produk', 'Produk', p && p.nama, terpakai ? 'readonly title="Sudah terpakai, tidak bisa diganti"' : 'type="text"') +

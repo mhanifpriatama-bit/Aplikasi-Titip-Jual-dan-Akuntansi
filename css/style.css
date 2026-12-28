@@ -316,8 +316,8 @@ tr.form-row.form-mitra > td { background-color: #F3C6D3; }
 .info-saldo.deposit { color: #1565c0; }
 .kirim-wa { display: block; text-align: center; padding: 10px; border-radius: 4px; background: #25D366; color: #fff; font-weight: bold; text-decoration: none; }
 .kirim-wa.kosong { background: #e0e0e0; color: #555; }
-.tabel-produk tr > :nth-child(n) { width: 22%; padding: 10px 8px; text-align: center; }
-.tabel-produk tr > :first-child { width: 34%; }
+.tabel-produk tr > :nth-child(n) { width: 16%; padding: 10px 8px; text-align: center; }
+.tabel-produk tr > :first-child { width: 36%; }
 .tabel-produk td:first-child { white-space: normal; }
 .tabel-produk tr.form-row > td { width: 100%; padding: 0; }
 .btn-batch { padding: 6px; border: 1px solid #4CAF50; border-radius: 4px; background: #fff; color: #2e7d32; }
