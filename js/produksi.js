@@ -133,26 +133,48 @@
         return u.tanggalDMY(d) + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
     }
 
+    function hariLokal(waktu) {
+        const d = new Date(waktu);
+        return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-');
+    }
+
+    function kunciProduksi(produk, lini, batch, waktu) {
+        return [produk, lini || '', batch || '', hariLokal(waktu)].join('\u0001');
+    }
+
     async function renderRiwayatProduksi(el) {
-        const riwayat = (await dbApi.ambilSemua('produksiLog')).sort(function (a, b) {
+        const hasil = await Promise.all([
+            dbApi.ambilSemua('produksiLog'),
+            dbApi.ambilSemua('penjualan')
+        ]);
+        const terjualPerProduk = {};
+        hasil[1].forEach(function (r) {
+            const produk = u.cariProduk(r.produk);
+            const lini = produk ? produk.bahan : '';
+            const batch = r.batch ? formatBatch(r.batch) : '';
+            const kunci = kunciProduksi(r.produk, lini, batch, r.waktu);
+            terjualPerProduk[kunci] = (terjualPerProduk[kunci] || 0) + (Number(r.laku) || 0);
+        });
+        const riwayat = hasil[0].sort(function (a, b) {
             return b.waktu.localeCompare(a.waktu);
         });
         el.innerHTML = '<div class="kepala-halaman"><span>Riwayat Produksi</span><div class="aksi-kepala"><button class="sort-btn" id="btnRiwayatProduksi" title="Kembali ke produk" aria-label="Kembali ke produk">Kembali</button></div></div>' +
-            '<table class="tabel-riwayat-produksi"><thead><tr><th>Tanggal</th><th>Produk</th><th>Lini</th><th>Batch</th><th>QTY</th></tr></thead><tbody></tbody></table>';
+            '<table class="tabel-riwayat-produksi"><thead><tr><th>Waktu</th><th>Produk</th><th>QTY</th><th>Terjual</th></tr></thead><tbody></tbody></table>';
         pasangTombolRiwayat(el);
         const badan = el.querySelector('tbody');
 
         riwayat.forEach(function (r) {
             const tr = document.createElement('tr');
-            tr.innerHTML = '<td>' + u.escapeHtml(tampilWaktu(r.waktu)) + '</td><td>' + u.escapeHtml(r.produk) +
-                '</td><td>' + u.escapeHtml(r.lini || '—') + '</td><td>' + u.escapeHtml(r.batch || '—') +
-                '</td><td>' + u.escapeHtml(String(r.qty)) + '</td>';
+            const kunci = kunciProduksi(r.produk, r.lini, r.batch, r.waktu);
+            tr.innerHTML = '<td>' + u.escapeHtml(tampilWaktu(r.waktu)) + '</td><td>' + u.ikonHTML(r.produk) +
+                '</td><td>' + u.escapeHtml(String(r.qty)) + '</td><td>' +
+                u.escapeHtml(String(terjualPerProduk[kunci] || 0)) + '</td>';
             badan.appendChild(tr);
         });
 
         const tambah = document.createElement('tr');
         tambah.className = 'baris-baru baris-tambah-produksi';
-        tambah.innerHTML = '<td colspan="5">+</td>';
+        tambah.innerHTML = '<td colspan="4">+</td>';
         tambah.setAttribute('aria-label', 'Tambah riwayat produksi');
         tambah.addEventListener('click', function () {
             if (badan.querySelector('.baris-input-produksi')) return;
@@ -161,7 +183,7 @@
             baris.className = 'baris-input-produksi';
             baris.innerHTML = '<td>' + u.escapeHtml(tampilWaktu(waktu)) + '</td><td><select class="pilih-produk-produksi" aria-label="Produk"><option value="">Pilih produk</option>' +
                 st.dataProduk.map(function (p) { return '<option value="' + u.escapeHtml(p.nama) + '">' + u.escapeHtml(p.nama) + '</option>'; }).join('') +
-                '</select></td><td class="lini-produksi">—</td><td class="batch-produksi">—</td><td><input class="qty-produksi" aria-label="QTY" type="number" min="0" step="1" inputmode="numeric" value="0"></td>';
+                '</select></td><td><input class="qty-produksi" aria-label="QTY" type="number" min="0" step="1" inputmode="numeric" value="0"></td><td class="terjual-produksi">0</td>';
             badan.insertBefore(baris, tambah);
             const pilih = baris.querySelector('.pilih-produk-produksi');
             const qty = baris.querySelector('.qty-produksi');
@@ -197,8 +219,8 @@
             }
             pilih.addEventListener('change', function () {
                 dataProduk = st.dataProduk.find(function (p) { return p.nama === pilih.value; }) || null;
-                baris.querySelector('.lini-produksi').textContent = dataProduk ? dataProduk.bahan || '—' : '—';
-                baris.querySelector('.batch-produksi').textContent = dataProduk && dataProduk.batch ? formatBatch(dataProduk.batch) : '—';
+                const kunci = dataProduk && kunciProduksi(dataProduk.nama, dataProduk.bahan, dataProduk.batch ? formatBatch(dataProduk.batch) : '', waktu);
+                baris.querySelector('.terjual-produksi').textContent = kunci ? String(terjualPerProduk[kunci] || 0) : '0';
                 simpanBilaSiap();
             });
             qty.addEventListener('change', function () {

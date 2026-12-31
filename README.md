@@ -10,7 +10,7 @@ Satu aplikasi dengan enam halaman di menu bawah: **Titip, Jual, Item, Beli, Back
 - **Titip**: daftar mitra, catat barang yang dititip, lalu ambil titipan (hitung retur, tagihan, utang, dan deposit).
 - **Jual**: nota kasir untuk pelanggan atau umum, harga reseller, bayar utang lama, simpan kelebihan sebagai deposit, kirim nota lewat WhatsApp.
 - **Produk**: produk, bahan (lini produksi), batch, dan harga per batch.
-- **Riwayat produksi**: catat waktu, produk, lini, batch, dan QTY lewat tombol Riwayat di halaman Item. Pencatatan hanya menjadi riwayat dan tidak mengubah stok atau jurnal.
+- **Riwayat produksi**: catat produksi lewat tombol Riwayat di halaman Item. Tabel menampilkan waktu, inisial produk, QTY produksi, dan jumlah terjual yang dijumlahkan dari penjualan dengan produk, lini, batch, dan tanggal yang sama. Lini dan batch produk dicatat saat input; pencatatan tidak mengubah stok atau jurnal.
 - **Pengeluaran**: biaya (C), bahan (B), alat (A), dan prive (P).
 - **HPP estimasi**: isian "HPP est." per produk (biaya per satuan jual) membebani HPP tiap penjualan; saat batch ditutup dikoreksi ke biaya bahan sebenarnya.
 - **Ikon produk**: singkatan berwarna (mis. UM9P) di Titip, Riwayat, dan Item; isian Ikon di form produk bila ingin singkatan lain.

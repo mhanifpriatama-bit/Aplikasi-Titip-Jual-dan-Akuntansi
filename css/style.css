@@ -496,11 +496,10 @@ tr.nitip { background: #fff3b0 !important; box-shadow: inset 5px 0 0 #f9a825; }
 #halProduksi .tabel-riwayat-produksi { width: 100%; table-layout: fixed; }
 #halProduksi .tabel-riwayat-produksi th,
 #halProduksi .tabel-riwayat-produksi td { padding: 6px 3px; text-align: center; overflow-wrap: anywhere; }
-#halProduksi .tabel-riwayat-produksi tr > :nth-child(1) { width: 25%; }
-#halProduksi .tabel-riwayat-produksi tr > :nth-child(2) { width: 25%; }
-#halProduksi .tabel-riwayat-produksi tr > :nth-child(3) { width: 17%; }
-#halProduksi .tabel-riwayat-produksi tr > :nth-child(4) { width: 18%; }
-#halProduksi .tabel-riwayat-produksi tr > :nth-child(5) { width: 15%; }
+#halProduksi .tabel-riwayat-produksi tr > :nth-child(1) { width: 32%; }
+#halProduksi .tabel-riwayat-produksi tr > :nth-child(2) { width: 24%; }
+#halProduksi .tabel-riwayat-produksi tr > :nth-child(3) { width: 20%; }
+#halProduksi .tabel-riwayat-produksi tr > :nth-child(4) { width: 24%; }
 #halProduksi .tabel-riwayat-produksi td:first-child { font-size: 3.5vw !important; letter-spacing: normal; white-space: normal; }
 #halProduksi .tabel-riwayat-produksi select,
 #halProduksi .tabel-riwayat-produksi input { box-sizing: border-box; width: 100%; min-width: 0; padding: 4px 2px; }
