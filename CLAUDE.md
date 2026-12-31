@@ -13,6 +13,7 @@ Panduan untuk Claude. Baca berkas ini dulu, supaya tidak perlu membaca seluruh k
 
 ## Catatan perubahan
 
+- 2026-12-31: Menambahkan riwayat produksi di header menu Item. Baris produksi mencatat waktu sistem, produk, lini, batch dan QTY ke `produksiLog`; lini/batch disalin dari data produk saat input, dan pencatatan tidak mengubah stok atau jurnal. Database naik ke versi 8; backup/pulihkan dan arsip tutup bulan menyertakan store baru. `js/produksi.js`, `js/db.js`, `js/state.js`, `js/backup.js`, `js/jurnal/ui.js`, `js/jurnal/tutupdb.js`, `css/style.css`, `README.md`.
 - 2026-12-31: Dihentikan penambahan data `titipLog` karena pertumbuhannya tidak diinginkan. Store versi 7 dan dukungan backup dipertahankan agar perangkat yang sudah memakai DB v7 tetap kompatibel serta data lama tetap terbawa di backup; pencatatan titip, koreksi, dan retur kembali hanya memperbarui data mitra/transaksi seperti sebelumnya. `js/state.js`, `js/db.js`, `js/backup.js`, `js/titipan.js`.
 
 ## Gambaran singkat
@@ -97,7 +98,7 @@ Urutan muat skrip (di `index.html`): state, utils, kombo, db, titipan, riwayat, 
 - **Batch**: satu putaran produksi, berformat tanggal `dd-mm-yy`. Batch lama harus habis sebelum batch baru dibuka.
 - **Nota**: satu `noTransaksi` (= `Date.now()`), bisa berisi banyak baris penjualan dan satu baris kas.
 
-## Model data (IndexedDB `DaftarMitraDB2`, versi 7)
+## Model data (IndexedDB `DaftarMitraDB2`, versi 8)
 
 Semua store dibuat di `js/db.js`. Kunci `id` otomatis kecuali disebut lain.
 
@@ -112,9 +113,10 @@ Semua store dibuat di `js/db.js`. Kunci `id` otomatis kecuali disebut lain.
   - P: `untuk` (keperluan)
 - **`order`**: pesanan di menu Jual yang belum jadi nota: `{id, waktu (ISO), namaMitra ('Umum' bila kosong), mitraId?, reseller, items:[{produk, qty}]}`. Harga tidak disimpan (dihitung ulang saat order dibuka). **Tidak dibaca mesin jurnal dan tidak memakai nomor nota.** Dihapus otomatis (satu transaksi dengan nota) saat order disimpan sebagai nota, atau lewat "Hapus order ini".
 - **`titipLog`**: store sisa dari fitur pencatatan historis yang sudah dihentikan. Aplikasi tidak menambah atau memakai catatan baru; store dipertahankan supaya database v7 dan data lama tetap kompatibel. Backup tetap menyertakan store ini.
+- **`produksiLog`**: catatan produksi `{id, waktu, produk, lini, batch, qty}`. `waktu` dibuat otomatis saat baris input ditambahkan; `lini` dan `batch` adalah snapshot dari produk saat dipilih. Catatan ini hanya riwayat, tidak mengubah stok atau jurnal.
 - **`rekap`** (kunci `id`): hasil **tutup bulan**: `{id, sampai, jurnal[], pertama[]}`. Lihat bagian tutup bulan.
 
-Backup JSON: `{ aplikasi: 'CatatTitipan', versi: 1, data: { mitra, produk, penjualan, kas, pengeluaran, rekap, order, titipLog } }`. Pulihkan **mengganti seluruh data** setelah konfirmasi. `pengeluaran`, `rekap`, `order`, dan `titipLog` boleh tidak ada di backup lama; bila `order` atau `titipLog` tidak ada di file (mis. arsip tutup bulan), data yang sedang ada **dibiarkan**.
+Backup JSON: `{ aplikasi: 'CatatTitipan', versi: 1, data: { mitra, produk, penjualan, kas, pengeluaran, rekap, order, titipLog, produksiLog } }`. Pulihkan **mengganti seluruh data** setelah konfirmasi. `pengeluaran`, `rekap`, `order`, `titipLog`, dan `produksiLog` boleh tidak ada di backup lama; bila `order`, `titipLog`, atau `produksiLog` tidak ada di file (mis. arsip tutup bulan), data yang sedang ada **dibiarkan**.
 
 Bila `IndexedDB` gagal dibuka, aplikasi utama jatuh ke penyimpanan memori (`useMemoryFallback`), dan data hilang saat halaman ditutup.
 

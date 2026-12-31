@@ -29,6 +29,9 @@
                 if (!database.objectStoreNames.contains('titipLog')) {
                     database.createObjectStore('titipLog', { keyPath: 'id', autoIncrement: true });
                 }
+                if (!database.objectStoreNames.contains('produksiLog')) {
+                    database.createObjectStore('produksiLog', { keyPath: 'id', autoIncrement: true });
+                }
                 if (!database.objectStoreNames.contains('rekap')) {
                     database.createObjectStore('rekap', { keyPath: 'id' });
                 }
@@ -174,6 +177,25 @@
         });
     }
 
+    function simpanProduksiLog(rec) {
+        if (st.useMemoryFallback) {
+            if (rec.id == null) rec.id = st.memoryIdCounter++;
+            st.memoriRiwayat.produksiLog.push(rec);
+            return Promise.resolve(rec.id);
+        }
+        return new Promise(function (resolve, reject) {
+            try {
+                const tx = st.db.transaction('produksiLog', 'readwrite');
+                let id;
+                tx.oncomplete = function () { resolve(id); };
+                tx.onabort = function () { reject(tx.error || new Error('Penyimpanan riwayat produksi dibatalkan')); };
+                const req = tx.objectStore('produksiLog').add(rec);
+                req.onsuccess = function () { id = req.result; };
+                req.onerror = function () { reject(req.error || new Error('Gagal menyimpan riwayat produksi')); };
+            } catch (err) { reject(err); }
+        });
+    }
+
     function hapusOrder(id) {
         if (st.useMemoryFallback) {
             st.memoriRiwayat.order = st.memoriRiwayat.order.filter(function (o) { return o.id !== id; });
@@ -214,6 +236,7 @@
         ambilSemua: ambilSemua,
         simpanProduk: simpanProduk,
         simpanOrder: simpanOrder,
-        hapusOrder: hapusOrder
+        hapusOrder: hapusOrder,
+        simpanProduksiLog: simpanProduksiLog
     };
 })();

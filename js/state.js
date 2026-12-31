@@ -5,8 +5,8 @@ const NAMA_USAHA_KEY = 'catatTitipan.namaUsaha';
 
 App.config = {
     DB_NAME: 'DaftarMitraDB2', // mulai data baru
-    // Tetap di v7 agar database perangkat yang sudah diperbarui tetap bisa dibuka.
-    DB_VERSION: 7,
+    // v8 menambahkan riwayat produksi; store titipLog lama tetap dipertahankan.
+    DB_VERSION: 8,
     STORE_PRODUK: 'produk',
     STORE: 'mitra'
 };
@@ -33,7 +33,7 @@ App.state = {
     useMemoryFallback: false,
     memoryStore: [],
     memoryIdCounter: 1,
-    memoriRiwayat: { penjualan: [], kas: [], rekap: [], order: [], titipLog: [] },
+    memoriRiwayat: { penjualan: [], kas: [], rekap: [], order: [], titipLog: [], produksiLog: [] },
     dataMitra: [],
     dataPelanggan: [] // tabel sama dengan mitra, jenis: 'pelanggan'
 };

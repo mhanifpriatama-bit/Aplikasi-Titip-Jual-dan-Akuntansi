@@ -2,6 +2,14 @@
     const st = App.state;
     const u = App.utils;
     const dbApi = App.db;
+    let tampilRiwayat = false;
+
+    function pasangTombolRiwayat(el) {
+        el.querySelector('#btnRiwayatProduksi').addEventListener('click', function () {
+            tampilRiwayat = !tampilRiwayat;
+            renderProduksi();
+        });
+    }
 
     // 5 huruf pertama nama + 2 digit urutan pada inisial yang sama
     function buatKode(nama) {
@@ -61,6 +69,10 @@
 
     async function renderProduksi() {
         const el = document.getElementById('halProduksi');
+        if (tampilRiwayat) {
+            await renderRiwayatProduksi(el);
+            return;
+        }
         const peta = await ambilBahan();
         // Order: jumlah semua order yang belum jadi nota + default titipan para mitra, per produk
         const order = {}, titip = {}, aktif = {};
@@ -77,7 +89,8 @@
         });
         const IK = function (d) { return '<svg viewBox="0 0 24 24" width="1.3em" height="1.3em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>'; };
         function angkaAtauStrip(n) { return n ? String(n) : '—'; }
-        el.innerHTML = '<div class="kepala-halaman"><span>Catatan Produk</span></div><table class="tabel-produk"><thead><tr><th>Produk</th><th class="kp-ket" data-ket="Default titipan">' + IK('M3 7h18v13H3zM3 7l3-4h12l3 4M12 11v5M9.5 13.5h5') + '</th><th class="kp-ket" data-ket="Titipan aktif (di mitra)">' + IK('M1 7h13v9H1zM14 10h4l3 3v3h-7zM6 19a2 2 0 1 0 0-.01M17 19a2 2 0 1 0 0-.01') + '</th><th class="kp-ket" data-ket="Order terbuka">' + IK('M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6') + '</th><th class="kp-ket" data-ket="Batch (merah = ada batch baru)">' + IK('M3 8l9-5 9 5-9 5zM3 12l9 5 9-5M3 16l9 5 9-5') + '</th></tr></thead><tbody></tbody></table>';
+        el.innerHTML = '<div class="kepala-halaman"><span>Catatan Produk</span><div class="aksi-kepala"><button class="sort-btn" id="btnRiwayatProduksi" title="Riwayat produksi" aria-label="Riwayat produksi">Riwayat</button></div></div><table class="tabel-produk"><thead><tr><th>Produk</th><th class="kp-ket" data-ket="Default titipan">' + IK('M3 7h18v13H3zM3 7l3-4h12l3 4M12 11v5M9.5 13.5h5') + '</th><th class="kp-ket" data-ket="Titipan aktif (di mitra)">' + IK('M1 7h13v9H1zM14 10h4l3 3v3h-7zM6 19a2 2 0 1 0 0-.01M17 19a2 2 0 1 0 0-.01') + '</th><th class="kp-ket" data-ket="Order terbuka">' + IK('M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6') + '</th><th class="kp-ket" data-ket="Batch (merah = ada batch baru)">' + IK('M3 8l9-5 9 5-9 5zM3 12l9 5 9-5M3 16l9 5 9-5') + '</th></tr></thead><tbody></tbody></table>';
+        pasangTombolRiwayat(el);
         const badan = el.querySelector('tbody');
         el.querySelectorAll('th.kp-ket').forEach(function (th) { th.addEventListener('click', function () { u.showNotif(th.dataset.ket); }); });
         st.dataProduk.concat(null).forEach(function (p) {
@@ -113,6 +126,88 @@
             });
             badan.appendChild(tr);
         });
+    }
+
+    function tampilWaktu(waktu) {
+        const d = new Date(waktu);
+        return u.tanggalDMY(d) + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    }
+
+    async function renderRiwayatProduksi(el) {
+        const riwayat = (await dbApi.ambilSemua('produksiLog')).sort(function (a, b) {
+            return b.waktu.localeCompare(a.waktu);
+        });
+        el.innerHTML = '<div class="kepala-halaman"><span>Riwayat Produksi</span><div class="aksi-kepala"><button class="sort-btn" id="btnRiwayatProduksi" title="Kembali ke produk" aria-label="Kembali ke produk">Kembali</button></div></div>' +
+            '<table class="tabel-riwayat-produksi"><thead><tr><th>Tanggal</th><th>Produk</th><th>Lini</th><th>Batch</th><th>QTY</th></tr></thead><tbody></tbody></table>';
+        pasangTombolRiwayat(el);
+        const badan = el.querySelector('tbody');
+
+        riwayat.forEach(function (r) {
+            const tr = document.createElement('tr');
+            tr.innerHTML = '<td>' + u.escapeHtml(tampilWaktu(r.waktu)) + '</td><td>' + u.escapeHtml(r.produk) +
+                '</td><td>' + u.escapeHtml(r.lini || '—') + '</td><td>' + u.escapeHtml(r.batch || '—') +
+                '</td><td>' + u.escapeHtml(String(r.qty)) + '</td>';
+            badan.appendChild(tr);
+        });
+
+        const tambah = document.createElement('tr');
+        tambah.className = 'baris-baru baris-tambah-produksi';
+        tambah.innerHTML = '<td colspan="5">+</td>';
+        tambah.setAttribute('aria-label', 'Tambah riwayat produksi');
+        tambah.addEventListener('click', function () {
+            if (badan.querySelector('.baris-input-produksi')) return;
+            const waktu = new Date().toISOString();
+            const baris = document.createElement('tr');
+            baris.className = 'baris-input-produksi';
+            baris.innerHTML = '<td>' + u.escapeHtml(tampilWaktu(waktu)) + '</td><td><select class="pilih-produk-produksi" aria-label="Produk"><option value="">Pilih produk</option>' +
+                st.dataProduk.map(function (p) { return '<option value="' + u.escapeHtml(p.nama) + '">' + u.escapeHtml(p.nama) + '</option>'; }).join('') +
+                '</select></td><td class="lini-produksi">—</td><td class="batch-produksi">—</td><td><input class="qty-produksi" aria-label="QTY" type="number" min="0" step="1" inputmode="numeric" value="0"></td>';
+            badan.insertBefore(baris, tambah);
+            const pilih = baris.querySelector('.pilih-produk-produksi');
+            const qty = baris.querySelector('.qty-produksi');
+            let qtyDiubah = false;
+            let menyimpan = false;
+            let dataProduk = null;
+            async function simpanBilaSiap() {
+                if (!dataProduk || !qtyDiubah || menyimpan) return;
+                const jumlah = Number(qty.value);
+                if (!Number.isFinite(jumlah) || jumlah < 0) {
+                    u.showNotif('QTY harus berupa angka nol atau lebih');
+                    return;
+                }
+                menyimpan = true;
+                pilih.disabled = qty.disabled = true;
+                const catatan = {
+                    waktu: waktu,
+                    produk: dataProduk.nama,
+                    lini: dataProduk.bahan || '',
+                    batch: dataProduk.batch ? formatBatch(dataProduk.batch) : '',
+                    qty: jumlah
+                };
+                try {
+                    await dbApi.simpanProduksiLog(catatan);
+                    await renderRiwayatProduksi(el);
+                    u.showNotif('Riwayat produksi disimpan');
+                } catch (err) {
+                    console.error(err);
+                    menyimpan = false;
+                    pilih.disabled = qty.disabled = false;
+                    u.showNotif('Gagal menyimpan riwayat produksi');
+                }
+            }
+            pilih.addEventListener('change', function () {
+                dataProduk = st.dataProduk.find(function (p) { return p.nama === pilih.value; }) || null;
+                baris.querySelector('.lini-produksi').textContent = dataProduk ? dataProduk.bahan || '—' : '—';
+                baris.querySelector('.batch-produksi').textContent = dataProduk && dataProduk.batch ? formatBatch(dataProduk.batch) : '—';
+                simpanBilaSiap();
+            });
+            qty.addEventListener('change', function () {
+                qtyDiubah = true;
+                simpanBilaSiap();
+            });
+            pilih.focus();
+        });
+        badan.appendChild(tambah);
     }
 
     // Produk sudah terpakai bila ada di titipan berjalan atau riwayat penjualan

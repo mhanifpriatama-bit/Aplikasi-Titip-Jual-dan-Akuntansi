@@ -18,7 +18,8 @@ async function rencanaTutup(a){
 // Hapus dan tulis dalam satu transaksi; batal seluruhnya bila ada yang gagal atau data sudah berubah.
 function tulisDB(data,lama){return new Promise((ok,no)=>{const d=window.App&&App.state&&App.state.db;
  if(!d)return no(Error('Penyimpanan aplikasi tidak tersedia.'));
- const S=['mitra','produk','penjualan','kas','pengeluaran','rekap'],tx=d.transaction(S,'readwrite'),kini={};
+ const S=['mitra','produk','penjualan','kas','pengeluaran','rekap'];if(d.objectStoreNames.contains('produksiLog'))S.push('produksiLog');
+ const tx=d.transaction(S,'readwrite'),kini={};
  tx.oncomplete=()=>ok();tx.onabort=()=>no(tx.error||Error('Dibatalkan, data tidak diubah.'));
  let n=0;S.forEach(s=>{tx.objectStore(s).getAll().onsuccess=e=>{kini[s]=e.target.result;if(++n<S.length)return;
   const urut={};S.forEach(k=>urut[k]=kini[k]);if(JSON.stringify(urut)!==lama)return tx.abort();

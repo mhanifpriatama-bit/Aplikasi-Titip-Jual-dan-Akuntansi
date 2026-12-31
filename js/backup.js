@@ -4,7 +4,7 @@
     const u = App.utils;
     const dbApi = App.db;
 
-    const SEMUA_STORE = [cfg.STORE, cfg.STORE_PRODUK, 'penjualan', 'kas', 'pengeluaran', 'rekap', 'order', 'titipLog'];
+    const SEMUA_STORE = [cfg.STORE, cfg.STORE_PRODUK, 'penjualan', 'kas', 'pengeluaran', 'rekap', 'order', 'titipLog', 'produksiLog'];
 
     document.getElementById('btnBackup').addEventListener('click', async function () {
         if (st.useMemoryFallback) { u.showNotif('Penyimpanan tidak tersedia'); return; }
@@ -31,7 +31,7 @@
         if (st.useMemoryFallback) { u.showNotif('Penyimpanan tidak tersedia'); return; }
         try {
             const isi = JSON.parse(await file.text());
-            if (isi.aplikasi !== 'CatatTitipan' || !SEMUA_STORE.filter(function (n) { return n !== 'pengeluaran' && n !== 'rekap' && n !== 'order' && n !== 'titipLog'; }).every(function (n) { return Array.isArray(isi.data[n]); })) {
+            if (isi.aplikasi !== 'CatatTitipan' || !SEMUA_STORE.filter(function (n) { return n !== 'pengeluaran' && n !== 'rekap' && n !== 'order' && n !== 'titipLog' && n !== 'produksiLog'; }).every(function (n) { return Array.isArray(isi.data[n]); })) {
                 throw new Error('Format salah');
             }
             const setuju = await u.konfirmasi('Semua data sekarang akan DIGANTI dengan isi ' + file.name + '. Lanjutkan?');
@@ -46,6 +46,8 @@
                         if (n === 'order' && !Array.isArray(isi.data.order)) return;
                         // Backup sebelum v7 tidak memuat titipLog: data lokal yang ada dibiarkan
                         if (n === 'titipLog' && !Array.isArray(isi.data.titipLog)) return;
+                        // Backup sebelum v8 tidak memuat riwayat produksi: data lokal yang ada dibiarkan
+                        if (n === 'produksiLog' && !Array.isArray(isi.data.produksiLog)) return;
                         const store = tx.objectStore(n);
                         store.clear();
                         (isi.data[n] || []).forEach(function (x) { store.put(x); });

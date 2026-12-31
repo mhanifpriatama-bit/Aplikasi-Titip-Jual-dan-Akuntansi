@@ -18,6 +18,7 @@ function bacaDB(){return new Promise((ok,no)=>{
  if(!d)return no(Error('Penyimpanan aplikasi tidak tersedia.'));
  const S=['mitra','produk','penjualan','kas','pengeluaran'];
  if(d.objectStoreNames.contains('rekap'))S.push('rekap');
+ if(d.objectStoreNames.contains('produksiLog'))S.push('produksiLog');
  if(!S.every(n=>d.objectStoreNames.contains(n)))return no(Error('Database aplikasi belum lengkap.'));
  const tx=d.transaction(S,'readonly'),data={};
  S.forEach(n=>{tx.objectStore(n).getAll().onsuccess=e=>{data[n]=e.target.result}});

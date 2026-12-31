@@ -493,6 +493,18 @@ tr.nitip { background: #fff3b0 !important; box-shadow: inset 5px 0 0 #f9a825; }
 #halProduksi .tabel-produk th { background: var(--tema-muda); color: var(--tema-tua); border-color: var(--tema-garis); }
 #halProduksi .btn-simpan { background: linear-gradient(135deg, var(--tema), var(--tema-tua)); }
 #halProduksi .input-mitra:focus { border-color: var(--tema); box-shadow: 0 0 0 3px rgba(30,136,229,.2); }
+#halProduksi .tabel-riwayat-produksi { width: 100%; table-layout: fixed; }
+#halProduksi .tabel-riwayat-produksi th,
+#halProduksi .tabel-riwayat-produksi td { padding: 6px 3px; text-align: center; overflow-wrap: anywhere; }
+#halProduksi .tabel-riwayat-produksi tr > :nth-child(1) { width: 25%; }
+#halProduksi .tabel-riwayat-produksi tr > :nth-child(2) { width: 25%; }
+#halProduksi .tabel-riwayat-produksi tr > :nth-child(3) { width: 17%; }
+#halProduksi .tabel-riwayat-produksi tr > :nth-child(4) { width: 18%; }
+#halProduksi .tabel-riwayat-produksi tr > :nth-child(5) { width: 15%; }
+#halProduksi .tabel-riwayat-produksi td:first-child { font-size: 3.5vw !important; letter-spacing: normal; white-space: normal; }
+#halProduksi .tabel-riwayat-produksi select,
+#halProduksi .tabel-riwayat-produksi input { box-sizing: border-box; width: 100%; min-width: 0; padding: 4px 2px; }
+#halProduksi .baris-tambah-produksi td { font-weight: bold; }
 #halBackup .halaman-backup .btn-simpan { background: linear-gradient(135deg, var(--tema), var(--tema-tua)); color: #fff; }
 #halPenjualan .btn-simpan { background: linear-gradient(135deg, var(--tema), var(--tema-tua)); }
 #halPenjualan .input-mitra:focus,
