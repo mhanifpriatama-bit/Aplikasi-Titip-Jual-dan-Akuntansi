@@ -25,6 +25,10 @@
                 if (!database.objectStoreNames.contains('order')) {
                     database.createObjectStore('order', { keyPath: 'id', autoIncrement: true });
                 }
+                // Store v7 lama dipertahankan untuk kompatibilitas dan backup; tidak ditambah lagi.
+                if (!database.objectStoreNames.contains('titipLog')) {
+                    database.createObjectStore('titipLog', { keyPath: 'id', autoIncrement: true });
+                }
                 if (!database.objectStoreNames.contains('rekap')) {
                     database.createObjectStore('rekap', { keyPath: 'id' });
                 }
