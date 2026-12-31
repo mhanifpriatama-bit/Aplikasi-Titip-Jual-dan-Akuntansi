@@ -213,9 +213,7 @@
             simpan.disabled = true;
             let id;
             try {
-                id = await dbApi.simpanMitraLog(Object.assign({}, data), function (mid) {
-                    return barisLogTitip(mid, data.NamaMitra, mitra ? mitra.Titipan : [], titipan);
-                });
+                id = await dbApi.dbPut(Object.assign({}, data));
             } catch (err) {
                 console.error(err);
                 simpan.disabled = false;
@@ -336,12 +334,11 @@
             const hasil = kumpulkanTitipan(daftarEl, mitra.Titipan);
             if (!hasil.ok) { u.showNotif(hasil.msg); return; }
 
-            const titipanLama = mitra.Titipan;
             mitra.Titipan = hasil.data;
             mitra.StatusTitip = true;
 
             try {
-                await dbApi.simpanMitraLog(mitra, function (id) { return barisLogTitip(id, mitra.NamaMitra, titipanLama, hasil.data); });
+                await dbApi.dbPut(mitra);
             } catch (err) {
                 console.error(err);
                 u.showNotif('Gagal menyimpan');
@@ -352,24 +349,6 @@
             tr.children[1].innerHTML = '<div class="keterangan-teks">' + keteranganHTML(mitra) + '</div>';
             tutupForm(tr);
             u.showNotif('Titipan disimpan');
-        });
-    }
-
-    // Selisih titipan lama dan baru menjadi baris titipLog: tambah = 'titip', kurang = 'koreksi'
-    function barisLogTitip(mitraId, namaMitra, lama, baru) {
-        const peta = {};
-        function ambil(t, tanda) {
-            (t || []).forEach(function (x) {
-                const k = x.nama + '\u0001' + (x.batch || '');
-                if (!peta[k]) peta[k] = { produk: x.nama, batch: x.batch || '', d: 0 };
-                peta[k].d += tanda * (Number(x.qty) || 0);
-            });
-        }
-        ambil(lama, -1); ambil(baru, 1);
-        const waktu = new Date().toISOString();
-        return Object.keys(peta).filter(function (k) { return peta[k].d !== 0; }).map(function (k) {
-            const r = peta[k];
-            return { waktu: waktu, mitraId: mitraId, namaMitra: namaMitra, jenis: r.d > 0 ? 'titip' : 'koreksi', produk: r.produk, batch: r.batch, qty: r.d };
         });
     }
 
@@ -624,11 +603,7 @@
                     saldoSebelum: mitra.Saldo || 0,
                     saldoSesudah: baru.Saldo
                 })] : [];
-                const waktuLog = info.waktu;
-                const logRetur = mitra.Titipan.map(function (t, i) {
-                    return { waktu: waktuLog, mitraId: mitra.id, namaMitra: mitra.NamaMitra, jenis: 'retur', produk: t.nama, batch: t.batch || '', qty: Number(boxes[i].dataset.nilai) };
-                }).filter(function (r) { return r.qty > 0; });
-                await dbApi.simpanTransaksi(baru, penjualan, kas, undefined, logRetur);
+                await dbApi.simpanTransaksi(baru, penjualan, kas);
             } catch (err) {
                 console.error(err);
                 btnAmbil.disabled = false;

@@ -25,10 +25,6 @@
                 if (!database.objectStoreNames.contains('order')) {
                     database.createObjectStore('order', { keyPath: 'id', autoIncrement: true });
                 }
-                // titipLog: catatan barang yang dititip, dikoreksi, dan diretur; tidak masuk jurnal
-                if (!database.objectStoreNames.contains('titipLog')) {
-                    database.createObjectStore('titipLog', { keyPath: 'id', autoIncrement: true });
-                }
                 if (!database.objectStoreNames.contains('rekap')) {
                     database.createObjectStore('rekap', { keyPath: 'id' });
                 }
@@ -75,48 +71,22 @@
 
     // Saldo mitra, penjualan, dan kas disimpan dalam satu transaksi
     // hapusOrderId (opsional): order yang jadi nota ini ikut dihapus dalam transaksi yang sama
-    function simpanTransaksi(mitra, penjualan, kas, hapusOrderId, log) {
-        log = log || [];
+    function simpanTransaksi(mitra, penjualan, kas, hapusOrderId) {
         if (st.useMemoryFallback) {
             if (hapusOrderId != null) st.memoriRiwayat.order = st.memoriRiwayat.order.filter(function (o) { return o.id !== hapusOrderId; });
             st.memoriRiwayat.penjualan.push.apply(st.memoriRiwayat.penjualan, penjualan);
             st.memoriRiwayat.kas.push.apply(st.memoriRiwayat.kas, kas);
-            st.memoriRiwayat.titipLog.push.apply(st.memoriRiwayat.titipLog, log);
             return mitra ? dbPut(mitra) : Promise.resolve();
         }
         return new Promise(function (resolve, reject) {
             try {
-                const tx = st.db.transaction([cfg.STORE, 'penjualan', 'kas', 'order', 'titipLog'], 'readwrite');
+                const tx = st.db.transaction([cfg.STORE, 'penjualan', 'kas', 'order'], 'readwrite');
                 tx.oncomplete = function () { resolve(); };
                 tx.onabort = function () { reject(tx.error || new Error('Transaksi dibatalkan')); };
                 if (mitra) tx.objectStore(cfg.STORE).put(mitra);
                 penjualan.forEach(function (r) { tx.objectStore('penjualan').add(r); });
                 kas.forEach(function (r) { tx.objectStore('kas').add(r); });
-                log.forEach(function (r) { tx.objectStore('titipLog').add(r); });
                 if (hapusOrderId != null) tx.objectStore('order').delete(hapusOrderId);
-            } catch (err) { reject(err); }
-        });
-    }
-
-    // Simpan mitra beserta catatan titipLog dalam satu transaksi; mengembalikan id mitra.
-    // log: fungsi(idMitra) -> daftar baris log, karena mitra baru belum punya id.
-    async function simpanMitraLog(mitra, buatLog) {
-        if (st.useMemoryFallback) {
-            const id = await dbPut(mitra);
-            st.memoriRiwayat.titipLog.push.apply(st.memoriRiwayat.titipLog, buatLog(id));
-            return id;
-        }
-        return new Promise(function (resolve, reject) {
-            try {
-                const tx = st.db.transaction([cfg.STORE, 'titipLog'], 'readwrite');
-                let id;
-                tx.oncomplete = function () { resolve(id); };
-                tx.onabort = function () { reject(tx.error || new Error('Transaksi dibatalkan')); };
-                const req = tx.objectStore(cfg.STORE).put(mitra);
-                req.onsuccess = function () {
-                    id = req.result;
-                    buatLog(id).forEach(function (r) { tx.objectStore('titipLog').add(r); });
-                };
             } catch (err) { reject(err); }
         });
     }
@@ -238,7 +208,6 @@
         dbPut: dbPut,
         dbPutMany: dbPutMany,
         ambilSemua: ambilSemua,
-        simpanMitraLog: simpanMitraLog,
         simpanProduk: simpanProduk,
         simpanOrder: simpanOrder,
         hapusOrder: hapusOrder

@@ -93,7 +93,7 @@ Urutan muat skrip (di `index.html`): state, utils, kombo, db, titipan, riwayat, 
 - **Batch**: satu putaran produksi, berformat tanggal `dd-mm-yy`. Batch lama harus habis sebelum batch baru dibuka.
 - **Nota**: satu `noTransaksi` (= `Date.now()`), bisa berisi banyak baris penjualan dan satu baris kas.
 
-## Model data (IndexedDB `DaftarMitraDB2`, versi 7)
+## Model data (IndexedDB `DaftarMitraDB2`, versi 6)
 
 Semua store dibuat di `js/db.js`. Kunci `id` otomatis kecuali disebut lain.
 
@@ -107,10 +107,9 @@ Semua store dibuat di `js/db.js`. Kunci `id` otomatis kecuali disebut lain.
   - C: `biaya`, `qty`, `satuan`, `lini?` (`Umum` atau kosong = beban umum)
   - P: `untuk` (keperluan)
 - **`order`**: pesanan di menu Jual yang belum jadi nota: `{id, waktu (ISO), namaMitra ('Umum' bila kosong), mitraId?, reseller, items:[{produk, qty}]}`. Harga tidak disimpan (dihitung ulang saat order dibuka). **Tidak dibaca mesin jurnal dan tidak memakai nomor nota.** Dihapus otomatis (satu transaksi dengan nota) saat order disimpan sebagai nota, atau lewat "Hapus order ini".
-- **`titipLog`** (sejak 2026-12-31, **DB_VERSION 7**): catatan barang yang dititip, untuk grafik. `{id, waktu (ISO), mitraId, namaMitra, jenis, produk, batch, qty}`. `jenis`: `'titip'` (tambah titipan, qty positif), `'koreksi'` (titipan dikurangi lewat form titip atau form mitra, qty negatif), `'retur'` (barang kembali saat ambil titipan, qty positif). Dicatat sebagai selisih titipan lama dan baru (`barisLogTitip` di `js/titipan.js`) dalam satu transaksi dengan penyimpanan mitra (`App.db.simpanMitraLog`) atau nota ambil titipan (`simpanTransaksi(..., log)`). **Tidak dibaca mesin jurnal.** Riwayat baru terisi sejak fitur aktif. Penjualan laku tetap dari `penjualan`.
 - **`rekap`** (kunci `id`): hasil **tutup bulan**: `{id, sampai, jurnal[], pertama[]}`. Lihat bagian tutup bulan.
 
-Backup JSON: `{ aplikasi: 'CatatTitipan', versi: 1, data: { mitra, produk, penjualan, kas, pengeluaran, rekap, order, titipLog } }`. Pulihkan **mengganti seluruh data** setelah konfirmasi. `pengeluaran`, `rekap`, `order`, dan `titipLog` boleh tidak ada di backup lama; bila `order` atau `titipLog` tidak ada di file (mis. arsip tutup bulan), isi yang sedang ada **dibiarkan**.
+Backup JSON: `{ aplikasi: 'CatatTitipan', versi: 1, data: { mitra, produk, penjualan, kas, pengeluaran, rekap, order } }`. Pulihkan **mengganti seluruh data** setelah konfirmasi. `pengeluaran`, `rekap`, dan `order` boleh tidak ada di backup lama; bila `order` tidak ada di file (mis. arsip tutup bulan), order yang sedang ada **dibiarkan**.
 
 Bila `IndexedDB` gagal dibuka, aplikasi utama jatuh ke penyimpanan memori (`useMemoryFallback`), dan data hilang saat halaman ditutup.
 
@@ -206,7 +205,6 @@ Semua isian berisi daftar data memakai kotak ketik dengan daftar saran di bawahn
 
 Entri terbaru di paling atas.
 
-- 2026-12-31: **Catatan titip (`titipLog`, DB_VERSION 7)** (permintaan pemilik, langkah pertama sebelum grafik per produk). Store baru dibuat di `onupgradeneeded`; data lama tidak disentuh. Setiap titip, koreksi titipan (form titip atau form mitra), dan retur saat ambil titipan menambah baris log, atomik dengan penyimpanan mitra/nota. Backup, Pulihkan, Kosongkan menyertakan `titipLog`; backup lama tanpa `titipLog` membiarkan log yang ada. Jurnal tidak berubah. `js/state.js`, `js/db.js` (`simpanMitraLog`, param `log` di `simpanTransaksi`), `js/titipan.js` (`barisLogTitip`), `js/backup.js`. Diuji di Chromium: upgrade v6 ke v7 dari database berisi data pemilik, geser kiri titip (+3 tercatat), geser kanan ambil (retur 2 tercatat, penjualan bertambah), tanpa galat; uji mesin lulus. Belum dilihat di HP. **Belum dibuat:** grafik harian/mingguan/bulanan di form produk (garis hijau = laku). Catatan: titip dan retur sebelum 2026-12-31 tidak ada riwayatnya.
 - 2026-12-28: **Ikon tanda tanya (bantuan) di header menu Titip** (permintaan pemilik), di kiri ikon Riwayat. Diketuk, muncul jendela penjelasan: Titip (geser kiri), Ambil titipan (geser kanan), Data mitra, Default titip, Urutan (tekan lama), Riwayat. Teks ada di `#bantuanTitip` (`index.html`), pengikat di `js/app.js`, gaya `.bantuan-box` di `css/style.css`. Bila perilaku geser berubah, perbarui teks itu. Diuji di Chromium 390px (buka dan tutup), tanpa galat. Belum dilihat di HP.
 - 2026-12-28: **Tabel menu Item: kolom Titipan aktif (TA) ditambah dan kepala kolom jadi ikon** (permintaan pemilik). Kolom sekarang: Produk (tertulis "Produk"), DT, TA (jumlah `Titipan` berjalan semua mitra per produk), ORD, BT, masing-masing berkepala ikon; ketuk ikon memunculkan keterangan lewat `showNotif`. Baris form kini `colspan=5`. `js/produksi.js`, `css/style.css`. Diuji di Chromium 390px dengan backup pemilik (TA Ubi Mentah 900gr = 8), tanpa galat. Belum dilihat di HP. Catatan: teks pada bagian "Produk (produksi.js)" di atas yang menyebut empat kolom kini ada lima.
 - 2026-12-27: **Baris jurnal dan Neraca saldo dua baris** (permintaan pemilik): nama akun satu baris penuh, di bawahnya angka di grid tiga kolom (kosong, Debit, Kredit), tanpa garis di antaranya. Rincian (produk, lini, batch, qty) di tab Jurnal disembunyikan dan tampil saat baris diketuk (`.gb.ada`, tanda › ), klik didelegasikan di `#out` (`js/jurnal/ui.js`). `js/jurnal/laporan.js`, `index.html`. Diuji di Chromium 390px dengan data contoh, tanpa galat; uji mesin lulus. Neraca saldo belum dilihat langsung (memakai markup yang sama). Belum dilihat di HP.
