@@ -504,6 +504,14 @@ tr.nitip { background: #fff3b0 !important; box-shadow: inset 5px 0 0 #f9a825; }
 #halProduksi .tabel-riwayat-produksi select,
 #halProduksi .tabel-riwayat-produksi input { box-sizing: border-box; width: 100%; min-width: 0; padding: 4px 2px; }
 #halProduksi .baris-tambah-produksi td { font-weight: bold; }
+#halProduksi .baris-produksi { cursor: pointer; }
+#halProduksi .baris-rusak td { color: #c62828; }
+#halProduksi .pilihan-produksi { display: flex; gap: 6px; }
+#halProduksi .pilihan-produksi button { flex: 1; padding: 8px 2px; border: 2px solid transparent; border-radius: 10px; cursor: pointer; }
+#halProduksi .pilihan-produksi button[hidden] { display: none; }
+#halProduksi .pilihan-produksi [data-jenis="produksi"] { background: #e8f5e9; color: #1b5e20; }
+#halProduksi .pilihan-produksi [data-jenis="rusak"] { background: #ffebee; color: #b71c1c; }
+#halProduksi .pilihan-produksi .terpilih { border-color: currentColor; font-weight: bold; }
 #halBackup .halaman-backup .btn-simpan { background: linear-gradient(135deg, var(--tema), var(--tema-tua)); color: #fff; }
 #halPenjualan .btn-simpan { background: linear-gradient(135deg, var(--tema), var(--tema-tua)); }
 #halPenjualan .input-mitra:focus,

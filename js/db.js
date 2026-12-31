@@ -179,8 +179,10 @@
 
     function simpanProduksiLog(rec) {
         if (st.useMemoryFallback) {
+            const m = st.memoriRiwayat.produksiLog;
             if (rec.id == null) rec.id = st.memoryIdCounter++;
-            st.memoriRiwayat.produksiLog.push(rec);
+            const i = m.findIndex(function (r) { return r.id === rec.id; });
+            if (i >= 0) m[i] = rec; else m.push(rec);
             return Promise.resolve(rec.id);
         }
         return new Promise(function (resolve, reject) {
@@ -189,7 +191,7 @@
                 let id;
                 tx.oncomplete = function () { resolve(id); };
                 tx.onabort = function () { reject(tx.error || new Error('Penyimpanan riwayat produksi dibatalkan')); };
-                const req = tx.objectStore('produksiLog').add(rec);
+                const req = tx.objectStore('produksiLog').put(rec);
                 req.onsuccess = function () { id = req.result; };
                 req.onerror = function () { reject(req.error || new Error('Gagal menyimpan riwayat produksi')); };
             } catch (err) { reject(err); }

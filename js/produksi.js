@@ -163,12 +163,104 @@
         pasangTombolRiwayat(el);
         const badan = el.querySelector('tbody');
 
+        // Baris isian, untuk catatan baru (lama = null) atau edit. Disimpan saat jenisnya dipilih.
+        function bukaIsian(lama, sebelum) {
+            if (badan.querySelector('.baris-input-produksi')) {
+                u.showNotif('Simpan atau batalkan isian yang terbuka dulu');
+                return;
+            }
+            const waktu = lama ? lama.waktu : new Date().toISOString();
+            const nama = st.dataProduk.map(function (p) { return p.nama; });
+            if (lama && nama.indexOf(lama.produk) < 0) nama.push(lama.produk);
+            const baris = document.createElement('tr');
+            baris.className = 'baris-input-produksi';
+            baris.innerHTML = '<td>' + u.escapeHtml(tampilWaktu(waktu)) + '</td><td><select class="pilih-produk-produksi" aria-label="Produk"><option value="">Pilih produk</option>' +
+                nama.map(function (n) { return '<option value="' + u.escapeHtml(n) + '">' + u.escapeHtml(n) + '</option>'; }).join('') +
+                '</select></td><td><input class="qty-produksi" aria-label="QTY" type="number" min="0" step="any" inputmode="decimal"></td><td class="terjual-produksi">0</td>';
+            const aksi = document.createElement('tr');
+            aksi.className = 'aksi-produksi';
+            aksi.innerHTML = '<td colspan="4"><div class="pilihan-produksi">' +
+                '<button type="button" data-jenis="produksi" hidden>+ Produksi</button>' +
+                '<button type="button" data-jenis="rusak" hidden>&minus; Rusak</button>' +
+                '<button type="button" class="btn-batal">Batal</button></div></td>';
+            badan.insertBefore(baris, sebelum);
+            badan.insertBefore(aksi, sebelum);
+            const pilih = baris.querySelector('.pilih-produk-produksi');
+            const qty = baris.querySelector('.qty-produksi');
+            const tombolJenis = Array.prototype.slice.call(aksi.querySelectorAll('[data-jenis]'));
+            if (lama) {
+                baris.dataset.id = lama.id;
+                pilih.value = lama.produk;
+                qty.value = lama.qty;
+                tombolJenis.forEach(function (t) {
+                    t.classList.toggle('terpilih', t.dataset.jenis === (lama.jenis || 'produksi'));
+                });
+            }
+
+            // lini dan batch: milik catatan lama bila produknya tetap, selain itu milik produk saat ini
+            function asal() {
+                if (lama && pilih.value === lama.produk) return { lini: lama.lini, batch: lama.batch };
+                const p = st.dataProduk.find(function (x) { return x.nama === pilih.value; });
+                return p ? { lini: p.bahan || '', batch: p.batch ? formatBatch(p.batch) : '' } : null;
+            }
+            function segarkan() {
+                const a = asal();
+                baris.querySelector('.terjual-produksi').textContent =
+                    a ? String(terjualPerProduk[kunciProduksi(pilih.value, a.lini, a.batch, waktu)] || 0) : '0';
+                const terisi = !!a && qty.value !== '';
+                tombolJenis.forEach(function (t) { t.hidden = !terisi; });
+            }
+            pilih.addEventListener('change', segarkan);
+            qty.addEventListener('input', segarkan);
+            aksi.querySelector('.btn-batal').addEventListener('click', function () { renderRiwayatProduksi(el); });
+            tombolJenis.forEach(function (tombol) {
+                tombol.addEventListener('click', async function () {
+                    const a = asal();
+                    const jumlah = Number(qty.value);
+                    if (!a) return;
+                    if (!Number.isFinite(jumlah) || jumlah <= 0) {
+                        u.showNotif('QTY harus lebih dari nol');
+                        return;
+                    }
+                    const tombolSemua = aksi.querySelectorAll('button');
+                    tombolSemua.forEach(function (t) { t.disabled = true; });
+                    const catatan = {
+                        waktu: waktu,
+                        produk: pilih.value,
+                        lini: a.lini,
+                        batch: a.batch,
+                        qty: jumlah,
+                        jenis: tombol.dataset.jenis
+                    };
+                    if (lama) catatan.id = lama.id;
+                    try {
+                        await dbApi.simpanProduksiLog(catatan);
+                        await renderRiwayatProduksi(el);
+                        u.showNotif(catatan.jenis === 'rusak' ? 'Produk rusak dicatat' : 'Riwayat produksi disimpan');
+                    } catch (err) {
+                        console.error(err);
+                        tombolSemua.forEach(function (t) { t.disabled = false; });
+                        u.showNotif('Gagal menyimpan riwayat produksi');
+                    }
+                });
+            });
+            segarkan();
+            (lama ? qty : pilih).focus();
+        }
+
         riwayat.forEach(function (r) {
+            const rusak = r.jenis === 'rusak';
             const tr = document.createElement('tr');
+            tr.className = 'baris-produksi' + (rusak ? ' baris-rusak' : '');
+            tr.title = 'Ketuk untuk mengedit';
             const kunci = kunciProduksi(r.produk, r.lini, r.batch, r.waktu);
             tr.innerHTML = '<td>' + u.escapeHtml(tampilWaktu(r.waktu)) + '</td><td>' + u.ikonHTML(r.produk) +
-                '</td><td>' + u.escapeHtml(String(r.qty)) + '</td><td>' +
-                u.escapeHtml(String(terjualPerProduk[kunci] || 0)) + '</td>';
+                '</td><td>' + (rusak ? '&minus;' : '') + u.escapeHtml(String(r.qty)) + '</td><td>' +
+                u.escapeHtml(rusak ? 'Rusak' : String(terjualPerProduk[kunci] || 0)) + '</td>';
+            tr.addEventListener('click', function () {
+                bukaIsian(r, tr);
+                if (badan.querySelector('.baris-input-produksi[data-id="' + r.id + '"]')) tr.hidden = true;
+            });
             badan.appendChild(tr);
         });
 
@@ -176,59 +268,7 @@
         tambah.className = 'baris-baru baris-tambah-produksi';
         tambah.innerHTML = '<td colspan="4">+</td>';
         tambah.setAttribute('aria-label', 'Tambah riwayat produksi');
-        tambah.addEventListener('click', function () {
-            if (badan.querySelector('.baris-input-produksi')) return;
-            const waktu = new Date().toISOString();
-            const baris = document.createElement('tr');
-            baris.className = 'baris-input-produksi';
-            baris.innerHTML = '<td>' + u.escapeHtml(tampilWaktu(waktu)) + '</td><td><select class="pilih-produk-produksi" aria-label="Produk"><option value="">Pilih produk</option>' +
-                st.dataProduk.map(function (p) { return '<option value="' + u.escapeHtml(p.nama) + '">' + u.escapeHtml(p.nama) + '</option>'; }).join('') +
-                '</select></td><td><input class="qty-produksi" aria-label="QTY" type="number" min="0" step="1" inputmode="numeric" value="0"></td><td class="terjual-produksi">0</td>';
-            badan.insertBefore(baris, tambah);
-            const pilih = baris.querySelector('.pilih-produk-produksi');
-            const qty = baris.querySelector('.qty-produksi');
-            let qtyDiubah = false;
-            let menyimpan = false;
-            let dataProduk = null;
-            async function simpanBilaSiap() {
-                if (!dataProduk || !qtyDiubah || menyimpan) return;
-                const jumlah = Number(qty.value);
-                if (!Number.isFinite(jumlah) || jumlah < 0) {
-                    u.showNotif('QTY harus berupa angka nol atau lebih');
-                    return;
-                }
-                menyimpan = true;
-                pilih.disabled = qty.disabled = true;
-                const catatan = {
-                    waktu: waktu,
-                    produk: dataProduk.nama,
-                    lini: dataProduk.bahan || '',
-                    batch: dataProduk.batch ? formatBatch(dataProduk.batch) : '',
-                    qty: jumlah
-                };
-                try {
-                    await dbApi.simpanProduksiLog(catatan);
-                    await renderRiwayatProduksi(el);
-                    u.showNotif('Riwayat produksi disimpan');
-                } catch (err) {
-                    console.error(err);
-                    menyimpan = false;
-                    pilih.disabled = qty.disabled = false;
-                    u.showNotif('Gagal menyimpan riwayat produksi');
-                }
-            }
-            pilih.addEventListener('change', function () {
-                dataProduk = st.dataProduk.find(function (p) { return p.nama === pilih.value; }) || null;
-                const kunci = dataProduk && kunciProduksi(dataProduk.nama, dataProduk.bahan, dataProduk.batch ? formatBatch(dataProduk.batch) : '', waktu);
-                baris.querySelector('.terjual-produksi').textContent = kunci ? String(terjualPerProduk[kunci] || 0) : '0';
-                simpanBilaSiap();
-            });
-            qty.addEventListener('change', function () {
-                qtyDiubah = true;
-                simpanBilaSiap();
-            });
-            pilih.focus();
-        });
+        tambah.addEventListener('click', function () { bukaIsian(null, tambah); });
         badan.appendChild(tambah);
     }
 
