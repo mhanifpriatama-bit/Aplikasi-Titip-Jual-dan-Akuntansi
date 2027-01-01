@@ -28,7 +28,11 @@ function dariDB(){bacaDB().then(r=>{raw=r;muat()}).catch(e=>{H=null;render();$('
 function pasang(){
 $('#mode').onclick=()=>{mode=mode==='rekap'?'rinci':'rekap';render()};$('#prn').onclick=()=>window.print();
 $('#tabs').onclick=e=>{const b=e.target.closest('button'),t=b&&b.dataset.t;if(t){tab=t;render()}};
-$('#out').onclick=e=>{const g=e.target.closest('.gb.ada');if(g)g.classList.toggle('open')};
+const titik=e=>{const s=e.target.closest('#grafik');if(s)sorot(s,e.clientX)};
+$('#out').onpointerdown=titik;$('#out').onpointermove=titik;
+$('#out').onclick=e=>{const nav=e.target.closest('#gmundur,#gmaju');
+ if(nav){bulanGrafik=eom(mi(bulanGrafik+'-01')+(nav.id==='gmaju'?1:-1)).slice(0,7);render();return}
+ const g=e.target.closest('.gb.ada');if(g)g.classList.toggle('open')};
 $('#out').onchange=e=>{if(e.target.id==='sa'){akun=e.target.value;render()}};
 $('#csv').onclick=()=>{const q=v=>'"'+String(v).replace(/"/g,'""')+'"',rows=[['Tanggal','No','Keterangan','Akun','Debit','Kredit','Lini','Batch','Produk','Qty']];
  JT().forEach(j=>j.L.forEach(x=>rows.push([j.d,j.no,j.ket,x.a,x.d,x.k,x.l,x.b,x.p,x.q||''])));

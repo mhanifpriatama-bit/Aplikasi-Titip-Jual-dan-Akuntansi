@@ -6,6 +6,46 @@ ringkas1=(a,v,c)=>`<div class="kpi1"><span>${a}</span><b class="${c||''}">${v}</
 baris=(tgl,ket,kanan,sub)=>`<div class="br"><div class="isi"><span class="tg">${tgl}</span><div>${ket}</div></div><div class="rt">${kanan}<span class="sm">${sub}</span></div></div>`,
 sal=a=>{let d=0,k=0;H.J.forEach(j=>j.L.forEach(x=>{if(x.a===a){d+=x.d;k+=x.k}}));return{d,k,s:ND.has(a)?d-k:k-d}},
 laba=()=>sal('Penjualan').s-sal('HPP').s-sal('Beban Lini').s-sal('Beban Umum').s-sal('Beban Penyusutan').s;
+// Grafik harian (tab Laba rugi): penjualan dan laba bersih per tanggal dalam satu bulan, mulai tanggal 1.
+let bulanGrafik=null,GR=null;
+const hariIni=()=>wib(Date.now()),
+dataHarian=bln=>{const n=+eom(mi(bln+'-01')).slice(8),akhir=bln===hariIni().slice(0,7)?+hariIni().slice(8):n,
+  h=Array.from({length:akhir},()=>({p:0,l:0}));let ringkas=false;
+ H.J.forEach(j=>{if(j.d.slice(0,7)!==bln)return;const x=h[+j.d.slice(8)-1];if(!x)return;if(j.tetap)ringkas=true;
+  j.L.forEach(y=>{const v=y.d-y.k;
+   if(y.a==='Penjualan'){x.p-=v;x.l-=v}else if(y.a==='HPP'||/^Beban/.test(y.a))x.l-=v})});
+ return{bln,n,h,ringkas}},
+ketHari=i=>{const x=i==null?GR.h.reduce((s,y)=>({p:s.p+y.p,l:s.l+y.l}),{p:0,l:0}):GR.h[i];
+ return`<span class="tg">${i==null?'Total bulan':fd(GR.bln+'-'+String(i+1).padStart(2,'0'))}</span>`+
+  `<span><i class="kunci jual"></i>Penjualan <b>${N(x.p)}</b></span><span><i class="kunci untung"></i>Laba bersih <b>${N(x.l)}</b></span>`};
+function grafikHarian(){
+ const kini=hariIni().slice(0,7),awal=H.J.reduce((m,j)=>j.d>'2000-01-31'&&j.d.slice(0,7)<m?j.d.slice(0,7):m,kini),
+ geser=(b,s)=>{const m=mi(b+'-01')+s;return eom(m).slice(0,7)};
+ if(!bulanGrafik||bulanGrafik>kini||bulanGrafik<awal)bulanGrafik=kini;
+ GR=dataHarian(bulanGrafik);
+ const{n,h}=GR,nilai=h.flatMap(x=>[x.p,x.l]),
+ kasar=(Math.max(0,...nilai)-Math.min(0,...nilai))/4||1000,pk=Math.pow(10,Math.floor(Math.log10(kasar))),
+ langkah=[1,2,5,10].map(k=>k*pk).find(k=>k>=kasar),
+ lo=Math.floor(Math.min(0,...nilai)/langkah)*langkah,hi=Math.max(Math.ceil(Math.max(0,...nilai)/langkah)*langkah,lo+langkah),
+ X=i=>46+i*(304/(n-1)),Y=v=>10+(hi-v)*(150/(hi-lo)),
+ singkat=v=>Math.abs(v)>=1e6?(v/1e6).toLocaleString('id-ID')+' jt':Math.abs(v)>=1e3?(v/1e3).toLocaleString('id-ID')+' rb':String(v);
+ let s='';
+ for(let v=lo;v<=hi+langkah/2;v+=langkah)s+=`<line class="${v===0?'nol':'gr'}" x1="46" x2="350" y1="${Y(v)}" y2="${Y(v)}"/><text x="41" y="${Y(v)+3.5}" text-anchor="end">${singkat(v)}</text>`;
+ [1,8,15,22,n].forEach(t=>s+=`<text x="${X(t-1)}" y="176" text-anchor="middle">${t}</text>`);
+ s+='<line id="gsor" class="sor hide" y1="10" y2="160"/>';
+ [['p','jual'],['l','untung']].forEach(([k,c])=>{
+  s+=`<polyline class="grs ${c}" points="${h.map((x,i)=>X(i)+','+Y(x[k])).join(' ')}"/>`+
+   h.map((x,i)=>h.length===1||i===h.length-1?`<circle class="ttk ${c}" cx="${X(i)}" cy="${Y(x[k])}" r="4"/>`:'').join('')});
+ const tombol=(id,teks,label,mati)=>`<button id="${id}" aria-label="${label}"${mati?' disabled':''}>${teks}</button>`;
+ return`<section class="k"><header class="kh nav">${tombol('gmundur','‹','Bulan sebelumnya',bulanGrafik<=awal)}<b>${BL[+bulanGrafik.slice(5)-1]} ${bulanGrafik.slice(0,4)}</b>${tombol('gmaju','›','Bulan berikutnya',bulanGrafik>=kini)}</header>`+
+  `<div class="baca" id="gbaca" aria-live="polite">${ketHari(null)}</div>`+
+  `<svg class="grafik" id="grafik" viewBox="0 0 360 182" data-n="${n}" role="img" aria-label="Grafik penjualan dan laba bersih per hari">${s}</svg>`+
+  (GR.ringkas?'<p class="s ci">Bulan ini sudah diringkas (Tutup bulan), jadi rincian per hari tidak lengkap.</p>':'')+
+  `<details class="angka"><summary>Angka per hari</summary>${h.map((x,i)=>x.p||x.l?kv(i+1+' '+BL[+bulanGrafik.slice(5)-1],N(x.p)+' · '+N(x.l)):'').join('')||'<p class="s ci">Belum ada transaksi.</p>'}<p class="s ci">Urutan angka: penjualan · laba bersih.</p></details></section>`}
+// Sentuh atau geser di grafik: tampilkan angka tanggal yang dipilih.
+function sorot(svg,clientX){const b=svg.getBoundingClientRect(),x=(clientX-b.left)*360/b.width,n=+svg.dataset.n,
+  i=Math.max(0,Math.min(GR.h.length-1,Math.round((x-46)*(n-1)/304))),g=svg.querySelector('#gsor'),px=46+i*(304/(n-1));
+ g.setAttribute('x1',px);g.setAttribute('x2',px);g.classList.remove('hide');svg.parentNode.querySelector('#gbaca').innerHTML=ketHari(i)}
 // Jurnal yang ditampilkan: ringkas per bulan, atau rinci per transaksi.
 const JT=()=>mode==='rinci'?H.J:rekap(H.J,H.maxD);
 const V={
@@ -33,7 +73,7 @@ const V={
    else if(x.a==='Beban Lini')g(x.l).b+=v;else if(x.a==='Beban Umum')g('Umum').b+=v;
    else if(x.a==='Beban Penyusutan')g(x.l||'Umum').s+=v}));
   const lb=laba();
-  return Object.entries(m).map(([l,v])=>{const z=v.p-v.h-v.b-v.s;
+  return grafikHarian()+'<p class="s">Kartu di bawah menghitung sejak awal, bukan hanya bulan di grafik.</p>'+Object.entries(m).map(([l,v])=>{const z=v.p-v.h-v.b-v.s;
    return kartu(esc(l),kv('Penjualan',N(v.p))+kv('HPP',N(v.h))+(v.b?kv('Beban',N(v.b)):'')+(v.s?kv('Penyusutan',N(v.s)):'')+kv('Laba',N(z),z<0?'bad':'ok',1))}).join('')+
    ringkas1('Laba bersih',R(lb),lb<0?'bad':'ok')+'<p class="s">Per lini. Baris "Umum" berisi beban umum dan penyusutan alat umum.</p>'+
    (H.bt.some(x=>!x.tutup&&x.est>0)?'<p class="s">HPP batch yang masih berjalan adalah estimasi; dikoreksi saat batch ditutup.</p>':'')},

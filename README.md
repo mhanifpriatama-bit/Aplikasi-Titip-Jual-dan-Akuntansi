@@ -21,6 +21,7 @@ Satu aplikasi dengan enam halaman di menu bawah: **Titip, Jual, Item, Beli, Back
 - Pada menu **Jual**, ketuk nama usaha di nota untuk mengubahnya; nama tersimpan di perangkat dan ikut digunakan pada nota riwayat serta pesan WhatsApp.
 
 **Jurnal otomatis (menu Jurnal)**
+- Tab Laba rugi punya grafik garis penjualan (hijau) dan laba bersih (biru) per hari, per bulan.
 - Jurnal, buku besar, neraca saldo, buku kas, laba rugi per lini, laba per batch, dan neraca.
 - Ekspor CSV dan cetak.
 - HPP per batch, penyusutan alat, dan setoran modal pemilik dihitung otomatis.

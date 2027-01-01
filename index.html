@@ -127,6 +127,22 @@ details.set summary{color:var(--mu);font-size:.85em;cursor:pointer;padding:2px 0
 details.set label{margin-top:6px}
 #out select{width:100%;margin:0 0 10px}
 #out input.kombo-in{display:block;width:100%;margin:0 0 10px;min-height:40px;border:1px solid var(--bd);background:var(--ca) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23777' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 12px center;color:var(--fg);border-radius:10px;padding:0 30px 0 12px;font:inherit}
+.kh.nav{justify-content:space-between;align-items:center}
+.kh.nav button{min-width:44px}
+.kh.nav button:disabled{opacity:.3;cursor:default}
+.baca{display:flex;flex-direction:column;padding:8px 12px 0;font-size:.85em}
+.baca b{font-variant-numeric:tabular-nums}
+.kunci{display:inline-block;width:14px;height:3px;border-radius:2px;margin:0 6px 3px 0;vertical-align:middle}
+.kunci.jual{background:#2e7d32}.kunci.untung{background:#1e6fd9}
+.grafik{display:block;width:100%;height:auto;touch-action:pan-y;padding:4px 0}
+.grafik text{font-size:10px;fill:var(--mu)}
+.grafik .gr{stroke:var(--bd)}.grafik .nol,.grafik .sor{stroke:var(--mu)}
+.grafik .grs{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.grafik .grs.jual{stroke:#2e7d32}.grafik .grs.untung{stroke:#1e6fd9}
+.grafik .ttk{stroke:var(--ca);stroke-width:2}
+.grafik .ttk.jual{fill:#2e7d32}.grafik .ttk.untung{fill:#1e6fd9}
+details.angka summary{cursor:pointer;padding:8px 12px;color:var(--mu);font-size:.85em;border-top:1px solid var(--bd)}
+p.s.ci{padding:0 12px}
 /* kartu */
 .k{background:var(--ca);border:1px solid var(--bd);border-radius:12px;margin:0 0 10px;overflow:hidden}
 .kh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:9px 12px;background:var(--ac2)}
