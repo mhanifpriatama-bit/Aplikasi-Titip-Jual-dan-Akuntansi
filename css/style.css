@@ -504,6 +504,9 @@ tr.nitip { background: #fff3b0 !important; box-shadow: inset 5px 0 0 #f9a825; }
 #halProduksi .tabel-riwayat-produksi select,
 #halProduksi .tabel-riwayat-produksi input { box-sizing: border-box; width: 100%; min-width: 0; padding: 4px 2px; }
 #halProduksi .baris-tambah-produksi td { font-weight: bold; }
+#halProduksi .tabel-produk tr:not(.form-row) > :nth-child(n) { width: 15%; padding: 10px 3px; }
+#halProduksi .tabel-produk tr:not(.form-row) > :first-child { width: 25%; }
+#halProduksi .tabel-produk td.stok-minus { color: #c62828; font-weight: bold; }
 #halProduksi .baris-produksi { cursor: pointer; }
 #halProduksi .baris-rusak td { color: #c62828; }
 #halProduksi .pilihan-produksi { display: flex; gap: 6px; }
