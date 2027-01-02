@@ -34,6 +34,13 @@ function laporanHarian(D,J,now){
  const daftar=(judul,baris)=>`${judul}\n${baris.length?baris.join('\n'):'Tidak ada data'}`;
  return`*LAPORAN HARIAN*\nHari, tanggal : ${hari}\nPukul : ${pukul}\n---\n*A. KAS*\nKas masuk : ${R(masuk)}\nKas keluar : ${R(keluar)}\n\n---\n*B. Status Titipan Aktif*\nNama Mitra  Produk  Jumlah\n ${titip.length?titip.join('\n'):'Tidak ada data'}\n\n---\n*C. Status Piutang/Deposit*\n${daftar('Nama Mitra  Piutang',piutang)}\n\n${daftar('Nama Mitra  Deposit',deposit)}\n\n---\n*D. Stok*\nNama Produk  Jumlah\n${produk.length?produk.join('\n'):'Tidak ada data'}\n\n---\n*E. Order Aktif*\nNama Mitra  Produk  Jumlah\n${order.length?order.join('\n'):'Tidak ada data'}\n\n---\n*F. Laba Harian*\n${R(labaHari)}\n(berdasar HPP estimasi)`;
 }
+function normalisasiNomorWALaporan(input){
+ let n=String(input==null?'':input).replace(/\D/g,'');
+ if(n.startsWith('00'))n=n.slice(2);
+ else if(n.startsWith('0'))n='62'+n.slice(1);
+ else if(n.startsWith('8'))n='62'+n;
+ return /^\d{8,15}$/.test(n)?n:'';
+}
 // Grafik harian (tab Laba rugi): penjualan dan laba bersih per tanggal dalam satu bulan, mulai tanggal 1.
 let bulanGrafik=null,GR=null;
 const hariIni=()=>wib(Date.now()),

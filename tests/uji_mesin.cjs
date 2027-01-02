@@ -5,7 +5,7 @@ const db=JSON.parse(fs.readFileSync(path.join(__dirname,'database-contoh.json'),
 const mod2='let mode="rekap";'+mod.replace(/\bH\b/g,'G.H');
 const G={H:null};
 const r=new Function('G','DB',mod2+`
- G.H=hitung(DB,'next'); return {laba:laba(),neraca:V.neraca(),ok:['jurnal','saldo','kas','lr','batch'].every(k=>V[k]().length>0),H:G.H,laporanHarian};`)(G,db);
+ G.H=hitung(DB,'next'); return {laba:laba(),neraca:V.neraca(),ok:['jurnal','saldo','kas','lr','batch'].every(k=>V[k]().length>0),H:G.H,laporanHarian,normalisasiNomorWALaporan};`)(G,db);
 let gagal=0;const cek=(n,c)=>{console.log((c?'OK   ':'GAGAL ')+n);if(!c)gagal++};
 cek('tidak ada peringatan',r.H.W.length===0);
 cek('29 jurnal',r.H.J.length===29);
@@ -34,6 +34,12 @@ cek('laporan WA memuat kas, titipan, piutang, deposit, stok, order, dan laba',[
  'Mitra titip  Rp500','Mitra deposit  Rp700','Produk P  4',
  'Mitra order  Produk P  2','Rp50.000','(berdasar HPP estimasi)'
 ].every(x=>laporanWA.includes(x)));
+cek('nomor WA menerima format lokal dan internasional',[
+ ['081234567890','6281234567890'],['+6281234567890','6281234567890'],
+ ['83869424927','6283869424927'],['00442079460000','442079460000']
+].every(([input,hasil])=>r.normalisasiNomorWALaporan(input)===hasil));
+cek('nomor WA kosong atau terlalu panjang ditolak',
+ r.normalisasiNomorWALaporan('')===''&&r.normalisasiNomorWALaporan('1234567890123456')==='');
 const hit=d=>new Function('G','DB',mod2+"G.H=hitung(DB,'next');return G.H;")({H:null},d),salin=()=>JSON.parse(JSON.stringify(db));
 const a=salin();a.data.pengeluaran[1].tgl='01/12/26';const ha=hit(a);
 cek('tanggal dd/mm/yy dikenali, tanpa peringatan',ha.W.length===0&&ha.J.every(j=>j.d>'2020'));
