@@ -5,7 +5,7 @@ const db=JSON.parse(fs.readFileSync(path.join(__dirname,'database-contoh.json'),
 const mod2='let mode="rekap";'+mod.replace(/\bH\b/g,'G.H');
 const G={H:null};
 const r=new Function('G','DB',mod2+`
- G.H=hitung(DB,'next'); return {laba:laba(),neraca:V.neraca(),ok:['jurnal','saldo','kas','lr','batch'].every(k=>V[k]().length>0),H:G.H};`)(G,db);
+ G.H=hitung(DB,'next'); return {laba:laba(),neraca:V.neraca(),ok:['jurnal','saldo','kas','lr','batch'].every(k=>V[k]().length>0),H:G.H,laporanHarian};`)(G,db);
 let gagal=0;const cek=(n,c)=>{console.log((c?'OK   ':'GAGAL ')+n);if(!c)gagal++};
 cek('tidak ada peringatan',r.H.W.length===0);
 cek('29 jurnal',r.H.J.length===29);
@@ -14,6 +14,26 @@ cek('semua jurnal seimbang',r.H.J.every(j=>Math.abs(j.L.reduce((s,x)=>s+x.d-x.k,
 cek('neraca seimbang',/Neraca seimbang/.test(r.neraca));
 cek('HPP batch 26-11-26 = 320.000',r.H.J.some(j=>/Tutup batch 26-11-26/.test(j.ket)&&j.L[0].d===320000));
 cek('semua laporan terbentuk',r.ok);
+const laporanWA=r.laporanHarian({
+ mitra:[{NamaMitra:'Mitra titip',StatusTitip:true,Titipan:[{nama:'Produk P',qty:3}],Saldo:-500},
+  {NamaMitra:'Mitra deposit',StatusTitip:false,Titipan:[],Saldo:700}],
+ produk:[{nama:'Produk P'}],produksiLog:[{produk:'Produk P',qty:10}],
+ penjualan:[{produk:'Produk P',laku:2}],
+ kas:[{waktu:'2027-01-02T02:00:00.000Z',jenis:'masuk',jumlah:10000},
+  {waktu:'2027-01-02T02:00:00.000Z',jenis:'keluar',jumlah:2000}],
+ rekap:[{jurnal:[{L:[{a:'Penjualan',p:'Produk P',q:1}]}]}],
+ order:[{namaMitra:'Mitra order',items:[{produk:'Produk P',qty:2}]}]
+},[{d:'2027-01-02',L:[{a:'Penjualan',d:0,k:100000},{a:'HPP',d:40000,k:0},{a:'Beban Umum',d:10000,k:0}]}],Date.UTC(2027,0,2,3,4));
+cek('laporan WA memuat tanggal WIB dan waktu',laporanWA.includes('Sabtu, 2 Januari 2027')&&laporanWA.includes('Pukul : 10:04'));
+cek('laporan WA memuat seluruh bagian',[
+ '*LAPORAN HARIAN*','*A. KAS*','*B. Status Titipan Aktif*','*C. Status Piutang/Deposit*',
+ '*D. Stok*','*E. Order Aktif*','*F. Laba Harian*'
+].every(x=>laporanWA.includes(x)));
+cek('laporan WA memuat kas, titipan, piutang, deposit, stok, order, dan laba',[
+ 'Kas masuk : Rp10.000','Kas keluar : Rp2.000','Mitra titip  Produk P  3',
+ 'Mitra titip  Rp500','Mitra deposit  Rp700','Produk P  4',
+ 'Mitra order  Produk P  2','Rp50.000','(berdasar HPP estimasi)'
+].every(x=>laporanWA.includes(x)));
 const hit=d=>new Function('G','DB',mod2+"G.H=hitung(DB,'next');return G.H;")({H:null},d),salin=()=>JSON.parse(JSON.stringify(db));
 const a=salin();a.data.pengeluaran[1].tgl='01/12/26';const ha=hit(a);
 cek('tanggal dd/mm/yy dikenali, tanpa peringatan',ha.W.length===0&&ha.J.every(j=>j.d>'2020'));

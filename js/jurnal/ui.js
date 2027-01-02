@@ -11,7 +11,7 @@ function render(){
  $('#out').innerHTML=V[tab]();const sa=$('#sa');if(sa&&window.App&&App.utils.kombo)App.utils.kombo(sa)}
 function $(s){return akar.querySelector(s)}
 function muat(){if(!raw)return;try{H=hitung(raw,'next')}catch(e){H=null;$('#info').innerHTML='<div class="warn">Gagal menghitung jurnal: '+esc(e.message)+'</div>'}
- ['mode','csv','prn'].forEach(i=>$('#'+i).classList.toggle('hide',!H));render()}
+ ['mode','csv','prn','wa'].forEach(i=>$('#'+i).classList.toggle('hide',!H));render()}
 // Baca database aplikasi utama langsung (hanya baca), lewat koneksi yang sudah dibuka aplikasi.
 function bacaDB(){return new Promise((ok,no)=>{
  const d=window.App&&App.state&&App.state.db;
@@ -19,6 +19,7 @@ function bacaDB(){return new Promise((ok,no)=>{
  const S=['mitra','produk','penjualan','kas','pengeluaran'];
  if(d.objectStoreNames.contains('rekap'))S.push('rekap');
  if(d.objectStoreNames.contains('produksiLog'))S.push('produksiLog');
+ if(d.objectStoreNames.contains('order'))S.push('order');
  if(!S.every(n=>d.objectStoreNames.contains(n)))return no(Error('Database aplikasi belum lengkap.'));
  const tx=d.transaction(S,'readonly'),data={};
  S.forEach(n=>{tx.objectStore(n).getAll().onsuccess=e=>{data[n]=e.target.result}});
@@ -27,6 +28,8 @@ function bacaDB(){return new Promise((ok,no)=>{
 function dariDB(){bacaDB().then(r=>{raw=r;muat()}).catch(e=>{H=null;render();$('#info').innerHTML='<div class="warn">'+esc(e.message)+'</div>'})}
 function pasang(){
 $('#mode').onclick=()=>{mode=mode==='rekap'?'rinci':'rekap';render()};$('#prn').onclick=()=>window.print();
+$('#wa').onclick=()=>window.open('https://wa.me/6283869424927?text='+
+ encodeURIComponent(laporanHarian(raw.data,H.J,Date.now())),'_blank','noopener');
 $('#tabs').onclick=e=>{const b=e.target.closest('button'),t=b&&b.dataset.t;if(t){tab=t;render()}};
 const titik=e=>{const s=e.target.closest('#grafik');if(s)sorot(s,e.clientX)};
 $('#out').onpointerdown=titik;$('#out').onpointermove=titik;
