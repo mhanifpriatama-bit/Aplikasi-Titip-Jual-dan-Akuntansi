@@ -6,6 +6,41 @@ ringkas1=(a,v,c)=>`<div class="kpi1"><span>${a}</span><b class="${c||''}">${v}</
 baris=(tgl,ket,kanan,sub)=>`<div class="br"><div class="isi"><span class="tg">${tgl}</span><div>${ket}</div></div><div class="rt">${kanan}<span class="sm">${sub}</span></div></div>`,
 sal=a=>{let d=0,k=0;H.J.forEach(j=>j.L.forEach(x=>{if(x.a===a){d+=x.d;k+=x.k}}));return{d,k,s:ND.has(a)?d-k:k-d}},
 laba=()=>sal('Penjualan').s-sal('HPP').s-sal('Beban Lini').s-sal('Beban Umum').s-sal('Beban Penyusutan').s;
+function laporanHarian(D,J,now){
+ const tanggal=wib(now),menit=mnt(now),hari=new Date(tanggal+'T12:00:00+07:00').toLocaleDateString('id-ID',
+  {weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Jakarta'}),
+ pukul=String(Math.floor(menit/60)).padStart(2,'0')+':'+String(menit%60).padStart(2,'0'),
+ teks=v=>String(v==null?'':v).replace(/[\r\n]+/g,' '),
+ jumlah=v=>(Math.round((Number(v)||0)*1000)/1000).toLocaleString('id-ID',{maximumFractionDigits:3}),
+ mitra=D.mitra||[],penjualan=D.penjualan||[],kas=D.kas||[],masuk=kas.filter(x=>x.jenis!=='keluar'&&x.waktu&&wib(x.waktu)===tanggal)
+  .reduce((s,x)=>s+num(x.jumlah),0),keluar=kas.filter(x=>x.jenis==='keluar'&&x.waktu&&wib(x.waktu)===tanggal)
+  .reduce((s,x)=>s+num(x.jumlah),0),titip=[],piutang=[],deposit=[],stok={};
+ mitra.forEach(m=>{
+  if(m.StatusTitip)(m.Titipan||[]).forEach(x=>titip.push(`${teks(m.NamaMitra)}  ${teks(x.nama)}  ${jumlah(x.qty)}`));
+  const saldo=num(m.Saldo);
+  if(saldo<0)piutang.push(`${teks(m.NamaMitra)}  ${R(-saldo)}`);
+  if(saldo>0)deposit.push(`${teks(m.NamaMitra)}  ${R(saldo)}`);
+ });
+ const tambah=(nama,n)=>{stok[nama]=(stok[nama]||0)+(Number(n)||0)};
+ (D.produksiLog||[]).forEach(x=>tambah(x.produk,x.jenis==='rusak'?-x.qty:x.qty));
+ penjualan.forEach(x=>tambah(x.produk,-x.laku));
+ (D.rekap||[]).forEach(r=>(r.jurnal||[]).forEach(j=>j.L.forEach(x=>{if(x.a==='Penjualan'&&x.p)tambah(x.p,-x.q)})));
+ const titipQty={};mitra.forEach(m=>{if(m.StatusTitip)(m.Titipan||[]).forEach(x=>{titipQty[x.nama]=(titipQty[x.nama]||0)+(Number(x.qty)||0)})});
+ Object.keys(titipQty).forEach(n=>tambah(n,-titipQty[n]));
+ const produk=(D.produk||[]).map(x=>`${teks(x.nama)}  ${jumlah(stok[x.nama]||0)}`),
+ order=(D.order||[]).flatMap(o=>(o.items||[]).map(x=>`${teks(o.namaMitra||'Umum')}  ${teks(x.produk)}  ${jumlah(x.qty)}`));
+ let labaHari=0;
+ J.forEach(j=>{if(j.d!==tanggal)return;j.L.forEach(x=>{if(x.a==='Penjualan'||x.a==='HPP'||/^Beban/.test(x.a))labaHari-=x.d-x.k})});
+ const daftar=(judul,baris)=>`${judul}\n${baris.length?baris.join('\n'):'Tidak ada data'}`;
+ return`*LAPORAN HARIAN*\nHari, tanggal : ${hari}\nPukul : ${pukul}\n---\n*A. KAS*\nKas masuk : ${R(masuk)}\nKas keluar : ${R(keluar)}\n\n---\n*B. Status Titipan Aktif*\nNama Mitra  Produk  Jumlah\n ${titip.length?titip.join('\n'):'Tidak ada data'}\n\n---\n*C. Status Piutang/Deposit*\n${daftar('Nama Mitra  Piutang',piutang)}\n\n${daftar('Nama Mitra  Deposit',deposit)}\n\n---\n*D. Stok*\nNama Produk  Jumlah\n${produk.length?produk.join('\n'):'Tidak ada data'}\n\n---\n*E. Order Aktif*\nNama Mitra  Produk  Jumlah\n${order.length?order.join('\n'):'Tidak ada data'}\n\n---\n*F. Laba Harian*\n${R(labaHari)}\n(berdasar HPP estimasi)`;
+}
+function normalisasiNomorWALaporan(input){
+ let n=String(input==null?'':input).replace(/\D/g,'');
+ if(n.startsWith('00'))n=n.slice(2);
+ else if(n.startsWith('0'))n='62'+n.slice(1);
+ else if(n.startsWith('8'))n='62'+n;
+ return /^\d{8,15}$/.test(n)?n:'';
+}
 // Grafik harian (tab Laba rugi): penjualan dan laba bersih per tanggal dalam satu bulan, mulai tanggal 1.
 let bulanGrafik=null,GR=null;
 const hariIni=()=>wib(Date.now()),

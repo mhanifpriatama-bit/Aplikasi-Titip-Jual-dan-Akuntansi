@@ -110,6 +110,7 @@
 .jr h1 button.hide{display:none}
 .jr h1 button{min-height:0;width:2.1em;height:2.1em;padding:0;border:0;border-radius:50%;background:transparent;color:#fff;display:flex;align-items:center;justify-content:center}
 .jr h1 button.on{background:rgba(255,255,255,.25)}
+.jr h1 button#wa{font:600 .65em system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .jr h1 svg,#tabs svg{width:1.3em;height:1.3em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #jdl{margin:4px 0 10px;font-size:1.05em;color:var(--ac)}
 main{max-width:720px;margin:0 auto;padding:0 12px 12px}
@@ -191,7 +192,7 @@ p.s.ci{padding:0 12px}
 @media print{.jr h1 button,#tabs,details.warn,.foot{display:none}.jr{background:#fff;color:#000;padding-bottom:0}.k{break-inside:avoid}}
 </style>
 <div class="jr">
-<h1><span>Keuangan</span><button id="mode" class="hide" title="Rekap bulanan / rinci" aria-label="Rekap bulanan atau rinci"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button><button id="csv" class="hide" title="Ekspor CSV" aria-label="Ekspor CSV"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg></button><button id="prn" class="hide" title="Cetak" aria-label="Cetak"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M7 14h10v7H7z"/></svg></button></h1>
+<h1><span>Keuangan</span><button id="mode" class="hide" title="Rekap bulanan / rinci" aria-label="Rekap bulanan atau rinci"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button><button id="csv" class="hide" title="Ekspor CSV" aria-label="Ekspor CSV"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg></button><button id="prn" class="hide" title="Cetak" aria-label="Cetak"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M7 14h10v7H7z"/></svg></button><button id="wa" class="hide" title="Kirim laporan harian via WhatsApp" aria-label="Kirim laporan harian via WhatsApp">WA</button></h1>
 <main>
 <div id="info"></div>
 <div id="tabs" class="hide"></div>
