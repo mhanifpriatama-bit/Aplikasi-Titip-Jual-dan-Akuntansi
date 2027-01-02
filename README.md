@@ -24,7 +24,7 @@ Satu aplikasi dengan enam halaman di menu bawah: **Titip, Jual, Item, Beli, Back
 
 **Jurnal otomatis (menu Jurnal)**
 - Tab Laba rugi punya grafik garis penjualan (hijau) dan laba bersih (biru) per hari, per bulan.
-- Tombol **WA** mengirim laporan harian (kas, titipan, piutang/deposit, stok, order aktif, dan laba berdasarkan HPP estimasi). Saat pertama kali mengirim, masukkan nomor tujuan; nomor disimpan di perangkat.
+- Tombol **WA** mengirim laporan harian (kas termasuk pengeluaran, titipan, piutang/deposit, stok nonnol, order aktif, dan laba berdasarkan HPP estimasi). Saat pertama kali mengirim, masukkan nomor tujuan; nomor disimpan di perangkat.
 - Jurnal, buku besar, neraca saldo, buku kas, laba rugi per lini, laba per batch, dan neraca.
 - Ekspor CSV dan cetak.
 - HPP per batch, penyusutan alat, dan setoran modal pemilik dihitung otomatis.

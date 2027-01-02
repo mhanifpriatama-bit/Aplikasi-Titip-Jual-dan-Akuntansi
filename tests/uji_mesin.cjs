@@ -17,10 +17,11 @@ cek('semua laporan terbentuk',r.ok);
 const laporanWA=r.laporanHarian({
  mitra:[{NamaMitra:'Mitra titip',StatusTitip:true,Titipan:[{nama:'Produk P',qty:3}],Saldo:-500},
   {NamaMitra:'Mitra deposit',StatusTitip:false,Titipan:[],Saldo:700}],
- produk:[{nama:'Produk P'}],produksiLog:[{produk:'Produk P',qty:10}],
- penjualan:[{produk:'Produk P',laku:2}],
+ produk:[{nama:'Produk P'},{nama:'Stok nol'}],produksiLog:[{produk:'Produk P',qty:10},{produk:'Stok nol',qty:2}],
+ penjualan:[{produk:'Produk P',laku:2},{produk:'Stok nol',laku:2}],
  kas:[{waktu:'2027-01-02T02:00:00.000Z',jenis:'masuk',jumlah:10000},
   {waktu:'2027-01-02T02:00:00.000Z',jenis:'keluar',jumlah:2000}],
+ pengeluaran:[{tgl:'02-01-27',jumlah:5000},{tgl:'01-01-27',jumlah:1000}],
  rekap:[{jurnal:[{L:[{a:'Penjualan',p:'Produk P',q:1}]}]}],
  order:[{namaMitra:'Mitra order',items:[{produk:'Produk P',qty:2}]}]
 },[{d:'2027-01-02',L:[{a:'Penjualan',d:0,k:100000},{a:'HPP',d:40000,k:0},{a:'Beban Umum',d:10000,k:0}]}],Date.UTC(2027,0,2,3,4));
@@ -30,10 +31,11 @@ cek('laporan WA memuat seluruh bagian',[
  '*D. Stok*','*E. Order Aktif*','*F. Laba Harian*'
 ].every(x=>laporanWA.includes(x)));
 cek('laporan WA memuat kas, titipan, piutang, deposit, stok, order, dan laba',[
- 'Kas masuk : Rp10.000','Kas keluar : Rp2.000','Mitra titip  Produk P  3',
+ 'Kas masuk : Rp10.000','Kas keluar : Rp7.000','Mitra titip  Produk P  3',
  'Mitra titip  Rp500','Mitra deposit  Rp700','Produk P  4',
  'Mitra order  Produk P  2','Rp50.000','(berdasar HPP estimasi)'
 ].every(x=>laporanWA.includes(x)));
+cek('laporan WA menyembunyikan produk dengan stok nol',!laporanWA.includes('Stok nol'));
 cek('nomor WA menerima format lokal dan internasional',[
  ['081234567890','6281234567890'],['+6281234567890','6281234567890'],
  ['83869424927','6283869424927'],['00442079460000','442079460000']
