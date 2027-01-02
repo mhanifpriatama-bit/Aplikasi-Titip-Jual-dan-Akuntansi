@@ -12,8 +12,9 @@ function laporanHarian(D,J,now){
  pukul=String(Math.floor(menit/60)).padStart(2,'0')+':'+String(menit%60).padStart(2,'0'),
  teks=v=>String(v==null?'':v).replace(/[\r\n]+/g,' '),
  jumlah=v=>(Math.round((Number(v)||0)*1000)/1000).toLocaleString('id-ID',{maximumFractionDigits:3}),
- mitra=D.mitra||[],penjualan=D.penjualan||[],kas=D.kas||[],masuk=kas.filter(x=>x.jenis!=='keluar'&&x.waktu&&wib(x.waktu)===tanggal)
+ mitra=D.mitra||[],penjualan=D.penjualan||[],kas=D.kas||[],pengeluaran=D.pengeluaran||[],masuk=kas.filter(x=>x.jenis!=='keluar'&&x.waktu&&wib(x.waktu)===tanggal)
   .reduce((s,x)=>s+num(x.jumlah),0),keluar=kas.filter(x=>x.jenis==='keluar'&&x.waktu&&wib(x.waktu)===tanggal)
+  .reduce((s,x)=>s+num(x.jumlah),0)+pengeluaran.filter(x=>tg(x.tgl)===tanggal)
   .reduce((s,x)=>s+num(x.jumlah),0),titip=[],piutang=[],deposit=[],stok={};
  mitra.forEach(m=>{
   if(m.StatusTitip)(m.Titipan||[]).forEach(x=>titip.push(`${teks(m.NamaMitra)}  ${teks(x.nama)}  ${jumlah(x.qty)}`));
@@ -27,7 +28,8 @@ function laporanHarian(D,J,now){
  (D.rekap||[]).forEach(r=>(r.jurnal||[]).forEach(j=>j.L.forEach(x=>{if(x.a==='Penjualan'&&x.p)tambah(x.p,-x.q)})));
  const titipQty={};mitra.forEach(m=>{if(m.StatusTitip)(m.Titipan||[]).forEach(x=>{titipQty[x.nama]=(titipQty[x.nama]||0)+(Number(x.qty)||0)})});
  Object.keys(titipQty).forEach(n=>tambah(n,-titipQty[n]));
- const produk=(D.produk||[]).map(x=>`${teks(x.nama)}  ${jumlah(stok[x.nama]||0)}`),
+ const produk=(D.produk||[]).filter(x=>Number(stok[x.nama]||0)!==0)
+  .map(x=>`${teks(x.nama)}  ${jumlah(stok[x.nama]||0)}`),
  order=(D.order||[]).flatMap(o=>(o.items||[]).map(x=>`${teks(o.namaMitra||'Umum')}  ${teks(x.produk)}  ${jumlah(x.qty)}`));
  let labaHari=0;
  J.forEach(j=>{if(j.d!==tanggal)return;j.L.forEach(x=>{if(x.a==='Penjualan'||x.a==='HPP'||/^Beban/.test(x.a))labaHari-=x.d-x.k})});
