@@ -68,6 +68,22 @@
             <div>Simpan file backup di luar HP, misalnya Google Drive.</div>
             <button class="btn-batal" id="btnPulihkan">Pulihkan dari file</button>
             <input type="file" id="fileBackup" accept=".json,application/json" hidden>
+            <div class="drive-backup">
+                <div class="judul-tutup">Google Drive</div>
+                <div>Backup otomatis sekali sehari bila ada perubahan dan online. Di Drive disimpan 3 hari terakhir.</div>
+                <div id="driveStatus" aria-live="polite">Belum terhubung.</div>
+                <button class="btn-simpan" id="btnHubungkan">Hubungkan Drive</button>
+                <form id="driveForm" hidden>
+                    <label>URL web app GAS <input type="url" id="driveUrl" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off"></label>
+                    <label>Password <input type="password" id="driveSandi" autocomplete="off"></label>
+                    <button type="submit" class="btn-simpan" id="btnDriveSambung">Sambungkan</button>
+                    <button type="button" class="btn-batal" id="btnDriveBatal">Batal</button>
+                </form>
+                <div id="driveAktif" hidden>
+                    <button class="btn-simpan" id="btnKirimDrive">Kirim sekarang</button>
+                    <button class="btn-batal" id="btnPutuskan">Putuskan</button>
+                </div>
+            </div>
             <div class="tutup-bulan">
                 <div class="judul-tutup">Tutup bulan</div>
                 <div>Meringkas rincian nota dan biaya yang lama supaya data lebih kecil. Angka jurnal tidak berubah. Arsip lengkap diunduh otomatis lebih dulu; simpan di luar HP, karena rincian lama hanya ada di arsip itu.</div>
@@ -230,6 +246,7 @@ p.s.ci{padding:0 12px}
     <script src="js/jual.js"></script>
     <script src="js/pengeluaran.js"></script>
     <script src="js/backup.js"></script>
+    <script src="js/drive.js"></script>
     <script src="js/jurnal/util.js"></script>
     <script src="js/jurnal/akun.js"></script>
     <script src="js/jurnal/mesin.js"></script>

@@ -18,6 +18,7 @@ Satu aplikasi dengan enam halaman di menu bawah: **Titip, Jual, Item, Beli, Back
 - **Order**: tombol Order di menu Jual menyimpan pesanan tanpa membukukannya; tampil di Riwayat berstatus Order dan bisa dibuka lagi menjadi nota.
 - Isian berdaftar (produk, pembeli, bahan, batch, lini, akun) berupa kotak ketik dengan saran di bawahnya.
 - **Riwayat**: daftar nota, pelunasan utang, pengembalian deposit.
+- **Backup Drive**: otomatis ke Google Drive lewat Apps Script milik sendiri, sekali sehari bila ada perubahan dan online; satu file per hari, 3 hari terakhir. Perubahan sesudah kiriman hari itu dikirim besok, atau lewat "Kirim sekarang". Cara pasang di bawah. Pulihkan hanya dari file.
 - **Backup**: unduh dan pulihkan data dalam format JSON. Ada juga **Tutup bulan**: meringkas rincian nota dan biaya yang lama supaya data lebih kecil, tanpa mengubah angka jurnal (arsip diunduh dulu), serta opsi **Kosongkan data** untuk menghapus seluruh data aplikasi.
 - Pada menu **Jual**, ketuk nama usaha di nota untuk mengubahnya; nama tersimpan di perangkat dan ikut digunakan pada nota riwayat serta pesan WhatsApp.
 
@@ -35,6 +36,16 @@ Aplikasi ini diterbitkan ke GitHub Pages. Buka alamat Pages repo ini di HP, lalu
 - Menu **Jurnal** menghitung jurnal dari data di aplikasi setiap kali dibuka.
 - Backup rutin dan simpan di luar HP, misalnya Google Drive. Data hanya ada di browser perangkat itu.
 - Aplikasi mendukung PWA: buka dari HTTPS, lalu gunakan opsi "Tambahkan ke layar utama" atau "Instal aplikasi" pada browser.
+
+## Memasang backup Google Drive
+
+1. Buka https://script.google.com, buat **New project**, ganti isi `Code.gs` dengan [`gas/Code.gs`](gas/Code.gs), Simpan.
+2. **Project Settings > Script Properties**: tambah `PASSWORD` (panjang, minimal 8 karakter).
+3. Di editor pilih fungsi `siapkan`, **Run**, beri izin Drive. Folder "Backup Titip Jual" dibuat.
+4. **Deploy > New deployment > Web app**. Execute as **Me**, Who has access **Anyone**. Salin URL berakhiran `/exec`.
+5. Di aplikasi: menu Backup > **Hubungkan Drive**, isi URL dan password.
+
+Untuk memulihkan, unduh file dari folder Drive lalu pakai **Pulihkan dari file**.
 
 ## Pengembangan
 

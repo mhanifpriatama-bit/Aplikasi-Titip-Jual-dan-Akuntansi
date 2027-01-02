@@ -6,12 +6,19 @@
 
     const SEMUA_STORE = [cfg.STORE, cfg.STORE_PRODUK, 'penjualan', 'kas', 'pengeluaran', 'rekap', 'order', 'titipLog', 'produksiLog'];
 
+    // isi seluruh store, dipakai unduhan file dan backup Drive (js/drive.js)
+    async function kumpulkan() {
+        const isi = await Promise.all(SEMUA_STORE.map(dbApi.ambilSemua));
+        const data = {};
+        SEMUA_STORE.forEach(function (n, i) { data[n] = isi[i]; });
+        return data;
+    }
+    App.backup = { kumpulkan: kumpulkan };
+
     document.getElementById('btnBackup').addEventListener('click', async function () {
         if (st.useMemoryFallback) { u.showNotif('Penyimpanan tidak tersedia'); return; }
         try {
-            const isi = await Promise.all(SEMUA_STORE.map(dbApi.ambilSemua));
-            const data = {};
-            SEMUA_STORE.forEach(function (n, i) { data[n] = isi[i]; });
+            const data = await kumpulkan();
             const a = document.createElement('a');
             a.href = URL.createObjectURL(new Blob([JSON.stringify({ aplikasi: 'CatatTitipan', versi: 1, data: data })], { type: 'application/json' }));
             const d = new Date();
@@ -65,6 +72,7 @@
         const setuju = await u.konfirmasi('Semua data aplikasi dan nama usaha akan dihapus permanen. Buat backup terlebih dahulu jika masih diperlukan. Lanjutkan?');
         if (!setuju) return;
         tombol.disabled = true;
+        App.drive.putuskan(); // data baru setelah dikosongkan jangan menimpa backup lama di Drive
         const namaLama = App.namaUsaha.ambil();
         try {
             App.namaUsaha.reset();

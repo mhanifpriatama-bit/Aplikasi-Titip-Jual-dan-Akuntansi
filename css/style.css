@@ -525,6 +525,11 @@ tr.nitip { background: #fff3b0 !important; box-shadow: inset 5px 0 0 #f9a825; }
 @media print { .footer-nav { display: none !important; } }
 
 /* Tutup bulan di halaman Backup */
+.drive-backup, .drive-backup form, #driveAktif { display: flex; flex-direction: column; gap: 10px; }
+.drive-backup { margin-top: 8px; padding-top: 18px; border-top: 1px solid #ddd; }
+.drive-backup [hidden] { display: none; }
+.drive-backup .judul-tutup { font-weight: bold; }
+.drive-backup input { box-sizing: border-box; display: block; width: 100%; margin-top: 4px; padding: 8px; border: 1px solid #ccc; border-radius: 6px; background: #fff; }
 .tutup-bulan { display: flex; flex-direction: column; gap: 12px; margin-top: 8px; padding-top: 18px; border-top: 1px solid #ddd; }
 .tutup-bulan .judul-tutup { font-weight: bold; }
 .tutup-bulan input[type=month] { width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; background: #fff; margin-top: 6px; }
